@@ -6,9 +6,11 @@
 #include "corrida.hpp"
 #include "carro.hpp"
 #include "piloto.hpp"
+#include "HistoricoF1.hpp"
 
 #include <cstdint>
 #include <random>
+#include <string>
 #include <unordered_map>
 
 // Parametros de simulacao.
@@ -33,11 +35,20 @@ private:
 
     ConfiguracaoSimulacao _config;
 
+    // Ajustes pequenos calculados a partir dos GPs de 2022 a 2025.
+    // Na ausencia de historico, os mapas ficam vazios.
+    std::unordered_map<std::string, double> _ajustesPilotos;
+    std::unordered_map<std::string, double> _ajustesEquipes;
+
 public:
     explicit SimuladorDesempenho(
         std::uint32_t semente = std::random_device{}(),
         ConfiguracaoSimulacao config = {}
     );
+
+    // Aplica estatisticas anteriores sem mudar os atributos originais.
+    // Os pilotos sao comparados com colegas da mesma equipe em cada GP.
+    void configurarHistorico(const BancoHistoricoF1& historico);
 
     // Retorna um indice de desempenho de 0 a 100.
     // Nao altera o piloto ou o carro.

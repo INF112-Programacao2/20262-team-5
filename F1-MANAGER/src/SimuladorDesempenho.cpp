@@ -4,8 +4,11 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cctype>
 #include <stdexcept>
 #include <string>
+#include <unordered_map>
+#include <utility>
 #include <vector>
 
 namespace {
@@ -29,6 +32,44 @@ struct PilotoNaPista {
         : piloto(&p),
           carro(p.getCarro()) {}
 };
+
+// Estatisticas acumuladas com maior peso para anos recentes.
+struct AcumuladoHistorico {
+    double totalPonderado = 0.0;
+    double pesoTotal = 0.0;
+    int resultados = 0;
+
+    void adicionar(double valor, double peso) {
+        totalPonderado += valor * peso;
+        pesoTotal += peso;
+        ++resultados;
+    }
+
+    double media() const {
+        return pesoTotal > 0.0 ? totalPonderado / pesoTotal : 0.0;
+    }
+};
+
+// Compatibiliza o modelo do carro de 2026 com o ID da base historica.
+std::string idEquipe(const std::string& modelo) {
+    std::string id;
+    for (unsigned char caractere : modelo) {
+        if (std::isalpha(caractere)) {
+            id += static_cast<char>(std::tolower(caractere));
+        }
+    }
+
+    if (id == "astonmartin") {
+        return "aston";
+    }
+
+    return id;
+}
+
+std::string chaveEquipeGp(const ResultadoHistorico& resultado) {
+    return std::to_string(resultado.ano) + ":" +
+           resultado.gpId + ":" + resultado.equipeId;
+}
 
 } // namespace
 
@@ -62,6 +103,73 @@ SimuladorDesempenho::SimuladorDesempenho(
 }
 
 // ========================================
+// AJUSTES DO HISTORICO
+// ========================================
+
+void SimuladorDesempenho::configurarHistorico(
+    const BancoHistoricoF1& historico
+) {
+    std::unordered_map<std::string, AcumuladoHistorico> equipes;
+    std::unordered_map<std::string, AcumuladoHistorico> pilotos;
+    std::unordered_map<std::string, std::pair<double, int>> equipesPorGp;
+
+    // Primeiro calcula a pontuacao media de cada equipe em cada GP.
+    // O mesmo carro e usado por dois pilotos nessa comparacao.
+    for (const ResultadoHistorico& r : historico.resultados()) {
+        if (r.ano < 2022 || r.ano > 2025) {
+            continue;
+        }
+
+        const double peso = static_cast<double>(r.ano - 2021);
+        equipes[r.equipeId].adicionar(r.pontos, peso);
+        auto& gp = equipesPorGp[chaveEquipeGp(r)];
+        gp.first += r.pontos;
+        ++gp.second;
+    }
+
+    // A vantagem individual e comparada com a media dos colegas
+    // da mesma equipe, para reduzir a influencia do carro.
+    for (const ResultadoHistorico& r : historico.resultados()) {
+        if (r.ano < 2022 || r.ano > 2025) {
+            continue;
+        }
+
+        const auto& gp = equipesPorGp.at(chaveEquipeGp(r));
+        const double mediaEquipe = gp.first / gp.second;
+        const double diferenca = std::clamp(
+            r.pontos - mediaEquipe, -12.0, 12.0
+        );
+
+        pilotos[r.pilotoId].adicionar(
+            diferenca, static_cast<double>(r.ano - 2021)
+        );
+    }
+
+    std::unordered_map<std::string, double> novosPilotos;
+    std::unordered_map<std::string, double> novasEquipes;
+
+    // Cinco resultados evitam transformar um unico GP em uma nota.
+    for (const auto& [id, dados] : pilotos) {
+        if (dados.resultados >= 5) {
+            novosPilotos[id] = std::clamp(
+                dados.media() * 0.20, -1.5, 1.5
+            );
+        }
+    }
+
+    for (const auto& [id, dados] : equipes) {
+        if (dados.resultados >= 5) {
+            novasEquipes[id] = std::clamp(
+                (dados.media() - 6.0) * 0.15, -1.5, 1.5
+            );
+        }
+    }
+
+    _ajustesPilotos.swap(novosPilotos);
+    _ajustesEquipes.swap(novasEquipes);
+}
+
+// ========================================
 // CALCULO DO DESEMPENHO
 // ========================================
 
@@ -80,9 +188,30 @@ double SimuladorDesempenho::calcularDesempenho(
     const double pesoPiloto =
         (clima == Clima::CHUVA) ? 0.55 : 0.40;
 
+    double bonusPiloto = 0.0;
+    const auto resultadoPiloto = _ajustesPilotos.find(piloto.getId());
+    if (resultadoPiloto != _ajustesPilotos.end()) {
+        bonusPiloto = resultadoPiloto->second;
+    }
+
+    double bonusEquipe = 0.0;
+    const auto resultadoEquipe = _ajustesEquipes.find(
+        idEquipe(carro.getModelo())
+    );
+    if (resultadoEquipe != _ajustesEquipes.end()) {
+        bonusEquipe = resultadoEquipe->second;
+    }
+
+    const double habilidade = std::clamp(
+        piloto.getHabilidade() + bonusPiloto, 0.0, 100.0
+    );
+    const double qualidade = std::clamp(
+        carro.calcularDesempenho() + bonusEquipe, 0.0, 100.0
+    );
+
     const double indice =
-        pesoPiloto * piloto.getHabilidade() +
-        (1.0 - pesoPiloto) * carro.calcularDesempenho();
+        pesoPiloto * habilidade +
+        (1.0 - pesoPiloto) * qualidade;
 
     return std::clamp(indice, 0.0, 100.0);
 }

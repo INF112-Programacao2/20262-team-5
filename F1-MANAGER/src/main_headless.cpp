@@ -1,6 +1,7 @@
 
 #include "Campeonato.hpp"
 #include "funcionario.hpp"
+#include "HistoricoF1.hpp"
 
 #include <cmath>
 #include <iomanip>
@@ -373,6 +374,7 @@ Piloto& escolherPiloto(
 // ==========================================
 // MELHORIAS DE COMPONENTES
 // ==========================================
+
 void melhorarCarro(Campeonato& campeonato) {
     EquipeControlavel& mercedes =
         campeonato.getMercedes();
@@ -430,6 +432,7 @@ void melhorarCarro(Campeonato& campeonato) {
         exibirCarros(mercedes);
     }
 }
+
 // ==========================================
 // MANUTENCAO DOS CARROS
 // ==========================================
@@ -727,6 +730,59 @@ void exibirFinanceiro(
 }
 
 // ==========================================
+// HISTORICO REAL DE CORRIDAS
+// ==========================================
+
+void exibirHistoricoF1() {
+    BancoHistoricoF1 historico;
+
+    try {
+        historico.carregar();
+    }
+    catch (const std::exception& erro) {
+        std::cout
+            << "Historico indisponivel: " << erro.what() << '\n'
+            << "Execute make importar-historico para preparar os dados.\n";
+        return;
+    }
+
+    std::cout
+        << "\n===== HISTORICO F1: 2022-2025 =====\n"
+        << "GPs registrados: " << historico.quantidadeGps() << '\n'
+        << "Resultados individuais: "
+        << historico.quantidadeResultados() << '\n';
+
+    const ResumoHistorico mercedes = historico.resumirEquipe("mercedes");
+    std::cout << "Pontos da Mercedes em GPs: " << mercedes.pontos << '\n';
+
+    std::cout
+        << "Alguns IDs: 63 Russell, 12 Antonelli, "
+        << "3 Verstappen, 1 Norris, 81 Piastri.\n";
+
+    const std::string id = lerTexto("ID do piloto: ");
+    const ResumoHistorico resumo = historico.resumirPiloto(id);
+
+    if (resumo.gps == 0) {
+        std::cout << "Nenhum resultado encontrado para esse piloto.\n";
+        return;
+    }
+
+    std::cout
+        << "\nCorridas registradas: " << resumo.gps << '\n'
+        << "Largadas: " << resumo.largadas << '\n'
+        << "Classificacoes: " << resumo.classificados << '\n'
+        << "Abandonos: " << resumo.abandonos << '\n'
+        << "Vitorias: " << resumo.vitorias << '\n'
+        << "Podios: " << resumo.podios << '\n'
+        << "Pontos em GPs: " << resumo.pontos << '\n'
+        << "Media de grid: " << std::fixed << std::setprecision(2)
+        << resumo.mediaGrid << '\n'
+        << "Media de chegada: " << resumo.mediaChegada << '\n'
+        << "Taxa de classificacao: "
+        << resumo.taxaClassificacao * 100.0 << "%\n";
+}
+
+// ==========================================
 // MENU PRINCIPAL
 // ==========================================
 
@@ -755,6 +811,7 @@ void exibirMenu(
         << "11. Consultar funcionarios e salarios\n"
         << "12. Pagar folha do mes atual\n"
         << "13. Financeiro e transacoes\n"
+        << "14. Consultar historico real (2022-2025)\n"
         << " 0. Sair\n";
 }
 
@@ -772,6 +829,19 @@ int main() {
 
         SimuladorDesempenho simulador;
 
+        // O jogo continua funcionando quando a base historica nao existe.
+        try {
+            BancoHistoricoF1 historico;
+            historico.carregar();
+            simulador.configurarHistorico(historico);
+            std::cout << "Calibracao historica de 2022-2025 ativada.\n";
+        }
+        catch (const std::exception& erro) {
+            std::cout
+                << "Historico nao aplicado: " << erro.what() << '\n'
+                << "O campeonato usara os atributos originais.\n";
+        }
+
         // IDs usados para apresentar as contratacoes realizadas no menu.
         std::vector<std::string> contratados;
 
@@ -786,7 +856,7 @@ int main() {
             exibirMenu(campeonato);
 
             const int opcao = lerInteiro(
-                "Escolha: ", 0, 13
+                "Escolha: ", 0, 14
             );
 
             if (opcao == 0) {
@@ -903,6 +973,10 @@ int main() {
                         exibirFinanceiro(
                             campeonato.getMercedes()
                         );
+                        break;
+
+                    case 14:
+                        exibirHistoricoF1();
                         break;
 
                     default:
