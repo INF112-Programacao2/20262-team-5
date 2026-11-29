@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 
 <div align="center">
 
@@ -457,7 +456,6 @@ O sistema foi planejado para funcionar **sem necessidade de APIs externas durant
 <sub>Este projeto não é um produto oficial nem possui afiliação com a Mercedes-AMG PETRONAS ou a Fórmula 1.</sub>
 
 </div>
-=======
 # 🏎️ Sistema de Gerenciamento de Fórmula 1 — F1 Manager
 
 Sistema desenvolvido em C++ com o objetivo de gerenciar informações relacionadas à equipe Mercedes-AMG PETRONAS Formula One Team, tendo como principal funcionalidade um **Simulador de Desempenho**. O projeto também contempla funcionalidades de gerenciamento financeiro, organização de informações e geração de relatórios.
@@ -605,4 +603,3 @@ As fontes abaixo servem como referências para o desenvolvimento, a consulta de 
 ---
 
 *Projeto acadêmico desenvolvido para fins educacionais.*
->>>>>>> f915892 (feat: integra historico F1 e atualiza gerenciamento)
