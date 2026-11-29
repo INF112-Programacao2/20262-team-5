@@ -27,10 +27,17 @@ struct PilotoNaPista {
     bool ativo = true;
 
     std::string ocorrencia = "Finalizou";
+    EstrategiaPneus estrategia;
+    CompostoPneu pneu;
+    double desgastePneu = 0.0;
+    int paradas = 0;
+    bool paradaProgramadaFeita = false;
 
-    explicit PilotoNaPista(Piloto& p)
+    PilotoNaPista(Piloto& p, const EstrategiaPneus& plano)
         : piloto(&p),
-          carro(p.getCarro()) {}
+          carro(p.getCarro()),
+          estrategia(plano),
+          pneu(plano.inicial) {}
 };
 
 // Estatisticas acumuladas com maior peso para anos recentes.
@@ -71,7 +78,159 @@ std::string chaveEquipeGp(const ResultadoHistorico& resultado) {
            resultado.gpId + ":" + resultado.equipeId;
 }
 
+bool compostoValido(CompostoPneu composto) {
+    switch (composto) {
+        case CompostoPneu::MACIO:
+        case CompostoPneu::MEDIO:
+        case CompostoPneu::DURO:
+        case CompostoPneu::INTERMEDIARIO:
+        case CompostoPneu::CHUVA:
+            return true;
+    }
+    return false;
+}
+
+bool pneuSeco(CompostoPneu composto) {
+    return composto == CompostoPneu::MACIO ||
+           composto == CompostoPneu::MEDIO ||
+           composto == CompostoPneu::DURO;
+}
+
+EstrategiaPneus estrategiaAutomatica(
+    int voltas,
+    Clima clima,
+    const Piloto& piloto
+) {
+    EstrategiaPneus plano;
+
+    if (clima == Clima::CHUVA) {
+        // Pista molhada nao exige troca obrigatoria de composto.
+        plano.inicial = CompostoPneu::CHUVA;
+        plano.depois = CompostoPneu::CHUVA;
+        plano.voltaParada = voltas > 24 ? voltas / 2 : 0;
+    }
+    else if (voltas >= 8 && piloto.getConsistencia() >= 90.0) {
+        // Pilotos consistentes podem arriscar pneus mais rapidos.
+        plano.inicial = CompostoPneu::MACIO;
+        plano.depois = CompostoPneu::MEDIO;
+        plano.voltaParada = std::max(1, voltas * 2 / 5);
+    }
+    else {
+        // Plano conservador, usado automaticamente quando necessario.
+        plano.voltaParada = voltas >= 2 ? voltas / 2 : 0;
+    }
+
+    return plano;
+}
+
+void validarEstrategia(
+    const EstrategiaPneus& plano,
+    int voltas,
+    Clima clima
+) {
+    if (!compostoValido(plano.inicial) ||
+        !compostoValido(plano.depois) ||
+        plano.voltaParada < 0 ||
+        plano.voltaParada >= voltas) {
+        throw std::invalid_argument("Estrategia de pneus invalida.");
+    }
+
+    // Regra simplificada: em pista seca, usar dois compostos secos
+    // diferentes nas corridas com mais de uma volta.
+    if (clima != Clima::CHUVA && voltas >= 2 &&
+        (plano.voltaParada == 0 ||
+         !pneuSeco(plano.inicial) ||
+         !pneuSeco(plano.depois) ||
+         plano.inicial == plano.depois)) {
+        throw std::invalid_argument(
+            "Em pista seca, planeje uma parada com dois pneus secos diferentes."
+        );
+    }
+}
+
+double fatorAderencia(CompostoPneu pneu, Clima clima) {
+    if (clima == Clima::CHUVA) {
+        switch (pneu) {
+            case CompostoPneu::CHUVA: return 1.0;
+            case CompostoPneu::INTERMEDIARIO: return 1.035;
+            case CompostoPneu::MACIO: return 1.31;
+            case CompostoPneu::MEDIO: return 1.34;
+            case CompostoPneu::DURO: return 1.37;
+        }
+    }
+
+    switch (pneu) {
+        case CompostoPneu::MACIO: return 0.982;
+        case CompostoPneu::MEDIO: return 1.0;
+        case CompostoPneu::DURO: return 1.014;
+        case CompostoPneu::INTERMEDIARIO: return 1.14;
+        case CompostoPneu::CHUVA: return 1.23;
+    }
+
+    throw std::logic_error("Composto de pneu desconhecido.");
+}
+
+double desgastePorVolta(
+    CompostoPneu pneu,
+    Clima clima,
+    Circuito& pista
+) {
+    double base = 0.0;
+    switch (pneu) {
+        case CompostoPneu::MACIO: base = 7.5; break;
+        case CompostoPneu::MEDIO: base = 5.0; break;
+        case CompostoPneu::DURO: base = 3.6; break;
+        case CompostoPneu::INTERMEDIARIO: base = 5.0; break;
+        case CompostoPneu::CHUVA: base = 3.8; break;
+    }
+
+    // Pistas longas ou sinuosas exigem mais dos pneus.
+    const double fatorPista = std::clamp(
+        0.75 + pista.getExtensao() / 25.0 +
+        static_cast<double>(pista.getCurvas()) / 250.0,
+        0.75, 1.35
+    );
+
+    const bool inadequado =
+        (clima == Clima::CHUVA && pneuSeco(pneu)) ||
+        (clima != Clima::CHUVA && !pneuSeco(pneu));
+
+    return base * fatorPista * (inadequado ? 1.5 : 1.0);
+}
+
+double fatorDesgaste(double desgaste) {
+    return 1.0 + 0.0003 * desgaste +
+           0.0012 * std::max(0.0, desgaste - 50.0);
+}
+
+// Tempo perdido no box durante a troca. Valor didatico simplificado.
+double tempoPitStop(Circuito& pista) {
+    return 20.0 + 0.8 * pista.getExtensao();
+}
+
+void trocarPneus(
+    PilotoNaPista& estado,
+    CompostoPneu proximo,
+    Circuito& pista
+) {
+    estado.pneu = proximo;
+    estado.desgastePneu = 0.0;
+    estado.tempo += tempoPitStop(pista);
+    ++estado.paradas;
+}
+
 } // namespace
+
+const char* nomeCompostoPneu(CompostoPneu composto) {
+    switch (composto) {
+        case CompostoPneu::MACIO: return "Macio";
+        case CompostoPneu::MEDIO: return "Medio";
+        case CompostoPneu::DURO: return "Duro";
+        case CompostoPneu::INTERMEDIARIO: return "Intermediario";
+        case CompostoPneu::CHUVA: return "Chuva";
+    }
+    return "Desconhecido";
+}
 
 // ========================================
 // CONSTRUTOR
@@ -170,6 +329,28 @@ void SimuladorDesempenho::configurarHistorico(
 }
 
 // ========================================
+// PLANEJAMENTO DE PNEUS
+// ========================================
+
+void SimuladorDesempenho::definirEstrategia(
+    const std::string& idPiloto,
+    const EstrategiaPneus& estrategia
+) {
+    if (idPiloto.empty() ||
+        !compostoValido(estrategia.inicial) ||
+        !compostoValido(estrategia.depois) ||
+        estrategia.voltaParada < 0) {
+        throw std::invalid_argument("Plano de pneus invalido.");
+    }
+
+    _estrategiasPilotos[idPiloto] = estrategia;
+}
+
+void SimuladorDesempenho::limparEstrategias() {
+    _estrategiasPilotos.clear();
+}
+
+// ========================================
 // CALCULO DO DESEMPENHO
 // ========================================
 
@@ -257,6 +438,23 @@ void SimuladorDesempenho::simularCorrida(
         }
     }
 
+    // Impede aplicar planos antigos a pilotos nao inscritos neste GP.
+    for (const auto& [id, plano] : _estrategiasPilotos) {
+        const bool inscrito = std::any_of(
+            corrida.getPilotos().begin(),
+            corrida.getPilotos().end(),
+            [&id](const Piloto* piloto) {
+                return piloto != nullptr && piloto->getId() == id;
+            }
+        );
+
+        if (!inscrito) {
+            throw std::invalid_argument(
+                "Estrategia cadastrada para piloto nao inscrito."
+            );
+        }
+    }
+
     // ========================================
     // DADOS DO CIRCUITO
     // ========================================
@@ -319,7 +517,16 @@ void SimuladorDesempenho::simularCorrida(
             );
         }
 
-        participantes.emplace_back(*piloto);
+        const auto encontrada = _estrategiasPilotos.find(piloto->getId());
+        const EstrategiaPneus plano =
+            encontrada != _estrategiasPilotos.end()
+                ? encontrada->second
+                : estrategiaAutomatica(
+                    corrida.getQtdVoltas(), clima, *piloto
+                );
+
+        validarEstrategia(plano, corrida.getQtdVoltas(), clima);
+        participantes.emplace_back(*piloto, plano);
     }
 
     // ========================================
@@ -359,6 +566,26 @@ void SimuladorDesempenho::simularCorrida(
             // Pilotos que abandonaram nao continuam.
             if (!estado.ativo) {
                 continue;
+            }
+
+            // Parada planejada depois da volta indicada.
+            if (!estado.paradaProgramadaFeita &&
+                estado.estrategia.voltaParada > 0 &&
+                estado.voltas == estado.estrategia.voltaParada) {
+                trocarPneus(
+                    estado, estado.estrategia.depois, pista
+                );
+                estado.paradaProgramadaFeita = true;
+            }
+
+            // O desgaste excessivo pode exigir uma parada adicional.
+            // A IA e o jogador estao sujeitos a essa mesma regra.
+            if (estado.desgastePneu >= 90.0) {
+                const CompostoPneu seguro =
+                    clima == Clima::CHUVA
+                        ? CompostoPneu::CHUVA
+                        : CompostoPneu::DURO;
+                trocarPneus(estado, seguro, pista);
             }
 
             // ========================================
@@ -477,11 +704,18 @@ void SimuladorDesempenho::simularCorrida(
                 fatorClima *
                 fatorRitmo *
                 fatorVariacao *
-                fatorPeso;
+                fatorPeso *
+                fatorAderencia(estado.pneu, clima) *
+                fatorDesgaste(estado.desgastePneu);
 
             estado.tempo += tempoVolta;
-
             ++estado.voltas;
+
+            estado.desgastePneu = std::min(
+                100.0,
+                estado.desgastePneu +
+                    desgastePorVolta(estado.pneu, clima, pista)
+            );
         }
     }
 
@@ -507,7 +741,8 @@ void SimuladorDesempenho::simularCorrida(
                 terminou,
                 0,
                 estado.voltas,
-                estado.ocorrencia
+                estado.ocorrencia + " | " +
+                    std::to_string(estado.paradas) + " pit stop(s)"
             )
         );
     }
@@ -519,4 +754,7 @@ void SimuladorDesempenho::simularCorrida(
     // Classifica os pilotos, atribui pontos
     // e encerra oficialmente o GP.
     corrida.finalizar();
+
+    // Os planos da Mercedes valem apenas para o GP disputado.
+    limparEstrategias();
 }

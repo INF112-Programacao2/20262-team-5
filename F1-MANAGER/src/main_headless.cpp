@@ -222,7 +222,8 @@ void exibirResultado(const Corrida& gp) {
             << r.getPontos() << " pts"
             << " | " << std::setw(2)
             << r.getVoltasConcluidas() << " voltas"
-            << " | " << situacao << '\n';
+            << " | " << situacao
+            << " | " << r.getOcorrencia() << '\n';
     }
 }
 
@@ -374,7 +375,6 @@ Piloto& escolherPiloto(
 // ==========================================
 // MELHORIAS DE COMPONENTES
 // ==========================================
-
 void melhorarCarro(Campeonato& campeonato) {
     EquipeControlavel& mercedes =
         campeonato.getMercedes();
@@ -432,7 +432,6 @@ void melhorarCarro(Campeonato& campeonato) {
         exibirCarros(mercedes);
     }
 }
-
 // ==========================================
 // MANUTENCAO DOS CARROS
 // ==========================================
@@ -783,6 +782,87 @@ void exibirHistoricoF1() {
 }
 
 // ==========================================
+// ESTRATEGIA DE PNEUS DA MERCEDES
+// ==========================================
+
+void planejarPneusMercedes(
+    Campeonato& campeonato,
+    SimuladorDesempenho& simulador
+) {
+    const Corrida* corrida = campeonato.getCorridaAtual();
+
+    if (corrida == nullptr ||
+        corrida->getEstado() != EstadoCorrida::NAO_INICIADA) {
+        std::cout << "Nao ha GP pendente para planejar.\n";
+        return;
+    }
+
+    Piloto& piloto = escolherPiloto(campeonato.getMercedes());
+
+    std::cout
+        << "\n===== PLANO DE PNEUS: " << piloto.getNome() << " =====\n"
+        << "Clima previsto: " << nomeClima(corrida->getClima()) << '\n'
+        << "1. Macio\n"
+        << "2. Medio\n"
+        << "3. Duro\n"
+        << "4. Intermediario\n"
+        << "5. Chuva\n";
+
+    const auto inicial = static_cast<CompostoPneu>(
+        lerInteiro("Pneu de largada: ", 1, 5)
+    );
+
+    const auto depois = static_cast<CompostoPneu>(
+        lerInteiro("Pneu apos a parada: ", 1, 5)
+    );
+
+    const bool seco = corrida->getClima() != 3;
+    const int voltas = corrida->getQtdVoltas();
+
+    if (seco && voltas >= 2 &&
+        (static_cast<int>(inicial) > 3 ||
+         static_cast<int>(depois) > 3 ||
+         inicial == depois)) {
+        std::cout
+            << "Em pista seca, escolha dois compostos secos diferentes.\n";
+        return;
+    }
+
+    const int minimo = seco && voltas >= 2 ? 1 : 0;
+    const int maximo = voltas >= 2 ? voltas - 1 : 0;
+
+    std::cout
+        << "A parada ocorre depois da volta escolhida.\n";
+
+    if (minimo == 0) {
+        std::cout << "Use zero para nao programar uma parada.\n";
+    }
+
+    const int voltaParada = lerInteiro(
+        "Volta da parada: ", minimo, maximo
+    );
+
+    const EstrategiaPneus plano{inicial, depois, voltaParada};
+    simulador.definirEstrategia(piloto.getId(), plano);
+
+    std::cout
+        << "Plano registrado para " << piloto.getNome() << ": "
+        << nomeCompostoPneu(inicial);
+
+    if (voltaParada > 0) {
+        std::cout
+            << " -> " << nomeCompostoPneu(depois)
+            << " depois da volta " << voltaParada;
+    }
+    else {
+        std::cout << " sem parada programada";
+    }
+
+    std::cout << ".\n"
+              << "O plano vale apenas para o proximo GP.\n";
+}
+
+// ==========================================
 // MENU PRINCIPAL
 // ==========================================
 
@@ -812,6 +892,7 @@ void exibirMenu(
         << "12. Pagar folha do mes atual\n"
         << "13. Financeiro e transacoes\n"
         << "14. Consultar historico real (2022-2025)\n"
+        << "15. Planejar pneus e pit stop (Mercedes)\n"
         << " 0. Sair\n";
 }
 
@@ -856,7 +937,7 @@ int main() {
             exibirMenu(campeonato);
 
             const int opcao = lerInteiro(
-                "Escolha: ", 0, 14
+                "Escolha: ", 0, 15
             );
 
             if (opcao == 0) {
@@ -977,6 +1058,10 @@ int main() {
 
                     case 14:
                         exibirHistoricoF1();
+                        break;
+
+                    case 15:
+                        planejarPneusMercedes(campeonato, simulador);
                         break;
 
                     default:

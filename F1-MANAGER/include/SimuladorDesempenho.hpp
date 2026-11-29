@@ -13,32 +13,42 @@
 #include <string>
 #include <unordered_map>
 
-// Parametros de simulacao.
-// Sao regras do jogo, nao dados oficiais da Formula 1.
+// Valores simplificados para o jogo, nao especificacoes oficiais de pneus.
+enum class CompostoPneu {
+    MACIO = 1,
+    MEDIO = 2,
+    DURO = 3,
+    INTERMEDIARIO = 4,
+    CHUVA = 5
+};
+
+const char* nomeCompostoPneu(CompostoPneu composto);
+
+// A troca ocorre depois de concluir a volta indicada.
+// Uma voltaParada igual a zero indica nenhuma parada programada.
+struct EstrategiaPneus {
+    CompostoPneu inicial = CompostoPneu::MEDIO;
+    CompostoPneu depois = CompostoPneu::DURO;
+    int voltaParada = 0;
+};
+
 struct ConfiguracaoSimulacao {
-
-    // Desvio proporcional dos tempos de cada volta.
     double variacaoVolta = 0.007;
-
-    // Chance de falha por volta para carro com qualidade 100.
     double probabilidadeFalhaBase = 0.0004;
-
-    // Unidade didatica de combustivel consumida por km.
     double consumoPorKm = 0.25;
 };
 
 class SimuladorDesempenho {
 private:
-    // Gerador de numeros pseudoaleatorios.
-    // Com uma semente fixa, podemos reproduzir os testes.
     std::mt19937 _gerador;
-
     ConfiguracaoSimulacao _config;
 
-    // Ajustes pequenos calculados a partir dos GPs de 2022 a 2025.
-    // Na ausencia de historico, os mapas ficam vazios.
+    // Ajustes historicos, carregados apenas quando existe a base local.
     std::unordered_map<std::string, double> _ajustesPilotos;
     std::unordered_map<std::string, double> _ajustesEquipes;
+
+    // Planejamento para o proximo GP. Limpo depois de cada corrida.
+    std::unordered_map<std::string, EstrategiaPneus> _estrategiasPilotos;
 
 public:
     explicit SimuladorDesempenho(
@@ -46,21 +56,22 @@ public:
         ConfiguracaoSimulacao config = {}
     );
 
-    // Aplica estatisticas anteriores sem mudar os atributos originais.
-    // Os pilotos sao comparados com colegas da mesma equipe em cada GP.
     void configurarHistorico(const BancoHistoricoF1& historico);
 
-    // Retorna um indice de desempenho de 0 a 100.
-    // Nao altera o piloto ou o carro.
+    // Define pneus e volta de parada para um piloto no proximo GP.
+    void definirEstrategia(
+        const std::string& idPiloto,
+        const EstrategiaPneus& estrategia
+    );
+
+    void limparEstrategias();
+
     double calcularDesempenho(
         const Piloto& piloto,
         const Carro& carro,
         Clima clima
     ) const;
 
-    // Executa o GP e registra classificacao e pontuacao.
-    // A corrida deve estar no estado NAO_INICIADA.
-    // Bonus sao usados apenas nesta corrida; os atributos dos pilotos nao mudam.
     void simularCorrida(
         Corrida& corrida,
         const std::unordered_map<const Piloto*, double>& bonusPorPiloto = {}
