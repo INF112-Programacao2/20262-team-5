@@ -6,8 +6,9 @@
 #include <algorithm>
 #include <iomanip>
 #include <iostream>
-#include <limits>                                                                                                                                                                                                                                                                                                                                                                                            
+#include <limits>
 #include <stdexcept>
+#include <unordered_set>
 #include <utility>
 
 namespace {
@@ -405,8 +406,6 @@ void Corrida::exibirResultados() const {
     }
 }
 
-
-
 // ===============================
 // INICIAR CORRIDA
 // ===============================
@@ -518,5 +517,51 @@ void Corrida::finalizar() {
     _resultados = std::move(classificados);
 
     // Impede finalizar e pontuar novamente.
+    _estado = EstadoCorrida::FINALIZADA;
+}
+
+// Reconstrucao de um GP ja finalizado para carregamento de dados.
+// Validacoes sao feitas antes de modificar o objeto.
+void Corrida::restaurarResultados(std::vector<Resultado> resultados) {
+    if (_estado != EstadoCorrida::NAO_INICIADA ||
+        resultados.size() != _inscritos.size() ||
+        _inscritos.size() < 2) {
+
+        throw std::invalid_argument(
+            "Resultados incompativeis com o GP."
+        );
+    }
+
+    std::unordered_set<std::string> ids;
+
+    for (const Resultado& r : resultados) {
+        const bool inscrito = std::find(
+            _inscritos.begin(),
+            _inscritos.end(),
+            &r.getPiloto()
+        ) != _inscritos.end();
+
+        const int pontos =
+            (r.getCompletouCorrida() && !r.getDesclassificado())
+            ? RegraPontuacao::calcularPontos(r.getColocacao())
+            : 0;
+
+        if (!inscrito ||
+            !ids.insert(r.getPiloto().getId()).second ||
+            r.getPontos() != pontos ||
+            r.getVoltasConcluidas() > _qtdVoltas ||
+            (r.getCompletouCorrida() &&
+             r.getVoltasConcluidas() != _qtdVoltas) ||
+            r.getColocacao() < 0 ||
+            (r.getDesclassificado() &&
+             r.getColocacao() != 0)) {
+
+            throw std::invalid_argument(
+                "Resultado historico invalido."
+            );
+        }
+    }
+
+    _resultados.swap(resultados);
     _estado = EstadoCorrida::FINALIZADA;
 }

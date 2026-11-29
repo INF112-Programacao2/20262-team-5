@@ -18,6 +18,8 @@ enum class EstadoCorrida {
 };
 
 class Corrida {
+    friend class Persistencia;
+
 private:
     std::vector<Resultado> _resultados; //posicao de cada piloto
 
@@ -78,6 +80,9 @@ public:
     const std::vector<Piloto*>& getPilotos() const;
 
     void adicionarResultado(Resultado resultado);
+
+    // Restaura um GP concluido sem conceder pontos novamente.
+    void restaurarResultados(std::vector<Resultado> resultados);
 
     //metodos usados para saber a relevancia de cada metrica em cada corrida: Tracao, Velocidade, Aceleracao;
     double calcularCoeficienteTracao();

@@ -46,6 +46,8 @@ public:
     // Evita copias de objetos que possuem recursos e ponteiros associados.
     Campeonato(const Campeonato&) = delete;
     Campeonato& operator=(const Campeonato&) = delete;
+    Campeonato(Campeonato&&) noexcept = default;
+    Campeonato& operator=(Campeonato&&) noexcept = default;
 
     void carregarDadosPredefinidos();
 
@@ -86,6 +88,11 @@ public:
     const Corrida& getCorrida(
         std::size_t indice
     ) const;
+
+    // Acesso controlado para reconstruir resultados de um arquivo.
+    Corrida& getCorridaMutavel(std::size_t indice) {
+        return *_corridas.at(indice);
+    }
 
     const Corrida* getCorridaAtual() const;
 };

@@ -66,6 +66,16 @@ public:
         return lista;
     }
 
+    // Consulta sem transferir a propriedade dos funcionarios.
+    std::vector<const Funcionario*> listarFuncionarios() const {
+        std::vector<const Funcionario*> lista;
+        lista.reserve(_funcionarios.size());
+        for (const auto& funcionario : _funcionarios) {
+            lista.push_back(funcionario.get());
+        }
+        return lista;
+    }
+
     // Gerenciamento de pilotos.
     void cadastrarPiloto(Piloto piloto);
 

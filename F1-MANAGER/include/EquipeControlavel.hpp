@@ -54,6 +54,10 @@ public:
         const std::string& competencia
     ) const;
 
+    // Consulta e restauracao controlada de meses ja pagos.
+    const std::set<std::string>& competenciasPagas() const;
+    void restaurarCompetenciasPagas(std::set<std::string> competencias);
+
     void gerenciarFinanceiro() const;
 };
 

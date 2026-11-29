@@ -45,6 +45,12 @@ public:
         return _combustivel;
     }
 
+    // Qualidade de cada componente, sem permitir alteracao externa.
+    double qualidadeMotor() const { return _motor.calcularDesempenho(); }
+    double qualidadeFreio() const { return _freio.calcularDesempenho(); }
+    double qualidadeSuspensao() const { return _suspensao.calcularDesempenho(); }
+    double qualidadeChassi() const { return _chassi.calcularDesempenho(); }
+
     // Condicao geral do carro: 100 representa conservacao total.
     double getCondicao() const;
 

@@ -2,6 +2,7 @@
 #include "Campeonato.hpp"
 #include "funcionario.hpp"
 #include "HistoricoF1.hpp"
+#include "Persistencia.hpp"
 
 #include <cmath>
 #include <iomanip>
@@ -375,6 +376,7 @@ Piloto& escolherPiloto(
 // ==========================================
 // MELHORIAS DE COMPONENTES
 // ==========================================
+
 void melhorarCarro(Campeonato& campeonato) {
     EquipeControlavel& mercedes =
         campeonato.getMercedes();
@@ -432,6 +434,7 @@ void melhorarCarro(Campeonato& campeonato) {
         exibirCarros(mercedes);
     }
 }
+
 // ==========================================
 // MANUTENCAO DOS CARROS
 // ==========================================
@@ -863,6 +866,37 @@ void planejarPneusMercedes(
 }
 
 // ==========================================
+// APOIO AO CARREGAMENTO
+// ==========================================
+
+void restaurarIdsFuncionarios(
+    const Campeonato& campeonato,
+    std::vector<std::string>& contratados,
+    int& proximoId
+) {
+    contratados = Persistencia::idsFuncionariosMercedes(campeonato);
+    proximoId = 1;
+    for (const std::string& id : contratados) {
+        if (id.size() <= 1 || id[0] != 'F') {
+            continue;
+        }
+        int numero = 0;
+        bool valido = true;
+        for (std::size_t i = 1; i < id.size(); ++i) {
+            const char c = id[i];
+            if (c < '0' || c > '9' || numero > 1000000) {
+                valido = false;
+                break;
+            }
+            numero = numero * 10 + (c - '0');
+        }
+        if (valido && numero >= proximoId) {
+            proximoId = numero + 1;
+        }
+    }
+}
+
+// ==========================================
 // MENU PRINCIPAL
 // ==========================================
 
@@ -893,6 +927,8 @@ void exibirMenu(
         << "13. Financeiro e transacoes\n"
         << "14. Consultar historico real (2022-2025)\n"
         << "15. Planejar pneus e pit stop (Mercedes)\n"
+        << "16. Salvar dados do gerenciamento\n"
+        << "17. Carregar dados do gerenciamento\n"
         << " 0. Sair\n";
 }
 
@@ -937,7 +973,7 @@ int main() {
             exibirMenu(campeonato);
 
             const int opcao = lerInteiro(
-                "Escolha: ", 0, 15
+                "Escolha: ", 0, 17
             );
 
             if (opcao == 0) {
@@ -1064,6 +1100,26 @@ int main() {
                         planejarPneusMercedes(campeonato, simulador);
                         break;
 
+                    case 16:
+                        Persistencia::salvar(campeonato, simulador);
+                        std::cout << "Gerenciamento salvo.\n";
+                        break;
+
+                    case 17: {
+                        const std::string confirmacao = lerTexto(
+                            "Carregar substitui os dados atuais. Confirmar (S/N)? "
+                        );
+                        if (confirmacao != "S" && confirmacao != "s") {
+                            std::cout << "Operacao cancelada.\n";
+                            break;
+                        }
+                        Persistencia::carregar(campeonato, simulador);
+                        restaurarIdsFuncionarios(campeonato, contratados,
+                                                 proximoIdFuncionario);
+                        std::cout << "Dados recuperados com sucesso.\n";
+                        break;
+                    }
+
                     default:
                         break;
                 }
@@ -1077,7 +1133,7 @@ int main() {
 
         std::cout
             << "Programa encerrado. "
-            << "O salvamento de partidas ainda nao foi implementado.\n";
+            << "Dados de gerenciamento podem ser salvos pelo menu.\n";
     }
     catch (const std::exception& erro) {
         std::cerr

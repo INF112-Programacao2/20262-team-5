@@ -280,3 +280,17 @@ bool EquipeControlavel::pagarFolhaMensal(
 void EquipeControlavel::gerenciarFinanceiro() const {
     _financeiro.exibirHistoricoDeTransacoes();
 }
+
+// Restauracao nao efetua novos debitos nem duplica pagamentos.
+const std::set<std::string>& EquipeControlavel::competenciasPagas() const {
+    return _competenciasPagas;
+}
+
+void EquipeControlavel::restaurarCompetenciasPagas(
+    std::set<std::string> competencias
+) {
+    for (const std::string& competencia : competencias) {
+        validarCompetencia(competencia);
+    }
+    _competenciasPagas.swap(competencias);
+}
