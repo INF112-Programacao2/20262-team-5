@@ -1,6 +1,6 @@
 
-# F1 Manager - Mercedes | GNU Make | C++17
-# Executar na pasta F1-MANAGER (Ubuntu/WSL ou MSYS2).
+# F1 Manager - Mercedes
+# Compilacao em C++17
 
 CXX := g++
 CPPFLAGS := -Iinclude
@@ -24,12 +24,11 @@ TOOLS_DIR := tools
 BUILD_DIR := build
 BIN_DIR := bin
 
-# Programa principal headless
 APP_SRC := $(SRC_DIR)/main_headless.cpp
 APP_OBJ := $(BUILD_DIR)/src/main_headless.o
 APP := $(BIN_DIR)/f1_manager$(EXE)
 
-# Impede que os testes recebam mais de uma funcao main().
+# Arquivos com main() ficam fora do nucleo do projeto.
 MAIN_SRCS := $(wildcard $(SRC_DIR)/main*.cpp)
 CORE_SRCS := $(filter-out $(MAIN_SRCS),$(wildcard $(SRC_DIR)/*.cpp))
 CORE_OBJS := $(patsubst $(SRC_DIR)/%.cpp,$(BUILD_DIR)/src/%.o,$(CORE_SRCS))
@@ -41,7 +40,8 @@ TOOLS_SRCS := $(wildcard $(TOOLS_DIR)/*.cpp)
 TOOLS_BINS := $(patsubst $(TOOLS_DIR)/%.cpp,$(BIN_DIR)/%$(EXE),$(TOOLS_SRCS))
 
 .DEFAULT_GOAL := all
-.PHONY: all run test tools clean help
+
+.PHONY: all run test tools clean help importar-historico auditar-historico
 
 all: $(APP)
 
@@ -70,17 +70,24 @@ test: $(TEST_BINS)
 tools: $(TOOLS_BINS)
 	@echo "Ferramentas compiladas."
 
+importar-historico: $(BIN_DIR)/importar_historico$(EXE)
+	@./$(BIN_DIR)/importar_historico$(EXE)
+
+auditar-historico: $(BIN_DIR)/verificar_historico$(EXE)
+	@./$(BIN_DIR)/verificar_historico$(EXE)
+
 clean:
 	@rm -rf $(BUILD_DIR)
 	@rm -f $(APP) $(TEST_BINS) $(TOOLS_BINS)
-	@echo "Objetos e executaveis gerados pelo Makefile removidos."
+	@echo "Compilacao limpa."
 
 help:
-	@echo "make           Compila o sistema da Mercedes"
-	@echo "make run       Executa o menu headless"
-	@echo "make test      Compila e executa os testes"
-	@echo "make tools     Compila ferramentas de tools/"
-	@echo "make clean     Remove os objetos e executaveis gerados"
-	@echo "make STRICT=1  Ativa -Werror"
+	@echo "make                  Compila o F1 Manager"
+	@echo "make run              Executa o sistema"
+	@echo "make test             Executa os testes"
+	@echo "make tools            Compila as ferramentas"
+	@echo "make importar-historico  Importa os CSVs"
+	@echo "make auditar-historico  Valida o historico"
+	@echo "make clean            Limpa a compilacao"
 
 -include $(CORE_OBJS:.o=.d) $(APP_OBJ:.o=.d)

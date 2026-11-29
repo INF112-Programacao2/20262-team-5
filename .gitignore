@@ -7,6 +7,7 @@ build/
 *.dll
 *.a
 *.lib
+bin/
 
 F1-MANAGER-backup/
 imgui/
