@@ -1,51 +1,59 @@
+
 #include "../include/contrato.hpp"
 #include <stdexcept>
 
-Contrato:: Contrato(int duracao, double salario, double rescisao) {
+// Construtor
+Contrato::Contrato(int duracao, double salario, double rescisao) {
     setDuracao(duracao);
     setSalario(salario);
     setRescisao(rescisao);
 }
 
+// Calcula o custo total do contrato.
 double Contrato::custoTotal() const {
     return _salario * _duracao;
 }
 
-//getters
-int Contrato :: getDuracao() const{
-  return _duracao; 
+// Getters
+int Contrato::getDuracao() const {
+    return _duracao;
 }
 
-double Contrato :: getSalario() const{
+double Contrato::getSalario() const {
     return _salario;
 }
 
-double Contrato :: getRescisao() const{
+double Contrato::getRescisao() const {
     return _rescisao;
 }
 
-//setters
-void Contrato :: setDuracao(int duracao){
-   if(duracao <= 0){
-    throw std::invalid_argument("Erro! A duração do contrato deve ser maior que zero");
-   }
+// Setters
+void Contrato::setDuracao(int duracao) {
+    if (duracao <= 0) {
+        throw std::invalid_argument(
+            "A duracao do contrato deve ser maior que zero."
+        );
+    }
+
     _duracao = duracao;
 }
 
-void Contrato :: setSalario(double salario){
-    if(salario <= 0){
-      throw std::invalid_argument("Erro! O salário do contrato deve ser maior que zero");
+void Contrato::setSalario(double salario) {
+    if (salario <= 0) {
+        throw std::invalid_argument(
+            "O salario do contrato deve ser maior que zero."
+        );
     }
-    else{
-      _salario = salario;  
-    }
+
+    _salario = salario;
 }
 
-void Contrato :: setRescisao(double rescisao){
-    if(rescisao < 0){
-      throw std::invalid_argument("Erro! o contrato não pode ter uma multa de rescisão negativa!");
+void Contrato::setRescisao(double rescisao) {
+    if (rescisao < 0) {
+        throw std::invalid_argument(
+            "A multa de rescisao nao pode ser negativa."
+        );
     }
-    else{
-      _rescisao = rescisao;  
-    }
+
+    _rescisao = rescisao;
 }
