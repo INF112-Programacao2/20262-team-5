@@ -29,6 +29,8 @@ struct ClassificacaoCampeonato {
     std::vector<PosicaoEquipe> equipes;
 };
 
+class MoralEquipe;
+
 // Coordena as equipes, os GPs e as classificacoes de uma temporada.
 class Campeonato {
 private:
@@ -46,13 +48,15 @@ public:
     // Evita copias de objetos que possuem recursos e ponteiros associados.
     Campeonato(const Campeonato&) = delete;
     Campeonato& operator=(const Campeonato&) = delete;
+
     Campeonato(Campeonato&&) noexcept = default;
     Campeonato& operator=(Campeonato&&) noexcept = default;
 
     void carregarDadosPredefinidos();
 
     void simularEtapa(
-        SimuladorDesempenho& simulador
+        SimuladorDesempenho& simulador,
+        const MoralEquipe* moral = nullptr
     );
 
     void avancarEtapa();
@@ -66,30 +70,18 @@ public:
 
     bool temporadaFinalizada() const;
 
-    Equipe* buscarEquipe(
-        const std::string& nome
-    );
+    Equipe* buscarEquipe(const std::string& nome);
+    const Equipe* buscarEquipe(const std::string& nome) const;
 
-    const Equipe* buscarEquipe(
-        const std::string& nome
-    ) const;
-
-    Equipe& getEquipe(
-        std::size_t indice
-    );
-
-    const Equipe& getEquipe(
-        std::size_t indice
-    ) const;
+    Equipe& getEquipe(std::size_t indice);
+    const Equipe& getEquipe(std::size_t indice) const;
 
     EquipeControlavel& getMercedes();
     const EquipeControlavel& getMercedes() const;
 
-    const Corrida& getCorrida(
-        std::size_t indice
-    ) const;
+    const Corrida& getCorrida(std::size_t indice) const;
 
-    // Acesso controlado para reconstruir resultados de um arquivo.
+    // Acesso controlado para restaurar resultados de uma partida.
     Corrida& getCorridaMutavel(std::size_t indice) {
         return *_corridas.at(indice);
     }

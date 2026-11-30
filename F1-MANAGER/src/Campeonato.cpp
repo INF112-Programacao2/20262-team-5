@@ -263,7 +263,8 @@ void Campeonato::carregarDadosPredefinidos() {
 // ==========================================
 
 void Campeonato::simularEtapa(
-    SimuladorDesempenho& simulador
+    SimuladorDesempenho& simulador,
+    const MoralEquipe* moral
 ) {
     if (_corridas.empty() || temporadaFinalizada()) {
         throw std::logic_error(
@@ -330,7 +331,8 @@ void Campeonato::simularEtapa(
     GestorEtapa::executar(
         gp,
         simulador,
-        participantes
+        participantes,
+        moral
     );
 }
 

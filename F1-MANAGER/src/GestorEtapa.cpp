@@ -1,6 +1,8 @@
 
 #include "GestorEtapa.hpp"
 #include "EquipeAdversaria.hpp"
+#include "EquipeControlavel.hpp"
+#include "MoralEquipe.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -13,7 +15,8 @@
 void GestorEtapa::executar(
     Corrida& corrida,
     SimuladorDesempenho& simulador,
-    const std::vector<Equipe*>& equipes
+    const std::vector<Equipe*>& equipes,
+    const MoralEquipe* moral
 ) {
     if (corrida.getEstado() != EstadoCorrida::NAO_INICIADA) {
         throw std::logic_error(
@@ -45,7 +48,6 @@ void GestorEtapa::executar(
 
     // Associa cada piloto inscrito ao objeto original de sua equipe.
     std::unordered_map<const Piloto*, Piloto*> pilotosOriginais;
-
     std::unordered_map<const Piloto*, Equipe*> equipePorPiloto;
 
     for (Piloto* piloto : inscritos) {
@@ -61,7 +63,6 @@ void GestorEtapa::executar(
 
         for (Equipe* equipe : equipes) {
             if (equipe->buscarPiloto(piloto->getId()) == piloto) {
-
                 if (proprietaria != nullptr) {
                     throw std::invalid_argument(
                         "Piloto associado a mais de uma equipe."
@@ -109,6 +110,13 @@ void GestorEtapa::executar(
                 0.60 * adversaria->getBonusEstrategia();
         }
 
+        // Moral interfere apenas no bonus da equipe controlavel.
+        if (moral != nullptr &&
+            dynamic_cast<EquipeControlavel*>(equipe) != nullptr) {
+
+            bonus += moral->bonusSimulacao(*piloto);
+        }
+
         bonusPorPiloto.emplace(
             piloto,
             std::clamp(bonus, 0.0, 3.0)
@@ -147,8 +155,6 @@ void GestorEtapa::executar(
     );
 
     for (const Resultado& resultado : corrida.getResultados()) {
-
-        // Localiza o piloto original correspondente ao resultado.
         const Piloto* ponteiroResultado =
             &resultado.getPiloto();
 
