@@ -3,8 +3,15 @@
 #include "funcionario.hpp"
 #include "HistoricoF1.hpp"
 #include "Persistencia.hpp"
+#include "RelatorioGerencial.hpp"
+#include "EvolucaoMercedes.hpp"
+#include "InteligenciaEstrategica.hpp"
+#include "MoralEquipe.hpp"
 
+#include <algorithm>
 #include <cmath>
+#include <filesystem>
+#include <fstream>
 #include <iomanip>
 #include <iostream>
 #include <memory>
@@ -377,7 +384,10 @@ Piloto& escolherPiloto(
 // MELHORIAS DE COMPONENTES
 // ==========================================
 
-void melhorarCarro(Campeonato& campeonato) {
+void melhorarCarro(
+    Campeonato& campeonato,
+    MoralEquipe& moral
+) {
     EquipeControlavel& mercedes =
         campeonato.getMercedes();
 
@@ -426,6 +436,10 @@ void melhorarCarro(Campeonato& campeonato) {
                 dataReferencia(campeonato)
             );
 
+        if (realizada) {
+            moral.registrarMelhoria(piloto.getId());
+        }
+
         std::cout
             << (realizada
                 ? "Melhoria concluida!\n"
@@ -440,7 +454,8 @@ void melhorarCarro(Campeonato& campeonato) {
 // ==========================================
 
 void realizarManutencao(
-    Campeonato& campeonato
+    Campeonato& campeonato,
+    MoralEquipe& moral
 ) {
     EquipeControlavel& mercedes =
         campeonato.getMercedes();
@@ -483,6 +498,10 @@ void realizarManutencao(
             dataReferencia(campeonato)
         );
 
+    if (realizada) {
+        moral.registrarMelhoria(piloto.getId());
+    }
+
     std::cout
         << (realizada
             ? "Manutencao concluida!\n"
@@ -496,10 +515,14 @@ void realizarManutencao(
 // ==========================================
 
 void contratarFuncionario(
-    EquipeControlavel& mercedes,
+    Campeonato& campeonato,
+    MoralEquipe& moral,
     std::vector<std::string>& contratados,
     int& proximoId
 ) {
+    EquipeControlavel& mercedes =
+        campeonato.getMercedes();
+
     while (true) {
         std::cout
             << "\n1. Engenheiro\n"
@@ -612,6 +635,8 @@ void contratarFuncionario(
         contratados.push_back(id);
         ++proximoId;
 
+        moral.registrarContratacao(campeonato);
+
         std::cout
             << "Funcionario contratado! ID: "
             << id
@@ -669,7 +694,8 @@ void exibirFuncionarios(
 // ==========================================
 
 void pagarSalarios(
-    Campeonato& campeonato
+    Campeonato& campeonato,
+    MoralEquipe& moral
 ) {
     EquipeControlavel& mercedes =
         campeonato.getMercedes();
@@ -690,6 +716,8 @@ void pagarSalarios(
     }
 
     if (mercedes.pagarFolhaMensal(competencia)) {
+        moral.registrarPagamentoSalarios();
+
         std::cout
             << "Folha paga! Novo saldo: "
             << mercedes.getFinanceiro().getSaldo()
@@ -755,7 +783,10 @@ void exibirHistoricoF1() {
         << historico.quantidadeResultados() << '\n';
 
     const ResumoHistorico mercedes = historico.resumirEquipe("mercedes");
-    std::cout << "Pontos da Mercedes em GPs: " << mercedes.pontos << '\n';
+
+    std::cout
+        << "Pontos da Mercedes em GPs: "
+        << mercedes.pontos << '\n';
 
     std::cout
         << "Alguns IDs: 63 Russell, 12 Antonelli, "
@@ -765,7 +796,8 @@ void exibirHistoricoF1() {
     const ResumoHistorico resumo = historico.resumirPiloto(id);
 
     if (resumo.gps == 0) {
-        std::cout << "Nenhum resultado encontrado para esse piloto.\n";
+        std::cout
+            << "Nenhum resultado encontrado para esse piloto.\n";
         return;
     }
 
@@ -777,9 +809,11 @@ void exibirHistoricoF1() {
         << "Vitorias: " << resumo.vitorias << '\n'
         << "Podios: " << resumo.podios << '\n'
         << "Pontos em GPs: " << resumo.pontos << '\n'
-        << "Media de grid: " << std::fixed << std::setprecision(2)
+        << "Media de grid: " << std::fixed
+        << std::setprecision(2)
         << resumo.mediaGrid << '\n'
-        << "Media de chegada: " << resumo.mediaChegada << '\n'
+        << "Media de chegada: "
+        << resumo.mediaChegada << '\n'
         << "Taxa de classificacao: "
         << resumo.taxaClassificacao * 100.0 << "%\n";
 }
@@ -792,19 +826,24 @@ void planejarPneusMercedes(
     Campeonato& campeonato,
     SimuladorDesempenho& simulador
 ) {
-    const Corrida* corrida = campeonato.getCorridaAtual();
+    const Corrida* corrida =
+        campeonato.getCorridaAtual();
 
     if (corrida == nullptr ||
         corrida->getEstado() != EstadoCorrida::NAO_INICIADA) {
-        std::cout << "Nao ha GP pendente para planejar.\n";
+        std::cout
+            << "Nao ha GP pendente para planejar.\n";
         return;
     }
 
-    Piloto& piloto = escolherPiloto(campeonato.getMercedes());
+    Piloto& piloto =
+        escolherPiloto(campeonato.getMercedes());
 
     std::cout
-        << "\n===== PLANO DE PNEUS: " << piloto.getNome() << " =====\n"
-        << "Clima previsto: " << nomeClima(corrida->getClima()) << '\n'
+        << "\n===== PLANO DE PNEUS: "
+        << piloto.getNome() << " =====\n"
+        << "Clima previsto: "
+        << nomeClima(corrida->getClima()) << '\n'
         << "1. Macio\n"
         << "2. Medio\n"
         << "3. Duro\n"
@@ -826,43 +865,61 @@ void planejarPneusMercedes(
         (static_cast<int>(inicial) > 3 ||
          static_cast<int>(depois) > 3 ||
          inicial == depois)) {
+
         std::cout
-            << "Em pista seca, escolha dois compostos secos diferentes.\n";
+            << "Em pista seca, escolha dois compostos "
+            << "secos diferentes.\n";
         return;
     }
 
-    const int minimo = seco && voltas >= 2 ? 1 : 0;
-    const int maximo = voltas >= 2 ? voltas - 1 : 0;
+    const int minimo =
+        seco && voltas >= 2 ? 1 : 0;
+
+    const int maximo =
+        voltas >= 2 ? voltas - 1 : 0;
 
     std::cout
         << "A parada ocorre depois da volta escolhida.\n";
 
     if (minimo == 0) {
-        std::cout << "Use zero para nao programar uma parada.\n";
+        std::cout
+            << "Use zero para nao programar uma parada.\n";
     }
 
     const int voltaParada = lerInteiro(
-        "Volta da parada: ", minimo, maximo
+        "Volta da parada: ",
+        minimo,
+        maximo
     );
 
-    const EstrategiaPneus plano{inicial, depois, voltaParada};
-    simulador.definirEstrategia(piloto.getId(), plano);
+    const EstrategiaPneus plano{
+        inicial, depois, voltaParada
+    };
+
+    simulador.definirEstrategia(
+        piloto.getId(),
+        plano
+    );
 
     std::cout
-        << "Plano registrado para " << piloto.getNome() << ": "
-        << nomeCompostoPneu(inicial);
+        << "Plano registrado para "
+        << piloto.getNome()
+        << ": " << nomeCompostoPneu(inicial);
 
     if (voltaParada > 0) {
         std::cout
             << " -> " << nomeCompostoPneu(depois)
-            << " depois da volta " << voltaParada;
+            << " depois da volta "
+            << voltaParada;
     }
     else {
-        std::cout << " sem parada programada";
+        std::cout
+            << " sem parada programada";
     }
 
-    std::cout << ".\n"
-              << "O plano vale apenas para o proximo GP.\n";
+    std::cout
+        << ".\n"
+        << "O plano vale apenas para o proximo GP.\n";
 }
 
 // ==========================================
@@ -874,22 +931,31 @@ void restaurarIdsFuncionarios(
     std::vector<std::string>& contratados,
     int& proximoId
 ) {
-    contratados = Persistencia::idsFuncionariosMercedes(campeonato);
+    contratados =
+        Persistencia::idsFuncionariosMercedes(campeonato);
+
     proximoId = 1;
+
     for (const std::string& id : contratados) {
         if (id.size() <= 1 || id[0] != 'F') {
             continue;
         }
+
         int numero = 0;
         bool valido = true;
+
         for (std::size_t i = 1; i < id.size(); ++i) {
             const char c = id[i];
-            if (c < '0' || c > '9' || numero > 1000000) {
+
+            if (c < '0' || c > '9' ||
+                numero > 1000000) {
                 valido = false;
                 break;
             }
+
             numero = numero * 10 + (c - '0');
         }
+
         if (valido && numero >= proximoId) {
             proximoId = numero + 1;
         }
@@ -929,6 +995,15 @@ void exibirMenu(
         << "15. Planejar pneus e pit stop (Mercedes)\n"
         << "16. Salvar dados do gerenciamento\n"
         << "17. Carregar dados do gerenciamento\n"
+        << "18. Relatorio gerencial da temporada\n"
+        << "19. Exportar relatorio gerencial em TXT\n"
+        << "20. Evolucao dos carros por GP\n"
+        << "21. Exportar evolucao da Mercedes em TXT\n"
+        << "22. Consultar inteligencia estrategica\n"
+        << "23. Exportar plano estrategico em TXT\n"
+        << "24. Aplicar investimento recomendado\n"
+        << "25. Consultar moral dos pilotos e funcionarios\n"
+        << "26. Reuniao de motivacao da equipe\n"
         << " 0. Sair\n";
 }
 
@@ -945,23 +1020,27 @@ int main() {
         campeonato.carregarDadosPredefinidos();
 
         SimuladorDesempenho simulador;
+        EvolucaoMercedes evolucao;
+        MoralEquipe moral(campeonato);
 
         // O jogo continua funcionando quando a base historica nao existe.
         try {
             BancoHistoricoF1 historico;
             historico.carregar();
             simulador.configurarHistorico(historico);
-            std::cout << "Calibracao historica de 2022-2025 ativada.\n";
+
+            std::cout
+                << "Calibracao historica de 2022-2025 ativada.\n";
         }
         catch (const std::exception& erro) {
             std::cout
-                << "Historico nao aplicado: " << erro.what() << '\n'
+                << "Historico nao aplicado: "
+                << erro.what() << '\n'
                 << "O campeonato usara os atributos originais.\n";
         }
 
         // IDs usados para apresentar as contratacoes realizadas no menu.
         std::vector<std::string> contratados;
-
         int proximoIdFuncionario = 1;
 
         std::cout
@@ -973,7 +1052,7 @@ int main() {
             exibirMenu(campeonato);
 
             const int opcao = lerInteiro(
-                "Escolha: ", 0, 17
+                "Escolha: ", 0, 26
             );
 
             if (opcao == 0) {
@@ -1003,7 +1082,23 @@ int main() {
                                 << "GP ja disputado. Avance para a proxima etapa.\n";
                         }
                         else {
-                            campeonato.simularEtapa(simulador);
+                            moral.sincronizar(campeonato);
+
+                            campeonato.simularEtapa(
+                                simulador, &moral
+                            );
+
+                            moral.registrarResultado(
+                                campeonato,
+                                campeonato.getCorrida(
+                                    campeonato.getEtapaAtual()
+                                )
+                            );
+
+                            if (evolucao.registrar(campeonato)) {
+                                std::cout
+                                    << "Evolucao dos carros registrada.\n";
+                            }
 
                             exibirResultado(
                                 campeonato.getCorrida(
@@ -1060,16 +1155,17 @@ int main() {
                         break;
 
                     case 8:
-                        melhorarCarro(campeonato);
+                        melhorarCarro(campeonato, moral);
                         break;
 
                     case 9:
-                        realizarManutencao(campeonato);
+                        realizarManutencao(campeonato, moral);
                         break;
 
                     case 10:
                         contratarFuncionario(
-                            campeonato.getMercedes(),
+                            campeonato,
+                            moral,
                             contratados,
                             proximoIdFuncionario
                         );
@@ -1083,7 +1179,7 @@ int main() {
                         break;
 
                     case 12:
-                        pagarSalarios(campeonato);
+                        pagarSalarios(campeonato, moral);
                         break;
 
                     case 13:
@@ -1097,28 +1193,251 @@ int main() {
                         break;
 
                     case 15:
-                        planejarPneusMercedes(campeonato, simulador);
+                        planejarPneusMercedes(
+                            campeonato, simulador
+                        );
                         break;
 
                     case 16:
-                        Persistencia::salvar(campeonato, simulador);
-                        std::cout << "Gerenciamento salvo.\n";
+                        Persistencia::salvar(
+                            campeonato, simulador
+                        );
+
+                        evolucao.salvar(campeonato);
+                        moral.salvar(campeonato);
+
+                        std::cout
+                            << "Gerenciamento, evolucao e moral salvos.\n";
                         break;
 
                     case 17: {
                         const std::string confirmacao = lerTexto(
                             "Carregar substitui os dados atuais. Confirmar (S/N)? "
                         );
-                        if (confirmacao != "S" && confirmacao != "s") {
-                            std::cout << "Operacao cancelada.\n";
+
+                        if (confirmacao != "S" &&
+                            confirmacao != "s") {
+                            std::cout
+                                << "Operacao cancelada.\n";
                             break;
                         }
-                        Persistencia::carregar(campeonato, simulador);
-                        restaurarIdsFuncionarios(campeonato, contratados,
-                                                 proximoIdFuncionario);
-                        std::cout << "Dados recuperados com sucesso.\n";
+
+                        Persistencia::carregar(
+                            campeonato,
+                            simulador
+                        );
+
+                        try {
+                            if (!evolucao.carregar(campeonato)) {
+                                std::cout
+                                    << "Save sem historico de evolucao.\n";
+                            }
+                        }
+                        catch (const std::exception& erro) {
+                            evolucao = EvolucaoMercedes{};
+
+                            std::cout
+                                << "Evolucao ignorada: "
+                                << erro.what() << '\n';
+                        }
+
+                        try {
+                            if (!moral.carregar(campeonato)) {
+                                std::cout
+                                    << "Save antigo: moral inicializada.\n";
+                            }
+                        }
+                        catch (const std::exception& erro) {
+                            moral = MoralEquipe(campeonato);
+
+                            std::cout
+                                << "Moral reiniciada: "
+                                << erro.what() << '\n';
+                        }
+
+                        restaurarIdsFuncionarios(
+                            campeonato,
+                            contratados,
+                            proximoIdFuncionario
+                        );
+
+                        std::cout
+                            << "Dados recuperados com sucesso.\n";
                         break;
                     }
+
+                    case 18:
+                        std::cout << '\n'
+                                  << RelatorioGerencial::gerar(
+                                      campeonato
+                                  );
+                        break;
+
+                    case 19: {
+                        const std::string caminho =
+                            "data/relatorios/temporada_" +
+                            std::to_string(
+                                campeonato.getTemporada()
+                            ) + ".txt";
+
+                        RelatorioGerencial::exportar(
+                            campeonato,
+                            caminho
+                        );
+
+                        std::cout
+                            << "Relatorio exportado para: "
+                            << caminho << '\n';
+                        break;
+                    }
+
+                    case 20:
+                        std::cout << evolucao.relatorio();
+                        break;
+
+                    case 21: {
+                        const std::string caminho =
+                            "data/relatorios/evolucao_" +
+                            std::to_string(
+                                campeonato.getTemporada()
+                            ) + ".txt";
+
+                        std::filesystem::create_directories(
+                            "data/relatorios"
+                        );
+
+                        std::ofstream arquivo(caminho);
+
+                        if (!arquivo ||
+                            !(arquivo << evolucao.relatorio())) {
+                            throw std::runtime_error(
+                                "Falha ao exportar evolucao."
+                            );
+                        }
+
+                        std::cout
+                            << "Evolucao exportada: "
+                            << caminho << '\n';
+                        break;
+                    }
+
+                    case 22:
+                        std::cout
+                            << InteligenciaEstrategica::gerar(
+                                campeonato,
+                                simulador
+                            );
+                        break;
+
+                    case 23: {
+                        const std::string caminho =
+                            "data/relatorios/estrategia_" +
+                            std::to_string(
+                                campeonato.getTemporada()
+                            ) + ".txt";
+
+                        InteligenciaEstrategica::exportar(
+                            campeonato,
+                            simulador,
+                            caminho
+                        );
+
+                        std::cout
+                            << "Plano estrategico exportado: "
+                            << caminho << '\n';
+                        break;
+                    }
+
+                    case 24: {
+                        const auto sugestoes =
+                            InteligenciaEstrategica::recomendar(
+                                campeonato,
+                                simulador
+                            );
+
+                        if (sugestoes.empty()) {
+                            std::cout
+                                << "Nenhum investimento recomendado.\n";
+                            break;
+                        }
+
+                        const std::size_t limite =
+                            std::min<std::size_t>(
+                                8,
+                                sugestoes.size()
+                            );
+
+                        for (
+                            std::size_t i = 0;
+                            i < limite;
+                            ++i
+                        ) {
+                            const auto& sugestao =
+                                sugestoes[i];
+
+                            std::cout
+                                << (i + 1) << ". "
+                                << sugestao.nomePiloto
+                                << " - " << sugestao.componente
+                                << " (+" << sugestao.incremento
+                                << ") R$ "
+                                << sugestao.custo << '\n';
+                        }
+
+                        const int escolha = lerInteiro(
+                            "Investimento (0 cancela): ",
+                            0,
+                            static_cast<int>(limite)
+                        );
+
+                        if (escolha == 0) {
+                            break;
+                        }
+
+                        const auto& sugestao =
+                            sugestoes[
+                                static_cast<std::size_t>(
+                                    escolha - 1
+                                )
+                            ];
+
+                        const bool efetuado =
+                            InteligenciaEstrategica::aplicar(
+                                campeonato,
+                                simulador,
+                                static_cast<std::size_t>(
+                                    escolha - 1
+                                )
+                            );
+
+                        if (efetuado) {
+                            moral.registrarMelhoria(
+                                sugestao.idPiloto
+                            );
+                        }
+
+                        std::cout
+                            << (efetuado
+                                ? "Investimento realizado e moral atualizada.\n"
+                                : "Investimento nao realizado.\n");
+
+                        break;
+                    }
+
+                    case 25:
+                        moral.sincronizar(campeonato);
+                        std::cout
+                            << moral.relatorio(campeonato);
+                        break;
+
+                    case 26:
+                        moral.sincronizar(campeonato);
+
+                        std::cout
+                            << (moral.realizarReuniao(campeonato)
+                                ? "Reuniao realizada; moral elevada e despesa registrada.\n"
+                                : "Reuniao indisponivel (ja realizada, sem saldo ou GP nao pendente).\n");
+                        break;
 
                     default:
                         break;
