@@ -4,6 +4,9 @@
 
 #include <algorithm>
 #include <cmath>
+#include <iomanip>
+#include <sstream>
+#include <iosfwd>
 #include <cctype>
 #include <stdexcept>
 #include <string>
@@ -31,6 +34,9 @@ struct PilotoNaPista {
     CompostoPneu pneu;
     double desgastePneu = 0.0;
     int paradas = 0;
+    int paradasLentas = 0;
+    int paradasClimaticas = 0;
+    int errosPista = 0;
     bool paradaProgramadaFeita = false;
 
     PilotoNaPista(Piloto& p, const EstrategiaPneus& plano)
@@ -208,15 +214,55 @@ double tempoPitStop(Circuito& pista) {
     return 20.0 + 0.8 * pista.getExtensao();
 }
 
+// Uma parada sob Safety Car custa menos tempo relativo aos carros na pista.
+// A equipe pode ocasionalmente perder segundos extras durante a troca.
 void trocarPneus(
     PilotoNaPista& estado,
     CompostoPneu proximo,
-    Circuito& pista
+    Circuito& pista,
+    std::mt19937& gerador,
+    bool safetyCar,
+    bool eventosAtivos
 ) {
+    double duracao = tempoPitStop(pista) * (safetyCar ? 0.65 : 1.0);
+
+    if (eventosAtivos) {
+        std::uniform_real_distribution<double> sorteio(0.0, 1.0);
+        std::normal_distribution<double> oscilacao(0.0, 0.75);
+        duracao += std::max(-1.5, oscilacao(gerador));
+
+        if (sorteio(gerador) < 0.035) {
+            duracao += 3.0 + 5.0 * sorteio(gerador);
+            ++estado.paradasLentas;
+        }
+    }
+
     estado.pneu = proximo;
     estado.desgastePneu = 0.0;
-    estado.tempo += tempoPitStop(pista);
+    estado.tempo += std::max(1.0, duracao);
     ++estado.paradas;
+}
+
+// Transicoes graduais evitam saltos instantaneos de sol para chuva intensa.
+// O clima inicial permanece a referencia do calendario; a mudanca e local ao GP.
+bool atualizarClima(Clima& clima, std::mt19937& gerador, bool eventosAtivos) {
+    if (!eventosAtivos) {
+        return false;
+    }
+
+    std::uniform_real_distribution<double> sorteio(0.0, 1.0);
+    if (sorteio(gerador) >= 0.025) {
+        return false;
+    }
+
+    if (clima == Clima::SOL) {
+        clima = Clima::NUBLADO;
+    } else if (clima == Clima::CHUVA) {
+        clima = Clima::NUBLADO;
+    } else {
+        clima = sorteio(gerador) < 0.5 ? Clima::SOL : Clima::CHUVA;
+    }
+    return true;
 }
 
 } // namespace
@@ -473,9 +519,14 @@ void SimuladorDesempenho::simularCorrida(
         );
     }
 
-    const Clima clima = converterClima(
-        corrida.getClima()
-    );
+    const Clima climaInicial = converterClima(corrida.getClima());
+    Clima clima = climaInicial;
+
+    // O modo deterministico dos testes desativa eventos adicionais.
+    const bool eventosAtivos = _config.variacaoVolta > 0.0;
+    int voltasSafetyCar = 0;
+    int totalSafetyCar = 0;
+    int mudancasClima = 0;
 
     // Velocidade media teorica de referencia.
     // Mais curvas reduzem a velocidade media.
@@ -489,16 +540,8 @@ void SimuladorDesempenho::simularCorrida(
     const double tempoBaseSeg =
         extensaoKm * 3600.0 / velocidadeBase;
 
-    // Condicoes climaticas influenciam o ritmo.
-    const double fatorClima =
-        (clima == Clima::CHUVA) ? 1.12 :
-        (clima == Clima::NUBLADO) ? 1.025 :
-        1.0;
-
-    // Consumo por volta.
-    const double consumoPorVolta =
-        extensaoKm * _config.consumoPorKm *
-        ((clima == Clima::CHUVA) ? 1.03 : 1.0);
+    // O consumo e o ritmo passam a depender do clima de cada volta.
+    // O Safety Car reduz consumo e desgaste, mas tambem diminui o ritmo.
 
     // ========================================
     // PREPARACAO DOS PILOTOS
@@ -522,10 +565,10 @@ void SimuladorDesempenho::simularCorrida(
             encontrada != _estrategiasPilotos.end()
                 ? encontrada->second
                 : estrategiaAutomatica(
-                    corrida.getQtdVoltas(), clima, *piloto
+                    corrida.getQtdVoltas(), climaInicial, *piloto
                 );
 
-        validarEstrategia(plano, corrida.getQtdVoltas(), clima);
+        validarEstrategia(plano, corrida.getQtdVoltas(), climaInicial);
         participantes.emplace_back(*piloto, plano);
     }
 
@@ -556,166 +599,169 @@ void SimuladorDesempenho::simularCorrida(
     // SIMULACAO VOLTA A VOLTA
     // ========================================
 
-    for (
-        int volta = 0;
-        volta < corrida.getQtdVoltas();
-        ++volta
-    ) {
-        for (PilotoNaPista& estado : participantes) {
+    for (int volta = 0; volta < corrida.getQtdVoltas(); ++volta) {
+        const bool mudouClima = atualizarClima(clima, _gerador, eventosAtivos);
+        if (mudouClima) {
+            ++mudancasClima;
+        }
 
-            // Pilotos que abandonaram nao continuam.
+        const bool safetyCar = voltasSafetyCar > 0;
+        bool incidenteNestaVolta = false;
+
+        if (safetyCar) {
+            ++totalSafetyCar;
+        }
+
+        const double fatorClima =
+            clima == Clima::CHUVA ? 1.12 :
+            clima == Clima::NUBLADO ? 1.025 : 1.0;
+
+        const double consumoPorVolta =
+            extensaoKm * _config.consumoPorKm *
+            (clima == Clima::CHUVA ? 1.03 : 1.0) *
+            (safetyCar ? 0.75 : 1.0);
+
+        for (PilotoNaPista& estado : participantes) {
             if (!estado.ativo) {
                 continue;
             }
 
-            // Parada planejada depois da volta indicada.
+            // Se o tempo mudou, a equipe ajusta os pneus antes da volta.
+            // A parada automatica so ocorre apos uma mudanca real de clima.
+            if (mudouClima) {
+                const bool inadequado =
+                    clima == Clima::CHUVA
+                        ? pneuSeco(estado.pneu)
+                        : !pneuSeco(estado.pneu);
+
+                if (inadequado) {
+                    const CompostoPneu adequado =
+                        clima == Clima::CHUVA
+                            ? CompostoPneu::CHUVA
+                            : CompostoPneu::MEDIO;
+                    trocarPneus(estado, adequado, pista, _gerador,
+                                safetyCar, eventosAtivos);
+                    ++estado.paradasClimaticas;
+
+                    // Evita que um plano antigo instale pneus inadequados.
+                    estado.paradaProgramadaFeita = true;
+                }
+            }
+
             if (!estado.paradaProgramadaFeita &&
                 estado.estrategia.voltaParada > 0 &&
                 estado.voltas == estado.estrategia.voltaParada) {
-                trocarPneus(
-                    estado, estado.estrategia.depois, pista
-                );
+                trocarPneus(estado, estado.estrategia.depois, pista,
+                            _gerador, safetyCar, eventosAtivos);
                 estado.paradaProgramadaFeita = true;
             }
 
-            // O desgaste excessivo pode exigir uma parada adicional.
-            // A IA e o jogador estao sujeitos a essa mesma regra.
             if (estado.desgastePneu >= 90.0) {
                 const CompostoPneu seguro =
                     clima == Clima::CHUVA
                         ? CompostoPneu::CHUVA
                         : CompostoPneu::DURO;
-                trocarPneus(estado, seguro, pista);
+                trocarPneus(estado, seguro, pista, _gerador,
+                            safetyCar, eventosAtivos);
             }
 
-            // ========================================
-            // CONFIABILIDADE MECANICA
-            // ========================================
-
-            const double qualidade =
-                estado.carro.calcularDesempenho();
-
-            // Carros com menor qualidade possuem
-            // maior probabilidade de falha.
+            const double qualidade = estado.carro.calcularDesempenho();
             const double chanceFalha = std::clamp(
                 _config.probabilidadeFalhaBase +
                 (100.0 - qualidade) * 0.000015 +
-                ((clima == Clima::CHUVA) ? 0.0005 : 0.0),
-                0.0,
-                1.0
+                (clima == Clima::CHUVA ? 0.0005 : 0.0),
+                0.0, 1.0
             );
 
             if (sorteio(_gerador) < chanceFalha) {
                 estado.ativo = false;
                 estado.ocorrencia = "Falha mecanica";
+                // Algumas falhas exigem neutralizacao da prova.
+                if (eventosAtivos && sorteio(_gerador) < 0.35) {
+                    incidenteNestaVolta = true;
+                }
                 continue;
             }
 
-            // ========================================
-            // COMBUSTIVEL
-            // ========================================
-
-            if (!estado.carro.consumirCombustivel(
-                    consumoPorVolta)) {
-
-                estado.ativo = false;
-
-                estado.ocorrencia =
-                    "Combustivel insuficiente";
-
-                continue;
-            }
-
-            // ========================================
-            // DESEMPENHO DO PILOTO E DO CARRO
-            // ========================================
-
-            const auto itBonus =
-                bonusPorPiloto.find(estado.piloto);
-
-            const double bonus =
-                itBonus == bonusPorPiloto.end()
-                    ? 0.0
-                    : itBonus->second;
-
-            // Estrategia melhora o ritmo apenas nesta corrida.
-            const double indice = std::clamp(
-                calcularDesempenho(
-                    *estado.piloto,
-                    estado.carro,
-                    clima
-                ) + bonus,
-                0.0,
-                100.0
-            );
-
-            // Pilotos e carros melhores tendem a completar
-            // uma volta em menos tempo.
-            const double fatorRitmo =
-                1.0 + (100.0 - indice) * 0.0014;
-
-            // ========================================
-            // VARIACAO DOS TEMPOS
-            // ========================================
-
-            // CORRECAO:
-            // Quando variacaoVolta = 0, o ruido e zero.
-            // Nao precisamos realizar um sorteio desnecessario.
-            double ruido = 0.0;
-
-            if (_config.variacaoVolta > 0.0) {
-
-                // Maior consistencia reduz a variacao
-                // do tempo entre as voltas.
-                ruido =
-                    variacao(_gerador) *
-                    _config.variacaoVolta *
-                    (1.0 +
-                        (100.0 -
-                         estado.piloto->getConsistencia())
-                        / 150.0);
-            }
-
-            const double fatorVariacao = std::clamp(
-                1.0 + ruido,
-                0.80,
-                1.20
-            );
-
-            // ========================================
-            // PESO DO COMBUSTIVEL
-            // ========================================
-
-            // Mais combustivel significa mais peso.
-            // Simplificacao da fisica de corrida.
-            const double fatorPeso =
-                1.0 + std::clamp(
-                    estado.carro.getCombustivel() * 0.00025,
-                    0.0,
-                    0.04
+            // Incidentes tornam-se mais provaveis na chuva e com pneus gastos.
+            if (eventosAtivos && !safetyCar) {
+                const double chanceIncidente = std::clamp(
+                    0.00020 +
+                    (100.0 - estado.piloto->getConsistencia()) * 0.000018 +
+                    (clima == Clima::CHUVA ? 0.00065 : 0.0) +
+                    (estado.desgastePneu >= 80.0 ? 0.00060 : 0.0),
+                    0.0, 0.02
                 );
+                if (sorteio(_gerador) < chanceIncidente) {
+                    estado.ativo = false;
+                    estado.ocorrencia = "Incidente de pista";
+                    incidenteNestaVolta = true;
+                    continue;
+                }
+            }
 
-            // ========================================
-            // TEMPO FINAL DA VOLTA
-            // ========================================
+            if (!estado.carro.consumirCombustivel(consumoPorVolta)) {
+                estado.ativo = false;
+                estado.ocorrencia = "Combustivel insuficiente";
+                continue;
+            }
 
-            const double tempoVolta =
-                tempoBaseSeg *
-                fatorClima *
-                fatorRitmo *
-                fatorVariacao *
-                fatorPeso *
+            const auto itBonus = bonusPorPiloto.find(estado.piloto);
+            const double bonus = itBonus == bonusPorPiloto.end()
+                ? 0.0 : itBonus->second;
+            const double indice = std::clamp(
+                calcularDesempenho(*estado.piloto, estado.carro, clima) + bonus,
+                0.0, 100.0
+            );
+
+            const double fatorRitmo = 1.0 + (100.0 - indice) * 0.0014;
+
+            double ruido = 0.0;
+            if (_config.variacaoVolta > 0.0) {
+                ruido = variacao(_gerador) * _config.variacaoVolta *
+                    (1.0 + (100.0 - estado.piloto->getConsistencia()) / 150.0);
+            }
+            const double fatorVariacao = std::clamp(1.0 + ruido, 0.80, 1.20);
+            const double fatorPeso = 1.0 + std::clamp(
+                estado.carro.getCombustivel() * 0.00025, 0.0, 0.04
+            );
+
+            const double tempoVolta = tempoBaseSeg * fatorClima *
+                fatorRitmo * fatorVariacao * fatorPeso *
                 fatorAderencia(estado.pneu, clima) *
-                fatorDesgaste(estado.desgastePneu);
+                fatorDesgaste(estado.desgastePneu) *
+                (safetyCar ? 1.30 : 1.0);
 
             estado.tempo += tempoVolta;
             ++estado.voltas;
 
+            // Pequenas escapadas provocam perda de tempo sem abandono.
+            if (eventosAtivos && !safetyCar) {
+                const double chanceErro = std::clamp(
+                    0.0015 +
+                    (100.0 - estado.piloto->getConsistencia()) * 0.00005 +
+                    (clima == Clima::CHUVA ? 0.0015 : 0.0),
+                    0.0, 0.03
+                );
+                if (sorteio(_gerador) < chanceErro) {
+                    estado.tempo += 1.5 + 4.0 * sorteio(_gerador);
+                    ++estado.errosPista;
+                }
+            }
+
             estado.desgastePneu = std::min(
                 100.0,
                 estado.desgastePneu +
-                    desgastePorVolta(estado.pneu, clima, pista)
+                    desgastePorVolta(estado.pneu, clima, pista) *
+                    (safetyCar ? 0.65 : 1.0)
             );
+        }
+
+        if (voltasSafetyCar > 0) {
+            --voltasSafetyCar;
+        }
+        if (incidenteNestaVolta && volta + 1 < corrida.getQtdVoltas()) {
+            voltasSafetyCar = std::max(voltasSafetyCar, 2);
         }
     }
 
@@ -733,6 +779,26 @@ void SimuladorDesempenho::simularCorrida(
             estado.ativo &&
             estado.voltas == corrida.getQtdVoltas();
 
+        std::ostringstream descricao;
+        descricao << estado.ocorrencia << " | "
+                  << estado.paradas << " pit stop(s)";
+        if (estado.paradasLentas > 0) {
+            descricao << " | " << estado.paradasLentas << " parada(s) lenta(s)";
+        }
+        if (estado.paradasClimaticas > 0) {
+            descricao << " | " << estado.paradasClimaticas
+                      << " parada(s) por clima";
+        }
+        if (estado.errosPista > 0) {
+            descricao << " | " << estado.errosPista << " erro(s) de pilotagem";
+        }
+        if (totalSafetyCar > 0) {
+            descricao << " | Safety Car: " << totalSafetyCar << " volta(s)";
+        }
+        if (mudancasClima > 0) {
+            descricao << " | Mudancas de clima: " << mudancasClima;
+        }
+
         corrida.adicionarResultado(
             Resultado(
                 *estado.piloto,
@@ -741,8 +807,7 @@ void SimuladorDesempenho::simularCorrida(
                 terminou,
                 0,
                 estado.voltas,
-                estado.ocorrencia + " | " +
-                    std::to_string(estado.paradas) + " pit stop(s)"
+                descricao.str()
             )
         );
     }
@@ -757,4 +822,118 @@ void SimuladorDesempenho::simularCorrida(
 
     // Os planos da Mercedes valem apenas para o GP disputado.
     limparEstrategias();
+}
+
+// ============================================================
+// PERSISTENCIA INTERNA DO SIMULADOR
+// ============================================================
+// Os dados privados permanecem encapsulados nesta classe.
+
+void SimuladorDesempenho::salvarEstado(std::ostream& saida) const {
+    saida << "CONFIG " << _config.variacaoVolta << ' '
+          << _config.probabilidadeFalhaBase << ' '
+          << _config.consumoPorKm << '\n';
+
+    std::ostringstream gerador;
+    gerador << _gerador;
+    saida << "GERADOR " << std::quoted(gerador.str()) << '\n';
+
+    saida << "PLANOS " << _estrategiasPilotos.size() << '\n';
+    for (const auto& [id, plano] : _estrategiasPilotos) {
+        saida << "PLANO " << std::quoted(id) << ' '
+              << static_cast<int>(plano.inicial) << ' '
+              << static_cast<int>(plano.depois) << ' '
+              << plano.voltaParada << '\n';
+    }
+
+    saida << "BONUSPILOTOS " << _ajustesPilotos.size() << '\n';
+    for (const auto& [id, bonus] : _ajustesPilotos) {
+        saida << "BONUSPILOTO " << std::quoted(id) << ' '
+              << bonus << '\n';
+    }
+
+    saida << "BONUSEQUIPES " << _ajustesEquipes.size() << '\n';
+    for (const auto& [id, bonus] : _ajustesEquipes) {
+        saida << "BONUSEQUIPE " << std::quoted(id) << ' '
+              << bonus << '\n';
+    }
+}
+
+void SimuladorDesempenho::carregarEstado(std::istream& entrada) {
+    auto etiqueta = [&entrada](const std::string& esperada) {
+        std::string encontrada;
+        if (!(entrada >> encontrada) || encontrada != esperada) {
+            throw std::runtime_error("Estado do simulador: campo " + esperada);
+        }
+    };
+    auto quantidade = [&entrada](std::size_t limite) {
+        std::size_t valor = 0;
+        if (!(entrada >> valor) || valor > limite) {
+            throw std::runtime_error("Quantidade invalida no simulador.");
+        }
+        return valor;
+    };
+
+    etiqueta("CONFIG");
+    ConfiguracaoSimulacao config;
+    if (!(entrada >> config.variacaoVolta
+          >> config.probabilidadeFalhaBase >> config.consumoPorKm)) {
+        throw std::runtime_error("Configuracao do simulador incompleta.");
+    }
+
+    // O construtor valida probabilidades e outros parametros.
+    SimuladorDesempenho recuperado(0, config);
+
+    etiqueta("GERADOR");
+    std::string estadoGerador;
+    if (!(entrada >> std::quoted(estadoGerador))) {
+        throw std::runtime_error("Gerador ausente.");
+    }
+    std::istringstream fluxo(estadoGerador);
+    std::string sobra;
+    if (!(fluxo >> recuperado._gerador) || (fluxo >> sobra)) {
+        throw std::runtime_error("Gerador aleatorio invalido.");
+    }
+
+    etiqueta("PLANOS");
+    for (std::size_t i = 0, n = quantidade(100); i < n; ++i) {
+        etiqueta("PLANO");
+        std::string id;
+        int inicial = 0, depois = 0, volta = -1;
+        if (!(entrada >> std::quoted(id) >> inicial >> depois >> volta) ||
+            inicial < 1 || inicial > 5 || depois < 1 || depois > 5 ||
+            volta < 0 || id.empty() || recuperado._estrategiasPilotos.count(id)) {
+            throw std::runtime_error("Plano de pneus invalido.");
+        }
+        recuperado.definirEstrategia(id, {
+            static_cast<CompostoPneu>(inicial),
+            static_cast<CompostoPneu>(depois), volta
+        });
+    }
+
+    etiqueta("BONUSPILOTOS");
+    for (std::size_t i = 0, n = quantidade(100); i < n; ++i) {
+        etiqueta("BONUSPILOTO");
+        std::string id;
+        double bonus = 0.0;
+        if (!(entrada >> std::quoted(id) >> bonus) || id.empty() ||
+            !std::isfinite(bonus) || bonus < -1.5 || bonus > 1.5 ||
+            !recuperado._ajustesPilotos.emplace(id, bonus).second) {
+            throw std::runtime_error("Bonus de piloto invalido.");
+        }
+    }
+
+    etiqueta("BONUSEQUIPES");
+    for (std::size_t i = 0, n = quantidade(100); i < n; ++i) {
+        etiqueta("BONUSEQUIPE");
+        std::string id;
+        double bonus = 0.0;
+        if (!(entrada >> std::quoted(id) >> bonus) || id.empty() ||
+            !std::isfinite(bonus) || bonus < -1.5 || bonus > 1.5 ||
+            !recuperado._ajustesEquipes.emplace(id, bonus).second) {
+            throw std::runtime_error("Bonus de equipe invalido.");
+        }
+    }
+
+    *this = std::move(recuperado);
 }
