@@ -28,6 +28,7 @@ double Contrato::getRescisao() const {
 }
 
 // Setters
+// Tratamento de exceções via stdexcept, lançando "invalid_argument" em caso de erro
 void Contrato::setDuracao(int duracao) {
     if (duracao <= 0) {
         throw std::invalid_argument(

@@ -127,10 +127,9 @@ void Piloto::registrarResultado(
         ++_vitorias;
     }
 }
-
+// Como vitorias e titulos sao relacionados a carreira,
+// apenas zeramos os pontos
+// Funcao responsavel por garantir a reusabilidade do sistema
 void Piloto::zerarTemporada() {
     _pontos = 0;
-
-    // Vitorias e titulos sao estatisticas de carreira,
-    // nao da temporada.
 }
