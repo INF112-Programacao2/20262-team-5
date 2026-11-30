@@ -67,10 +67,6 @@ public:
 
     void limparEstrategias();
 
-    // Exporta/importa seu proprio estado sem expor atributos privados.
-    void salvarEstado(std::ostream& saida) const;
-    void carregarEstado(std::istream& entrada);
-
     double calcularDesempenho(
         const Piloto& piloto,
         const Carro& carro,
