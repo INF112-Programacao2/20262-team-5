@@ -9,6 +9,7 @@
 #include "HistoricoF1.hpp"
 
 #include <cstdint>
+#include <iosfwd>
 #include <random>
 #include <string>
 #include <unordered_map>
@@ -76,6 +77,10 @@ public:
         Corrida& corrida,
         const std::unordered_map<const Piloto*, double>& bonusPorPiloto = {}
     );
+
+    // Estado necessario para a persistencia F1SAVE 2.
+    void salvarEstado(std::ostream& saida) const;
+    void carregarEstado(std::istream& entrada);
 };
 
 #endif
