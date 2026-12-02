@@ -1,0 +1,26 @@
+========== CALENDARIO ==========
+ 1. Albert Park             | 2026-03-08 | Sol | ATUAL
+ 2. Shanghai                | 2026-03-22 | Nublado | PENDENTE
+ 3. Suzuka                  | 2026-04-05 | Sol | PENDENTE
+ 4. Sakhir                  | 2026-04-19 | Sol | PENDENTE
+ 5. Jeddah                  | 2026-05-03 | Sol | PENDENTE
+ 6. Miami                   | 2026-05-17 | Nublado | PENDENTE
+ 7. Gilles Villeneuve       | 2026-05-31 | Chuva | PENDENTE
+ 8. Monaco                  | 2026-06-14 | Sol | PENDENTE
+ 9. Barcelona               | 2026-06-28 | Sol | PENDENTE
+10. Red Bull Ring           | 2026-07-05 | Nublado | PENDENTE
+11. Silverstone             | 2026-07-19 | Chuva | PENDENTE
+12. Spa-Francorchamps       | 2026-08-02 | Nublado | PENDENTE
+13. Hungaroring             | 2026-08-16 | Sol | PENDENTE
+14. Zandvoort               | 2026-08-30 | Nublado | PENDENTE
+15. Monza                   | 2026-09-06 | Sol | PENDENTE
+16. Baku                    | 2026-09-13 | Sol | PENDENTE
+17. Marina Bay              | 2026-09-27 | Chuva | PENDENTE
+18. COTA                    | 2026-10-11 | Sol | PENDENTE
+19. Hermanos Rodriguez      | 2026-10-18 | Nublado | PENDENTE
+20. Interlagos              | 2026-11-01 | Chuva | PENDENTE
+21. Las Vegas               | 2026-11-08 | Sol | PENDENTE
+22. Lusail                  | 2026-11-15 | Sol | PENDENTE
+23. Yas Marina              | 2026-11-22 | Nublado | PENDENTE
+24. Portimao                | 2026-12-06 | Sol | PENDENTE
+

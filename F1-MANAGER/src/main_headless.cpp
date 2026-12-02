@@ -23,6 +23,60 @@
 namespace {
 
 // ==========================================
+// ABERTURA DE ARQUIVOS
+// ==========================================
+
+bool abrirArquivoSaida(std::ofstream& output, std::string path){
+    
+    output.exceptions(std::ios_base::failbit | std::ios_base::badbit);
+
+    try{
+        output.open(path);
+    }catch(std::ios_base::failure &e){
+        std::cerr << "Falha em abrir o arquivo em" << path << " | Erro: " << e.what() << std::endl;
+        return false;
+    }
+    return true;
+}
+
+bool abrirArquivoEntrada(std::ifstream& input, std::string path){
+    
+    input.exceptions(std::ios_base::failbit | std::ios_base::badbit);
+
+    try{
+        input.open(path);
+    }catch(std::ios_base::failure &e){
+        std::cerr << "Falha em abrir o arquivo em " << path << " | Erro: " << e.what() << std::endl;
+        return false;
+    }
+    return true;
+}
+
+// ==========================================
+// FECHAMENTO DE ARQUIVOS
+// ==========================================
+
+bool fecharArquivoSaida(std::ofstream& output, std::string path){
+    try{
+        output.close();
+    }catch(std::ios_base::failure &e){
+        std::cerr << "Falha em fechar o arquivo em " << path << " | Erro: " << e.what() << std::endl;
+        return false;
+    }
+    return true;
+}
+
+bool fecharArquivoEntrada(std::ifstream& input, std::string path){
+    try{
+        input.close();
+    }catch(std::ios_base::failure &e){
+        std::cerr << "Falha em fechar o arquivo em " << path << " | Erro: " << e.what() << std::endl;
+        return false;
+    }
+    return true;
+}
+
+// ==========================================
 // LEITURA E VALIDACAO DE ENTRADAS
 // ==========================================
 
@@ -133,10 +187,11 @@ std::string dataReferencia(
 // ==========================================
 
 void exibirCalendario(
-    const Campeonato& campeonato
+    const Campeonato& campeonato,
+    std::ofstream& output
 ) {
-    std::cout
-        << "\n========== CALENDARIO ==========\n";
+    output
+        << "========== CALENDARIO ==========\n";
 
     for (
         std::size_t i = 0;
@@ -155,7 +210,7 @@ void exibirCalendario(
                     ? "ATUAL"
                     : "PENDENTE");
 
-        std::cout
+        output
             << std::setw(2) << (i + 1) << ". "
             << std::left
             << std::setw(23) << pista.getNome()
@@ -164,6 +219,7 @@ void exibirCalendario(
             << " | " << nomeClima(gp.getClima())
             << " | " << estado << '\n';
     }
+    output << std::endl;
 }
 
 void exibirProximaEtapa(
@@ -201,15 +257,15 @@ void exibirProximaEtapa(
 // RESULTADOS DE CORRIDA
 // ==========================================
 
-void exibirResultado(const Corrida& gp) {
+void exibirResultado(const Corrida& gp, std::ofstream& output) {
     if (gp.getEstado() != EstadoCorrida::FINALIZADA) {
-        std::cout
+        output
             << "Este GP ainda nao foi disputado.\n";
         return;
     }
 
-    std::cout
-        << "\n===== RESULTADO: "
+    output
+        << "===== RESULTADO: "
         << gp.getCircuito().getNome()
         << " =====\n";
 
@@ -218,7 +274,7 @@ void exibirResultado(const Corrida& gp) {
             r.getDesclassificado() ? "DSQ" :
             (r.getCompletouCorrida() ? "OK" : "DNF");
 
-        std::cout
+        output
             << std::setw(2) << r.getColocacao()
             << "  "
             << std::left << std::setw(23)
@@ -233,10 +289,12 @@ void exibirResultado(const Corrida& gp) {
             << " | " << situacao
             << " | " << r.getOcorrencia() << '\n';
     }
+    output << std::endl;
 }
 
 void exibirUltimoResultado(
-    const Campeonato& campeonato
+    const Campeonato& campeonato,
+    std::ofstream& output
 ) {
     if (campeonato.quantidadeEtapas() == 0) {
         return;
@@ -262,7 +320,8 @@ void exibirUltimoResultado(
     }
 
     exibirResultado(
-        campeonato.getCorrida(indice)
+        campeonato.getCorrida(indice),
+        output
     );
 }
 
@@ -272,20 +331,21 @@ void exibirUltimoResultado(
 
 void exibirClassificacao(
     const Campeonato& campeonato,
-    bool construtores
+    bool construtores,
+    std::ofstream& output
 ) {
     const ClassificacaoCampeonato tabela =
         campeonato.calcularClassificacao();
 
     if (construtores) {
-        std::cout
-            << "\n===== CONSTRUTORES =====\n";
+        output
+            << "===== CONSTRUTORES =====\n";
 
         int posicao = 1;
 
         for (const PosicaoEquipe& item :
              tabela.equipes) {
-            std::cout
+            output
                 << std::setw(2) << posicao++ << ". "
                 << std::left << std::setw(18)
                 << item.equipe << std::right
@@ -296,14 +356,14 @@ void exibirClassificacao(
         }
     }
     else {
-        std::cout
-            << "\n===== PILOTOS =====\n";
+        output
+            << "===== PILOTOS =====\n";
 
         int posicao = 1;
 
         for (const PosicaoPiloto& item :
              tabela.pilotos) {
-            std::cout
+            output
                 << std::setw(2) << posicao++ << ". "
                 << std::left << std::setw(23)
                 << item.piloto
@@ -315,6 +375,7 @@ void exibirClassificacao(
                 << " vitorias\n";
         }
     }
+    output << std::endl;
 }
 
 // ==========================================
@@ -322,10 +383,11 @@ void exibirClassificacao(
 // ==========================================
 
 void exibirCarros(
-    EquipeControlavel& mercedes
+    EquipeControlavel& mercedes,
+    std::ofstream& output
 ) {
-    std::cout
-        << "\n===== GARAGEM MERCEDES =====\n";
+    output
+        << "===== GARAGEM MERCEDES =====\n";
 
     for (
         const Piloto* piloto :
@@ -334,7 +396,7 @@ void exibirCarros(
         const Carro& carro =
             piloto->getCarro();
 
-        std::cout
+        output
             << piloto->getNome()
             << " (#" << piloto->getId() << ")\n"
             << "  Modelo: " << carro.getModelo()
@@ -345,6 +407,7 @@ void exibirCarros(
             << carro.getCondicao()
             << "%\n";
     }
+    output << std::endl;
 }
 
 Piloto& escolherPiloto(
@@ -386,7 +449,8 @@ Piloto& escolherPiloto(
 
 void melhorarCarro(
     Campeonato& campeonato,
-    MoralEquipe& moral
+    MoralEquipe& moral,
+    std::ofstream& output
 ) {
     EquipeControlavel& mercedes =
         campeonato.getMercedes();
@@ -445,7 +509,7 @@ void melhorarCarro(
                 ? "Melhoria concluida!\n"
                 : "Compra recusada: saldo insuficiente ou peca no limite.\n");
 
-        exibirCarros(mercedes);
+        exibirCarros(mercedes, output);
     }
 }
 
@@ -455,7 +519,8 @@ void melhorarCarro(
 
 void realizarManutencao(
     Campeonato& campeonato,
-    MoralEquipe& moral
+    MoralEquipe& moral,
+    std::ofstream& output
 ) {
     EquipeControlavel& mercedes =
         campeonato.getMercedes();
@@ -507,7 +572,7 @@ void realizarManutencao(
             ? "Manutencao concluida!\n"
             : "Manutencao recusada: saldo insuficiente ou carro conservado.\n");
 
-    exibirCarros(mercedes);
+    exibirCarros(mercedes, output);
 }
 
 // ==========================================
@@ -650,10 +715,11 @@ void contratarFuncionario(
 
 void exibirFuncionarios(
     const EquipeControlavel& mercedes,
-    const std::vector<std::string>& contratados
+    const std::vector<std::string>& contratados,
+    std::ofstream& output
 ) {
-    std::cout
-        << "\n===== FUNCIONARIOS MERCEDES =====\n";
+    output
+        << "===== FUNCIONARIOS MERCEDES =====\n";
 
     if (contratados.empty()) {
         std::cout
@@ -665,7 +731,7 @@ void exibirFuncionarios(
             mercedes.buscarFuncionario(id);
 
         if (funcionario != nullptr) {
-            std::cout
+            output
                 << funcionario->getNome()
                 << " (" << funcionario->getCargo()
                 << ") | ID " << id
@@ -677,7 +743,7 @@ void exibirFuncionarios(
         }
     }
 
-    std::cout
+    output
         << "Total de funcionarios: "
         << mercedes.quantidadeFuncionarios()
         << '\n'
@@ -687,6 +753,8 @@ void exibirFuncionarios(
         << "Bonus estrategico: "
         << mercedes.calcularBonusEstrategia()
         << '\n';
+
+    output << std::endl;
 }
 
 // ==========================================
@@ -734,13 +802,14 @@ void pagarSalarios(
 // ==========================================
 
 void exibirFinanceiro(
-    const EquipeControlavel& mercedes
+    const EquipeControlavel& mercedes,
+    std::ofstream& output
 ) {
     const Financeiro& financeiro =
         mercedes.getFinanceiro();
 
-    std::cout
-        << "\n===== FINANCEIRO MERCEDES =====\n"
+    output
+        << "===== FINANCEIRO MERCEDES =====\n"
         << "Orcamento inicial: "
         << financeiro.getOrcamento() << '\n'
         << "Saldo atual: "
@@ -757,13 +826,14 @@ void exibirFinanceiro(
     else {
         mercedes.gerenciarFinanceiro();
     }
+    output << std::endl;
 }
 
 // ==========================================
 // HISTORICO REAL DE CORRIDAS
 // ==========================================
 
-void exibirHistoricoF1() {
+void exibirHistoricoF1(std::ofstream& output) {
     BancoHistoricoF1 historico;
 
     try {
@@ -776,7 +846,7 @@ void exibirHistoricoF1() {
         return;
     }
 
-    std::cout
+    output
         << "\n===== HISTORICO F1: 2022-2025 =====\n"
         << "GPs registrados: "
         << historico.quantidadeGps() << '\n'
@@ -786,11 +856,11 @@ void exibirHistoricoF1() {
     const ResumoHistorico mercedes =
         historico.resumirEquipe("mercedes");
 
-    std::cout
+    output
         << "Pontos da Mercedes em GPs: "
         << mercedes.pontos << '\n';
 
-    std::cout
+    output
         << "Alguns IDs: 63 Russell, 12 Antonelli, "
         << "3 Verstappen, 1 Norris, 81 Piastri.\n";
 
@@ -801,12 +871,12 @@ void exibirHistoricoF1() {
         historico.resumirPiloto(id);
 
     if (resumo.gps == 0) {
-        std::cout
+        output
             << "Nenhum resultado encontrado para esse piloto.\n";
         return;
     }
 
-    std::cout
+    output
         << "\nCorridas registradas: "
         << resumo.gps << '\n'
         << "Largadas: " << resumo.largadas << '\n'
@@ -822,6 +892,8 @@ void exibirHistoricoF1() {
         << resumo.mediaChegada << '\n'
         << "Taxa de classificacao: "
         << resumo.taxaClassificacao * 100.0 << "%\n";
+
+        output << std::endl;
 }
 
 // ==========================================
@@ -1264,6 +1336,29 @@ int selecionarComando(
 // ==========================================
 
 int main() {
+
+    //Abertura de arquivos
+    std::ofstream calendario;
+    if(!abrirArquivoSaida(calendario, "src/output/calendario.txt")) return 1;
+
+    std::ofstream resultado;
+    if(!abrirArquivoSaida(resultado, "src/output/resultado.txt")) return 1;
+
+    std::ofstream classificacao;
+    if(!abrirArquivoSaida(classificacao, "src/output/resultado.txt")) return 1;
+
+    std::ofstream carros;
+    if(!abrirArquivoSaida(carros, "src/output/carros.txt")) return 1;
+
+    std::ofstream funcionarios;
+    if(!abrirArquivoSaida(funcionarios, "src/output/funcionarios.txt")) return 1;
+
+    std::ofstream financeiro;
+    if(!abrirArquivoSaida(financeiro, "src/output/financeiro.txt")) return 1;
+
+    std::ofstream historico;
+    if(!abrirArquivoSaida(historico, "src/output/historico.txt")) return 1;
+
     try {
         Campeonato campeonato(2026);
 
@@ -1317,7 +1412,7 @@ int main() {
                     // ==================================
 
                     case 1:
-                        exibirCalendario(campeonato);
+                        exibirCalendario(campeonato, calendario);
                         break;
 
                     case 2: {
@@ -1361,7 +1456,8 @@ int main() {
                             exibirResultado(
                                 campeonato.getCorrida(
                                     campeonato.getEtapaAtual()
-                                )
+                                ),
+                                resultado
                             );
                         }
 
@@ -1379,12 +1475,14 @@ int main() {
 
                             exibirClassificacao(
                                 campeonato,
-                                false
+                                false,
+                                classificacao
                             );
 
                             exibirClassificacao(
                                 campeonato,
-                                true
+                                true,
+                                classificacao
                             );
                         }
                         else {
@@ -1395,20 +1493,22 @@ int main() {
                         break;
 
                     case 4:
-                        exibirUltimoResultado(campeonato);
+                        exibirUltimoResultado(campeonato, resultado);
                         break;
 
                     case 5:
                         exibirClassificacao(
                             campeonato,
-                            false
+                            false,
+                            classificacao
                         );
                         break;
 
                     case 6:
                         exibirClassificacao(
                             campeonato,
-                            true
+                            true,
+                            classificacao
                         );
                         break;
 
@@ -1418,21 +1518,24 @@ int main() {
 
                     case 7:
                         exibirCarros(
-                            campeonato.getMercedes()
+                            campeonato.getMercedes(),
+                            carros
                         );
                         break;
 
                     case 8:
                         melhorarCarro(
                             campeonato,
-                            moral
+                            moral,
+                            carros
                         );
                         break;
 
                     case 9:
                         realizarManutencao(
                             campeonato,
-                            moral
+                            moral,
+                            carros
                         );
                         break;
 
@@ -1452,7 +1555,8 @@ int main() {
                     case 11:
                         exibirFuncionarios(
                             campeonato.getMercedes(),
-                            contratados
+                            contratados,
+                            funcionarios
                         );
                         break;
 
@@ -1469,7 +1573,8 @@ int main() {
 
                     case 13:
                         exibirFinanceiro(
-                            campeonato.getMercedes()
+                            campeonato.getMercedes(),
+                            financeiro
                         );
                         break;
 
@@ -1478,7 +1583,7 @@ int main() {
                     // ==================================
 
                     case 14:
-                        exibirHistoricoF1();
+                        exibirHistoricoF1(historico);
                         break;
 
                     // ==================================
@@ -1829,6 +1934,15 @@ int main() {
 
         return 1;
     }
+
+    //Fechamento de arquivos
+    if(!fecharArquivoSaida(calendario, "src/output/calendario.txt")) return 1;
+    if(!fecharArquivoSaida(resultado, "src/output/resultado.txt")) return 1;
+    if(!fecharArquivoSaida(classificacao, "src/output/classificacao.txt")) return 1;
+    if(!fecharArquivoSaida(carros, "src/output/carros.txt")) return 1;
+    if(!fecharArquivoSaida(funcionarios, "src/output/funcionarios.txt")) return 1;
+    if(!fecharArquivoSaida(financeiro, "src/output/financeiro.txt")) return 1;
+    if(!fecharArquivoSaida(historico, "src/output/historico.txt")) return 1;
 
     return 0;
 }
