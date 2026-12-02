@@ -817,14 +817,14 @@ void exibirFinanceiro(
         << "Receitas: "
         << financeiro.getReceitasTotais() << '\n'
         << "Despesas: "
-        << financeiro.getDespesasTotais() << '\n';
+        << financeiro.getDespesasTotais() << '\n\n';
 
     if (financeiro.quantidadeTransacoes() == 0) {
-        std::cout
+        output
             << "Sem transacoes registradas.\n";
     }
     else {
-        mercedes.gerenciarFinanceiro();
+        mercedes.gerenciarFinanceiro(output);
     }
     output << std::endl;
 }
@@ -847,7 +847,7 @@ void exibirHistoricoF1(std::ofstream& output) {
     }
 
     output
-        << "\n===== HISTORICO F1: 2022-2025 =====\n"
+        << "===== HISTORICO F1: 2022-2025 =====\n"
         << "GPs registrados: "
         << historico.quantidadeGps() << '\n'
         << "Resultados individuais: "
@@ -1345,7 +1345,7 @@ int main() {
     if(!abrirArquivoSaida(resultado, "src/output/resultado.txt")) return 1;
 
     std::ofstream classificacao;
-    if(!abrirArquivoSaida(classificacao, "src/output/resultado.txt")) return 1;
+    if(!abrirArquivoSaida(classificacao, "src/output/classificacao.txt")) return 1;
 
     std::ofstream carros;
     if(!abrirArquivoSaida(carros, "src/output/carros.txt")) return 1;
@@ -1358,6 +1358,12 @@ int main() {
 
     std::ofstream historico;
     if(!abrirArquivoSaida(historico, "src/output/historico.txt")) return 1;
+
+    std::ofstream inteligencia;
+    if(!abrirArquivoSaida(inteligencia, "src/output/inteligencia.txt")) return 1;
+
+    std::ofstream relatorio;
+    if(!abrirArquivoSaida(relatorio, "src/output/relatorio.txt")) return 1;
 
     try {
         Campeonato campeonato(2026);
@@ -1693,11 +1699,11 @@ int main() {
                     // ==================================
 
                     case 18:
-                        std::cout
-                            << '\n'
+                        relatorio
                             << RelatorioGerencial::gerar(
                                 campeonato
                             );
+                        relatorio << std::endl;
                         break;
 
                     // ==================================
@@ -1728,7 +1734,7 @@ int main() {
                     // ==================================
 
                     case 20:
-                        std::cout
+                        carros
                             << evolucao.relatorio();
                         break;
 
@@ -1770,11 +1776,12 @@ int main() {
                     // ==================================
 
                     case 22:
-                        std::cout
+                        inteligencia
                             << InteligenciaEstrategica::gerar(
                                 campeonato,
                                 simulador
                             );
+                        inteligencia << std::endl;
                         break;
 
                     // ==================================
@@ -1889,9 +1896,11 @@ int main() {
                     case 25:
                         moral.sincronizar(campeonato);
 
-                        std::cout
+                        funcionarios
                             << moral.relatorio(campeonato);
+                        funcionarios << std::endl;
                         break;
+                        
 
                     // ==================================
                     // REUNIAO DE MOTIVACAO
@@ -1943,6 +1952,8 @@ int main() {
     if(!fecharArquivoSaida(funcionarios, "src/output/funcionarios.txt")) return 1;
     if(!fecharArquivoSaida(financeiro, "src/output/financeiro.txt")) return 1;
     if(!fecharArquivoSaida(historico, "src/output/historico.txt")) return 1;
+    if(!fecharArquivoSaida(inteligencia, "src/output/inteligencia.txt")) return 1;
+    if(!fecharArquivoSaida(relatorio, "src/output/relatorio.txt")) return 1;
 
     return 0;
 }

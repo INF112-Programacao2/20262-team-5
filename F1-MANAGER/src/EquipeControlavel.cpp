@@ -5,6 +5,7 @@
 #include <cmath>
 #include <stdexcept>
 #include <utility>
+#include <fstream>
 
 namespace {
 
@@ -277,8 +278,8 @@ bool EquipeControlavel::pagarFolhaMensal(
 // HISTORICO FINANCEIRO
 // ==========================================
 
-void EquipeControlavel::gerenciarFinanceiro() const {
-    _financeiro.exibirHistoricoDeTransacoes();
+void EquipeControlavel::gerenciarFinanceiro(std::ofstream& output) const {
+    _financeiro.exibirHistoricoDeTransacoes(output);
 }
 
 // Restauracao nao efetua novos debitos nem duplica pagamentos.

@@ -1,15 +1,16 @@
 #include <iostream>
 #include <iomanip>
 #include <string>
+#include <fstream>
 #include "../include/relatorio.hpp"
 
-void Relatorio::exibirRelatorioFinanceiro(Financeiro financeiro){
+void Relatorio::exibirRelatorioFinanceiro(Financeiro financeiro, std::ofstream& output){
     std::cout << std::fixed << std::setprecision(2) << "Saldo atual: R$" << financeiro.getSaldo() << ".\n";
     std::cout << std::fixed << std::setprecision(2) << "Orcamento: R$" << financeiro.getOrcamento() << ".\n";
     std::cout << std::fixed << std::setprecision(2) << "Despesas Totais: R$" << financeiro.getDespesasTotais() << ".\n";
     std::cout << std::fixed << std::setprecision(2) << "Receita total: R$" << financeiro.getReceitasTotais() << ".\n";
     std::cout << "Historico de transacoes:\n";
-    financeiro.exibirHistoricoDeTransacoes();
+    financeiro.exibirHistoricoDeTransacoes(output);
     std::cout << "\n";
 }
 

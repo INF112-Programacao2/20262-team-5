@@ -7,6 +7,7 @@
 #include <cstddef>
 #include <string>
 #include <vector>
+#include <fstream>
 
 class Financeiro {
 private:
@@ -57,7 +58,7 @@ public:
 
     //Exibe as transacoes a partir da mais recente
     //Por enquanto eh fe de que o usuario vai colocar na ordem certa, mas um sort nao faria mal
-    void exibirHistoricoDeTransacoes() const;
+    void exibirHistoricoDeTransacoes(std::ofstream& output) const;
 };
 
 #endif

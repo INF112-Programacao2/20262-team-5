@@ -207,7 +207,7 @@ std::string EvolucaoMercedes::relatorio() const {
 
     out << std::fixed << std::setprecision(2);
 
-    out << "\n===== EVOLUCAO MERCEDES POR GP =====\n";
+    out << "===== EVOLUCAO MERCEDES POR GP =====\n";
 
     if (_historico.empty()) {
         out << "Nenhum snapshot registrado. "
@@ -265,7 +265,7 @@ std::string EvolucaoMercedes::relatorio() const {
                 }
             }
 
-            out << '\n';
+            out << std::endl;
         }
     }
 

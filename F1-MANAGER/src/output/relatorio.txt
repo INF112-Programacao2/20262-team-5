@@ -1,0 +1,88 @@
+RELATORIO GERENCIAL - MERCEDES F1 MANAGER
+Temporada: 2026
+GPs disputados: 0 de 24
+Etapa atual: 1
+
+========== CAMPEONATO E RIVAIS ==========
+1. Alpine - 0 pts, 0 vitorias
+2. Aston Martin - 0 pts, 0 vitorias
+3. Audi - 0 pts, 0 vitorias
+4. Cadillac - 0 pts, 0 vitorias
+5. Ferrari - 0 pts, 0 vitorias
+6. Haas - 0 pts, 0 vitorias
+7. McLaren - 0 pts, 0 vitorias
+8. Mercedes - 0 pts, 0 vitorias
+9. Racing Bulls - 0 pts, 0 vitorias
+10. Red Bull - 0 pts, 0 vitorias
+11. Williams - 0 pts, 0 vitorias
+Mercedes na classificacao: 8a posicao
+Melhor rival: Alpine (0 pts)
+Diferenca Mercedes - melhor rival: 0 pts
+
+========== PILOTOS E DESEMPENHO ==========
+George Russell (#63)
+  Campeonato: 0 pts; 0 vitorias
+  Nesta temporada registrada: 0 GPs, 0 podios, 0 DNF, 0 DSQ; 0 pontos nos resultados
+Kimi Antonelli (#12)
+  Campeonato: 0 pts; 0 vitorias
+  Nesta temporada registrada: 0 GPs, 0 podios, 0 DNF, 0 DSQ; 0 pontos nos resultados
+
+========== RESULTADOS POR GP ==========
+Nenhum GP foi concluido.
+
+========== GARAGEM E EVOLUCAO DOS CARROS ==========
+George Russell - Mercedes 2026
+  Desempenho: 91.50 | Condicao: 100.00%
+  Motor: 93.00 | Freio: 91.00 | Suspensao: 91.00 | Chassi: 90.00
+Kimi Antonelli - Mercedes 2026
+  Desempenho: 91.50 | Condicao: 100.00%
+  Motor: 93.00 | Freio: 91.00 | Suspensao: 91.00 | Chassi: 90.00
+Indicadores de qualidade atuais; a variacao historica de cada componente exige snapshots que ainda nao sao armazenados.
+
+========== FINANCEIRO ==========
+Orcamento inicial: R$ 100000000.00
+Saldo atual: R$ 100000000.00
+Receitas acumuladas: R$ 0.00
+Despesas acumuladas: R$ 0.00
+Transacoes registradas: 0
+Gastos com melhorias: R$ 0.00
+Gastos com manutencao: R$ 0.00
+Folha salarial paga: R$ 0.00
+Outras despesas: R$ 0.00
+
+========== GASTOS POR DATA DE GP ==========
+GP 1 - Albert Park (2026-03-08): R$ 0.00
+GP 2 - Shanghai (2026-03-22): R$ 0.00
+GP 3 - Suzuka (2026-04-05): R$ 0.00
+GP 4 - Sakhir (2026-04-19): R$ 0.00
+GP 5 - Jeddah (2026-05-03): R$ 0.00
+GP 6 - Miami (2026-05-17): R$ 0.00
+GP 7 - Gilles Villeneuve (2026-05-31): R$ 0.00
+GP 8 - Monaco (2026-06-14): R$ 0.00
+GP 9 - Barcelona (2026-06-28): R$ 0.00
+GP 10 - Red Bull Ring (2026-07-05): R$ 0.00
+GP 11 - Silverstone (2026-07-19): R$ 0.00
+GP 12 - Spa-Francorchamps (2026-08-02): R$ 0.00
+GP 13 - Hungaroring (2026-08-16): R$ 0.00
+GP 14 - Zandvoort (2026-08-30): R$ 0.00
+GP 15 - Monza (2026-09-06): R$ 0.00
+GP 16 - Baku (2026-09-13): R$ 0.00
+GP 17 - Marina Bay (2026-09-27): R$ 0.00
+GP 18 - COTA (2026-10-11): R$ 0.00
+GP 19 - Hermanos Rodriguez (2026-10-18): R$ 0.00
+GP 20 - Interlagos (2026-11-01): R$ 0.00
+GP 21 - Las Vegas (2026-11-08): R$ 0.00
+GP 22 - Lusail (2026-11-15): R$ 0.00
+GP 23 - Yas Marina (2026-11-22): R$ 0.00
+GP 24 - Portimao (2026-12-06): R$ 0.00
+Despesas sem data exata de GP: R$ 0.00
+Observacao: esta secao relaciona transacoes pela data exata. Nao equivale ao custo total de participar de um GP.
+
+========== PESSOAL E CONTRATOS ==========
+Funcionarios: 0
+  Piloto George Russell | Salario: R$ 10000.00 | Contrato: 12 ano(s)
+  Piloto Kimi Antonelli | Salario: R$ 10000.00 | Contrato: 12 ano(s)
+Folha mensal: R$ 20000.00
+Saldo / folha mensal (sem outros custos e receitas): 5000.00 meses
+Competencias de folha pagas: 0
+

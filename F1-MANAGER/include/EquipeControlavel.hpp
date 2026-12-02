@@ -7,6 +7,7 @@
 
 #include <set>
 #include <string>
+#include <fstream>
 
 // Equipe administrada pelo jogador, com controle financeiro e melhorias.
 class EquipeControlavel : public Equipe {
@@ -58,7 +59,7 @@ public:
     const std::set<std::string>& competenciasPagas() const;
     void restaurarCompetenciasPagas(std::set<std::string> competencias);
 
-    void gerenciarFinanceiro() const;
+    void gerenciarFinanceiro(std::ofstream& output) const;
 };
 
 #endif

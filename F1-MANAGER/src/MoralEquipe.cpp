@@ -280,7 +280,7 @@ std::string MoralEquipe::relatorio(
 
     saida << std::fixed << std::setprecision(2);
 
-    saida << "\n===== MORAL DA MERCEDES =====\n";
+    saida << "===== MORAL DA MERCEDES =====\n";
 
     for (const Piloto* piloto :
          campeonato.getMercedes().listarPilotos()) {
@@ -330,7 +330,9 @@ std::string MoralEquipe::relatorio(
         << CUSTO_REUNIAO
         << " (uma vez por etapa, antes do GP).\n"
         << "A moral ajusta o bonus estrategico "
-        << "dentro dos limites do simulador.\n";
+        << "dentro dos limites do simulador.";
+
+    saida << std::endl;
 
     return saida.str();
 }
