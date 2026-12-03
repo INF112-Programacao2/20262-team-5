@@ -1,0 +1,28 @@
+Calibracao historica de 2022-2025 ativada.
+Bem-vindo ao F1 Manager!
+Mercedes e a unica equipe controlavel.
+Os atributos e os resultados do campeonato sao ficticios.
+
++====================================================+
+|          MERCEDES-AMG PETRONAS F1 MANAGER          |
+|                 TEMPORADA 2026                 |
++====================================================+
+| PROXIMO GP: Albert Park (etapa 1/24)
+| SALDO: R$ 100000000.00
++----------------------------------------------------+
+Etapa 1/24: Albert Park (Australia)
+Data: 2026-03-08 | Clima: Sol | Voltas: 20
++----------------------------------------------------+
+|                   MENU PRINCIPAL                   |
++----------------------------------------------------+
+| [1] CAMPEONATO E CALENDARIO
+| [2] GARAGEM E DESENVOLVIMENTO
+| [3] PILOTOS, FUNCIONARIOS E MORAL
+| [4] FINANCEIRO E ORCAMENTO
+| [5] ESTRATEGIA E SIMULACAO
+| [6] RELATORIOS E ESTATISTICAS
+| [7] SALVAR E CARREGAR
+| [0] Sair
++====================================================+
+Selecione uma categoria: 
+Programa encerrado. Dados de gerenciamento podem ser salvos pelo menu.
