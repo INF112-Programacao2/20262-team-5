@@ -10,6 +10,7 @@
 #include "funcionario.hpp"
 
 #include <SFML/Graphics.hpp>
+#include "gui/GerenciadorTexturas.hpp"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -37,9 +38,9 @@ constexpr float W = 1920.f;
 constexpr float H = 1080.f;
 constexpr float PI = 3.14159265358979323846f;
 const sf::Color BLACK(8, 13, 19);
-const sf::Color BORDER(49, 72, 82);
-const sf::Color TEAL(0, 232, 207);
-const sf::Color SOFT(165, 189, 195);
+const sf::Color BORDER(73, 77, 88);
+const sf::Color TEAL(0, 181, 164);
+const sf::Color SOFT(174, 178, 188);
 const sf::Color WHITE(242, 249, 248);
 const sf::Color GOLD(230, 192, 104);
 
@@ -73,7 +74,7 @@ enum class Page {
     Home, Calendar, Race, Garage, Drivers, Team, Finance, Standings,
     Statistics, Market, Reports, Count
 };
-enum class Dialog { None, Load, Quit };
+enum class Dialog { None, Load, Quit, Receita, Despesa };
 enum class Phase { Idle, Out, In };
 
 struct Action {
@@ -93,15 +94,10 @@ public:
                   "Mercedes-AMG Petronas | Command Center",
                   sf::Style::Titlebar | sf::Style::Close),
           championship_(2026) {
+        // A janela nao possui o estilo Resize nem o botao de maximizar.
         window_.setFramerateLimit(60);
 
-        // O layout virtual 16:9 ocupa 1280x720 pixels na janela 1280x800.
-        // Margens verticais de 40 pixels impedem distorcao e cortes.
-        sf::View interfaceView(sf::FloatRect({0.f, 0.f}, {W, H}));
-        constexpr float viewportHeight = 720.f / static_cast<float>(WINDOW_HEIGHT);
-        constexpr float viewportTop = (1.f - viewportHeight) / 2.f;
-        interfaceView.setViewport(sf::FloatRect({0.f, viewportTop}, {1.f, viewportHeight}));
-        window_.setView(interfaceView);
+        ajustarViewport(window_.getSize());
 
         championship_.carregarDadosPredefinidos();
         morale_ = std::make_unique<MoralEquipe>(championship_);
@@ -116,9 +112,19 @@ public:
         while (window_.isOpen()) {
             while (auto event = window_.pollEvent()) {
                 if (event->is<sf::Event::Closed>()) dialog_ = Dialog::Quit;
-                else if (auto* key = event->getIf<sf::Event::KeyPressed>()) {
+                else if (auto* resized = event->getIf<sf::Event::Resized>()) {
+                    ajustarViewport(resized->size);
+                } else if (auto* key = event->getIf<sf::Event::KeyPressed>()) {
+                    if (dialog_ == Dialog::Receita || dialog_ == Dialog::Despesa) {
+                        if (key->code == sf::Keyboard::Key::Escape) dialog_ = Dialog::None;
+                        else if (key->code == sf::Keyboard::Key::Tab) financeFocus_ = 1 - financeFocus_;
+                        else if (key->code == sf::Keyboard::Key::Backspace && !financeInputs_[financeFocus_].empty()) financeInputs_[financeFocus_].pop_back();
+                        else if (key->code == sf::Keyboard::Key::Enter) submitFinance();
+                        continue;
+                    }
                     if (key->code == sf::Keyboard::Key::Escape) {
                         if (dialog_ != Dialog::None) dialog_ = Dialog::None;
+                        else if (!selectedTeam_.empty()) selectedTeam_.clear();
                         else changePage(Page::Home);
                     } else if (key->code == sf::Keyboard::Key::F5) save();
                     else if (key->code == sf::Keyboard::Key::F9) dialog_ = Dialog::Load;
@@ -127,6 +133,14 @@ public:
                         if (!v.empty()) v.pop_back();
                     }
                 } else if (auto* typed = event->getIf<sf::Event::TextEntered>()) {
+                    if (dialog_ == Dialog::Receita || dialog_ == Dialog::Despesa) {
+                        const auto c = typed->unicode;
+                        auto& value = financeInputs_[financeFocus_];
+                        if (c >= 32 && c <= 126 && value.size() < (financeFocus_ == 0 ? 36u : 16u) &&
+                            (financeFocus_ == 0 || (c >= '0' && c <= '9') || c == '.' || c == ','))
+                            value.push_back(static_cast<char>(c));
+                        continue;
+                    }
                     if (focus_ >= 0 && page_ == Page::Market && dialog_ == Dialog::None) {
                         auto& input = inputs_[static_cast<std::size_t>(focus_)];
                         const auto c = typed->unicode;
@@ -154,6 +168,16 @@ public:
 
 private:
     sf::RenderWindow window_;
+    GerenciadorTexturas assets_;
+    std::map<std::string, std::string> circuitPaths_;
+    std::map<std::string, std::string> backgrounds_;
+    std::size_t rankingPage_ = 0;
+    std::size_t financePage_ = 0;
+    int financeFilter_ = 0;
+    std::array<std::string, 2> financeInputs_;
+    int financeFocus_ = 0;
+    std::string financeError_;
+    std::string selectedTeam_;
     sf::Font body_;
     sf::Font heading_;
     bool customHeading_ = false;
@@ -192,12 +216,232 @@ private:
     int pitLap_ = 10;
     std::string status_ = "SISTEMA PRONTO  /  MERCEDES COMMAND CENTER ONLINE";
 
+    std::string driverCode(const std::string& id) const {
+        static const std::map<std::string, std::string> codes = {
+            {"63","rus"},{"12","ant"},{"1","nor"},{"81","pia"},
+            {"16","lec"},{"44","ham"},{"3","ver"},{"6","had"},
+            {"14","alo"},{"18","str"},{"10","gas"},{"43","col"},
+            {"23","alb"},{"55","sai"},{"31","oco"},{"87","bea"},
+            {"30","law"},{"41","lin"},{"27","hul"},{"5","bor"},
+            {"11","per"},{"77","bot"}
+        };
+        auto it = codes.find(id);
+        return it == codes.end() ? "" : it->second;
+    }
+    std::string countryCode(const std::string& country) const {
+        static const std::map<std::string,std::string> codes = {
+            {"Australia","AU"},{"China","CN"},{"Japao","JP"},
+            {"Bahrein","BH"},{"Arabia Saudita","SA"},{"Estados Unidos","US"},
+            {"Canada","CA"},{"Monaco","MC"},{"Espanha","ES"},{"Austria","AT"},
+            {"Reino Unido","GB"},{"Belgica","BE"},{"Hungria","HU"},
+            {"Paises Baixos","NL"},{"Italia","IT"},{"Azerbaijao","AZ"},
+            {"Singapura","SG"},{"Mexico","MX"},{"Brasil","BR"},{"Catar","QA"},
+            {"Emirados Arabes","AE"},{"Portugal","PT"}
+        };
+        auto it = codes.find(country);
+        return it == codes.end() ? country : it->second;
+    }
+    // Indexa os caminhos uma unica vez; carrega apenas as imagens usadas.
+    void indexCircuits() {
+        namespace fs = std::filesystem;
+        static const std::map<std::string,std::vector<std::string>> aliases = {
+            {"Albert Park",{"melbourne","albert-park"}}, {"Shanghai",{"shanghai"}},
+            {"Suzuka",{"suzuka"}}, {"Sakhir",{"bahrain","sakhir"}},
+            {"Jeddah",{"jeddah"}}, {"Miami",{"miami"}},
+            {"Gilles Villeneuve",{"montreal","gilles-villeneuve"}}, {"Monaco",{"monaco","monte-carlo"}},
+            {"Barcelona",{"barcelona","catalunya"}}, {"Red Bull Ring",{"spielberg","red-bull-ring"}},
+            {"Silverstone",{"silverstone"}}, {"Spa-Francorchamps",{"spa-francorchamps","spa"}},
+            {"Hungaroring",{"hungaroring","budapest"}}, {"Zandvoort",{"zandvoort"}},
+            {"Monza",{"monza"}}, {"Baku",{"baku"}}, {"Marina Bay",{"marina-bay","singapore"}},
+            {"COTA",{"austin","americas"}}, {"Hermanos Rodriguez",{"mexico","hermanos-rodriguez"}},
+            {"Interlagos",{"interlagos","sao-paulo"}}, {"Las Vegas",{"las-vegas"}},
+            {"Lusail",{"lusail","losail"}}, {"Yas Marina",{"yas-marina","abu-dhabi"}},
+            {"Portimao",{"portimao","algarve"}}
+        };
+        const fs::path root("assets/circuits");
+        if (!fs::is_directory(root)) return;
+        std::map<std::string,int> scores;
+        for (const auto& entry : fs::recursive_directory_iterator(root)) {
+            if (!entry.is_regular_file() || entry.path().extension() != ".png") continue;
+            const auto path = entry.path().lexically_relative(root).generic_string();
+            auto normalized = path;
+            std::replace(normalized.begin(), normalized.end(), '_', '-');
+            for (const auto& item : aliases) {
+                bool match = false;
+                for (const auto& alias : item.second)
+                    if (normalized.find(alias) != std::string::npos) match = true;
+                if (!match) continue;
+                int score = 0;
+                for (std::size_t i=0; i+4<=normalized.size(); ++i) {
+                    const auto year = normalized.substr(i,4);
+                    if ((year.substr(0,2)=="19" || year.substr(0,2)=="20") &&
+                        std::all_of(year.begin(),year.end(),[](char ch){return ch>='0' && ch<='9';}))
+                        score = std::max(score,std::min(2026,std::stoi(year)));
+                }
+                if (normalized.find("white") != std::string::npos) score += 1;
+                if (!circuitPaths_.count(item.first) || score > scores[item.first] ||
+                    (score == scores[item.first] && path < circuitPaths_[item.first])) {
+                    circuitPaths_[item.first] = path;
+                    scores[item.first] = score;
+                }
+            }
+        }
+    }
+    void drawCircuit(const std::string& name,float x,float y,float w,float h) {
+        auto it = circuitPaths_.find(name);
+        if (it != circuitPaths_.end()) {
+            if (const auto* tex = assets_.carregar("circuits/"+it->second)) {
+                imageFit(*tex,x,y,w,h,WHITE);
+                return;
+            }
+        }
+        softText("TRACADO INDISPONIVEL",x+10,y+h/2,16);
+    }
+    // Overall de interface: media dos atributos existentes, sem alterar a simulacao.
+    int overall(const Piloto& pilot) const {
+        return static_cast<int>(std::lround(std::clamp(
+            (pilot.getHabilidade()+pilot.getConsistencia())/2.0,0.0,100.0)));
+    }
+    sf::Color teamColor(const std::string& team) const {
+        static const std::map<std::string,sf::Color> colors={
+            {"Mercedes",{0,181,164}}, {"Ferrari",{215,30,46}},
+            {"McLaren",{255,128,0}}, {"Red Bull",{50,72,158}},
+            {"Aston Martin",{0,112,87}}, {"Alpine",{45,130,204}},
+            {"Williams",{44,100,231}}, {"Haas",{193,45,52}},
+            {"Racing Bulls",{75,108,210}}, {"Audi",{190,42,52}},
+            {"Cadillac",{171,148,93}}
+        };
+        const auto it=colors.find(team);
+        return it==colors.end()?TEAL:it->second;
+    }
+    std::string driverCountry(const std::string& code) const {
+        static const std::map<std::string,std::string> countries={
+            {"rus","GB"},{"ant","IT"},{"nor","GB"},{"pia","AU"},
+            {"lec","MC"},{"ham","GB"},{"ver","NL"},{"had","FR"},
+            {"alo","ES"},{"str","CA"},{"gas","FR"},{"col","AR"},
+            {"alb","TH"},{"sai","ES"},{"oco","FR"},{"bea","GB"},
+            {"law","NZ"},{"lin","GB"},{"hul","DE"},{"bor","BR"},
+            {"per","MX"},{"bot","FI"}
+        };
+        const auto it=countries.find(code);
+        return it==countries.end()?"":it->second;
+    }
+    void drawDriver(const std::string& id,const std::string& team,float x,float y,float w,float h) {
+        const auto accent=teamColor(team);
+        const auto code=driverCode(id);
+        const sf::Texture* photo=code.empty()?nullptr:assets_.piloto(code);
+        if(!photo && team=="Mercedes") {
+            if(id=="63" && portraitsOk_[0]) photo=&portraits_[0];
+            if(id=="12" && portraitsOk_[1]) photo=&portraits_[1];
+        }
+        if(photo){
+            const auto z=photo->getSize();
+            if(z.x && z.y){
+                // Recorte superior: prioriza rosto e busto, sem deformar a foto.
+                const int sw=static_cast<int>(z.x), sh=static_cast<int>(z.y);
+                const float ratio=w/h;
+                int ch=std::max(1,std::min(sh,static_cast<int>(sh*.48f)));
+                int cw=std::max(1,static_cast<int>(ch*ratio));
+                if(cw>sw){cw=sw;ch=std::max(1,std::min(sh,static_cast<int>(cw/ratio)));}
+                sf::Sprite sprite(*photo);
+                sprite.setTextureRect(sf::IntRect({(sw-cw)/2,0},{cw,ch}));
+                const float scale=std::min(w/cw,h/ch);
+                sprite.setScale({scale,scale});
+                sprite.setPosition({x+(w-cw*scale)/2.f,y+(h-ch*scale)/2.f});
+                window_.draw(sprite);
+            }
+        }else label("SEM FOTO",x+12,y+h*.5f,16,SOFT);
+        // A silhueta permanece visivel acima do retrato, no canto esquerdo.
+        const float mark=std::min(65.f,w*.19f);
+        if(const auto* emblem=assets_.silhueta(slug(team)))
+            imageFit(*emblem,x+12,y+12,mark,mark,sf::Color(255,255,255,175));
+        const auto* squad=championship_.buscarEquipe(team);
+        if(squad) if(const auto* pilot=squad->buscarPiloto(id)){
+            box(x+w-88,y+10,78,65,sf::Color(8,13,19,220));
+            label("OVR",x+w-76,y+11,14,SOFT,true);
+            label(std::to_string(overall(*pilot)),x+w-76,y+27,33,accent,true);
+        }
+    }
+    void driverCard(const Piloto& pilot,const std::string& team,float x,float y,float w,float h){
+        const float footer=100.f;
+        // O fundo acompanha a equipe atual do piloto, inclusive apos contratacoes.
+        const auto* background = assets_.carregar("cards/backgrounds/" + slug(team) + ".png");
+        if (background) {
+            imageCover(*background,x,y,w,h);
+        } else {
+            // Mantem a carta utilizavel quando o arquivo de imagem esta ausente.
+            box(x,y,w,h,sf::Color(29,30,34));
+        }
+        drawDriver(pilot.getId(),team,x,y,w,h-footer);
+        box(x,y+h-footer,w,footer,sf::Color(8,13,19,205));
+        box(x,y+h-footer,w,4,teamColor(team));
+        const auto country=driverCountry(driverCode(pilot.getId()));
+        if(!country.empty()) if(const auto* tex=assets_.bandeira(country))
+            imageFit(*tex,x+12,y+h-footer+13,30,30);
+        label("#"+pilot.getId(),x+50,y+h-footer+16,19,SOFT,true);
+        // Ajuste pela largura real da fonte, mantendo nomes longos dentro da carta.
+        const sf::Font& font = customHeading_ ? heading_ : body_;
+        sf::Text name(font, pilot.getNome(), 31);
+        name.setStyle(sf::Text::Bold);
+        while (name.getLocalBounds().size.x > w - 24.f && name.getCharacterSize() > 16)
+            name.setCharacterSize(name.getCharacterSize() - 1);
+        name.setPosition({x+12,y+h-footer+48});
+        name.setFillColor(WHITE);
+        window_.draw(name);
+        label(std::to_string(pilot.getPontos())+" PTS",x+w-88,y+h-footer+17,17,WHITE,true);
+    }
+    void drawTeamDetails(){
+        if(selectedTeam_.empty()) return;
+        const auto* team=championship_.buscarEquipe(selectedTeam_);
+        if(!team){selectedTeam_.clear();return;}
+        actions_.clear();
+        box(0,0,W,H,sf::Color(0,0,0,205));
+        card(390,100,1140,880,sf::Color(18,24,30));
+        badge(team->getNome(),430,127,80);
+        label(team->getNome(),530,142,42,WHITE,true);
+        const auto pilots=team->listarPilotos();
+        const auto count=std::min<std::size_t>(2,pilots.size());
+        double total=0.;
+        for(std::size_t i=0;i<count;++i){
+            driverCard(*pilots[i],team->getNome(),455+i*525.f,250,485,600);
+            total+=overall(*pilots[i]);
+        }
+        if(count) label("OVERALL MEDIO: "+fixed(total/count,1),455,881,27,WHITE,true);
+        button("FECHAR",1240,880,240,55,[this]{selectedTeam_.clear();},true);
+        tinyLabel("CONSULTA DE EQUIPE / ESC PARA VOLTAR",455,930);
+    }
+    void ajustarViewport(sf::Vector2u tamanho) {
+        if (!tamanho.x || !tamanho.y) return;
+        const float proporcao = W / H;
+        const float janela = static_cast<float>(tamanho.x) / tamanho.y;
+        const float largura = std::min(1.f, proporcao / janela);
+        const float altura = std::min(1.f, janela / proporcao);
+        sf::View view(sf::FloatRect({0.f, 0.f}, {W, H}));
+        view.setViewport(sf::FloatRect({(1.f-largura)/2.f, (1.f-altura)/2.f},
+                                      {largura, altura}));
+        window_.setView(view);
+    }
+    void indexBackgrounds() {
+        namespace fs=std::filesystem;
+        for (const std::string name : {"dashboard","calendar","race","cars","drivers","staff","finance","standings","statistics","market","reports"}) {
+            const fs::path folder=fs::path("assets/backgrounds")/name;
+            if (!fs::is_directory(folder)) continue;
+            for (const auto* file : {"background.jpg", "background.jpeg", "background.png", "mercedes.jpg", "mercedes.png"}) {
+                const auto path=folder/file;
+                if (fs::is_regular_file(path)) {
+                    backgrounds_[name]=path.lexically_relative("assets/backgrounds").generic_string();
+                    break;
+                }
+            }
+        }
+    }
     bool openFont(sf::Font& font, const std::vector<std::string>& paths) {
         for (const auto& path : paths) if (font.openFromFile(path)) return true;
         return false;
     }
     void loadAssets() {
-        if (!openFont(body_, {"assets/fonts/SpaceGrotesk-Regular.ttf",
+        if (!openFont(body_, {"assets/fonts/TitilliumWeb-Regular.ttf",
+             "assets/fonts/SpaceGrotesk-Regular.ttf",
              "assets/fonts/SpaceGrotesk-VariableFont_wght.ttf",
              "assets/fonts/BarlowCondensed-Regular.ttf",
              "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
@@ -205,13 +449,24 @@ private:
             throw std::runtime_error("Fonte base nao encontrada. Leia README_GUI.md.");
         }
         customHeading_ = openFont(heading_, {
+            "assets/fonts/Formula1-Bold.otf", "assets/fonts/Formula1-Bold.ttf",
+            "assets/fonts/Oxanium.ttf", "assets/fonts/TitilliumWeb-Bold.ttf",
             "assets/fonts/KinnHeavy.ttf", "assets/fonts/KinnHeavy.otf",
             "assets/fonts/Kinn-Heavy.otf", "assets/fonts/BarlowCondensed-Bold.ttf",
             "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
             "C:/Windows/Fonts/arialbd.ttf"});
-        backdropOk_ = backdrop_.loadFromFile("assets/backgrounds/command_center.jpg");
-        portraitsOk_[0] = portraits_[0].loadFromFile("assets/images/pilotos/russell.png");
-        portraitsOk_[1] = portraits_[1].loadFromFile("assets/images/pilotos/antonelli.png");
+        indexCircuits();
+        indexBackgrounds();
+        for (const auto* arquivo : {"assets/backgrounds/mercedes.jpg",
+                                    "assets/backgrounds/mercedes.png"}) {
+            if (std::filesystem::is_regular_file(arquivo) && backdrop_.loadFromFile(arquivo)) {
+                backdropOk_ = true;
+                backdrop_.setSmooth(true);
+                break;
+            }
+        }
+        portraitsOk_[0] = portraits_[0].loadFromFile("assets/images/pilotos/russell.jpg");
+        portraitsOk_[1] = portraits_[1].loadFromFile("assets/images/pilotos/antonelli.jpg");
         trackOk_ = track_.loadFromFile("assets/images/track_decorative.png");
         const std::array<std::string, 11> names = {"Mercedes","McLaren","Ferrari","Red Bull",
             "Aston Martin","Alpine","Williams","Haas","Racing Bulls","Audi","Cadillac"};
@@ -221,8 +476,8 @@ private:
                 emblems_.emplace(name, std::move(texture));
         }
         const std::array<const char*, 11> menuIcons={
-            "home", "calendar", "race", "garage", "drivers", "team", "finance",
-            "standings", "statistics", "market", "reports"
+            "dashboard", "calendar", "race", "cars", "drivers", "staff", "finance",
+            "standings", "statistics", "scouting", "contracts"
         };
         for(std::size_t i=0;i<menuIcons.size();++i)
             navIconsOk_[i]=navIcons_[i].loadFromFile(
@@ -233,7 +488,9 @@ private:
             std::string path = country;
             for (char& c : path) if (c == ' ') c = '_';
             auto texture = std::make_unique<sf::Texture>();
-            if (texture->loadFromFile("assets/flags/" + path + ".png"))
+            if ((std::filesystem::exists("assets/flags/round/" + countryCode(country) + ".png") &&
+                texture->loadFromFile("assets/flags/round/" + countryCode(country) + ".png")) ||
+                texture->loadFromFile("assets/flags/" + path + ".png"))
                 flags_.emplace(country, std::move(texture));
         }
     }
@@ -278,8 +535,10 @@ private:
     void label(const std::string& s,float x,float y,unsigned size=19,
                sf::Color c=WHITE,bool heavy=false) {
         const sf::Font& font=heavy && customHeading_ ? heading_ : body_;
-        sf::Text t(font,s,size);t.setFillColor(c);t.setPosition({x,y});
-        if (heavy && !customHeading_) t.setStyle(sf::Text::Bold);
+        // Compensa a escala da janela fisica sem alterar a geometria do layout.
+        const unsigned enlarged = size >= 30 ? size + 3 : size >= 17 ? size + 2 : size + 1;
+        sf::Text t(font,s,enlarged);t.setFillColor(c);t.setPosition({x,y});
+        if (heavy) t.setStyle(sf::Text::Bold);
         window_.draw(t);
     }
     void imageFit(const sf::Texture& tex,float x,float y,float w,float h,
@@ -328,9 +587,17 @@ private:
         if(hover)background=primary?sf::Color(0,195,174):sf::Color(45,71,77);
         if(!enabled)background=sf::Color(27,39,44);
         rounded(x,y,w,h,8,background);
-        if(primary)rounded(x,y,4,h,2,TEAL);
-        const std::string labelText=shortText(title,static_cast<std::size_t>(w/10.8f));
-        label(labelText,x+17,y+(h-22.f)/2.f,16,enabled?WHITE:SOFT,primary);
+        // O estado ativo ocupa o botao inteiro, sem faixa lateral.
+        const sf::Font& font = primary && customHeading_ ? heading_ : body_;
+        sf::Text caption(font,title,20);
+        if (primary) caption.setStyle(sf::Text::Bold);
+        while (caption.getLocalBounds().size.x > w - 12.f && caption.getCharacterSize() > 10)
+            caption.setCharacterSize(caption.getCharacterSize() - 1);
+        const auto bounds = caption.getLocalBounds();
+        caption.setPosition({x+(w-bounds.size.x)/2.f-bounds.position.x,
+                             y+(h-bounds.size.y)/2.f-bounds.position.y});
+        caption.setFillColor(enabled?WHITE:SOFT);
+        window_.draw(caption);
         if(enabled)actions_.push_back({rect,std::move(callback)});
     }
     void softText(const std::string& str,float x,float y,unsigned sz=17) {
@@ -339,7 +606,7 @@ private:
     void title(const std::string& heading,const std::string& subtitle) {
         label(heading,42,141,42,WHITE,true);
         softText(subtitle,46,200,17);
-        box(42,237,W-84,1,BORDER);box(42,237,155,2,TEAL);
+
     }
     std::string currentDate() const {
         if (const Corrida* gp=championship_.getCorridaAtual()) return gp->getData();
@@ -519,33 +786,24 @@ private:
                      pass==0?9.f:3.2f,pass==0?sf::Color(14,53,56):color);
         }
     }
-    void rounded(float x,float y,float w,float h,float r,sf::Color col) {
-        const float rr=std::min({r,w/2.f,h/2.f});
-        sf::ConvexShape poly;
-        poly.setPointCount(24);
-        std::size_t idx=0;
-        for(int q=0;q<4;++q) {
-            const float cx=(q<2)?x+w-rr:x+rr;
-            const float cy=(q==0||q==1)?y+rr:y+h-rr;
-            const float start=static_cast<float>(q)*90.f-90.f;
-            for(int k=0;k<6;++k) {
-                const float a=(start+static_cast<float>(k)*18.f)*PI/180.f;
-                poly.setPoint(idx++,{cx+rr*std::cos(a),cy+rr*std::sin(a)});
-            }
-        }
-        poly.setFillColor(col);window_.draw(poly);
+    void rounded(float x,float y,float w,float h,float /*r*/,sf::Color col) {
+        if(w<=0.f || h<=0.f) return;
+        sf::RectangleShape forma({w,h});
+        forma.setPosition({x,y});
+        forma.setFillColor(col);
+        window_.draw(forma);
     }
-    void card(float x,float y,float w,float h,sf::Color fill=sf::Color(18,30,37)) {
-        rounded(x+1,y+7,w,h,13,sf::Color(0,0,0,52));
-        rounded(x,y,w,h,12,BORDER);
-        rounded(x+1,y+1,w-2,h-2,11,fill);
+    void card(float x,float y,float w,float h,sf::Color fill=sf::Color(24,25,34,218)) {
+        sf::RectangleShape painel({w-2.f,h-2.f});
+        painel.setPosition({x+1.f,y+1.f});
+        painel.setFillColor(fill);
+        painel.setOutlineColor(BORDER);
+        painel.setOutlineThickness(1.f);
+        window_.draw(painel);
     }
     void tinyLabel(const std::string& str,float x,float y) {label(str,x,y,13,SOFT,true);}
     void chrome() {
-        // A trama discreta evita um fundo completamente vazio sem competir com o conteudo.
-        for(int i=0;i<13;++i)line(308.f+150.f*i,110.f,308.f+150.f*i,1013.f,1.f,sf::Color(24,45,51,34));
-        for(int i=0;i<7;++i)line(303.f,136.f+i*148.f,1900.f,136.f+i*148.f,1.f,sf::Color(24,45,51,30));
-        box(291,94,1,986,sf::Color(43,69,73));
+        // O fundo permanece livre de linhas decorativas.
     }
     void showIcon(std::size_t i,float x,float y,float side,sf::Color tint) {
         if (i>=navIcons_.size()||!navIconsOk_[i]) {
@@ -561,11 +819,10 @@ private:
         window_.draw(sprite);
     }
     void sidebar() {
-        box(0,0,290,H,sf::Color(8,18,24));
+        box(0,0,290,H,sf::Color(17,18,26,245));
         box(289,0,1,H,BORDER);
-        // Monograma vetorial do projeto (nao copia o simbolo de um fabricante).
-        disc(54,52,23,sf::Color(20,65,66));
-        line(38,63,54,34,2.6f,WHITE);line(54,34,72,63,2.6f,WHITE);line(38,63,72,63,2.6f,WHITE);
+        // Utiliza o emblema local da equipe.
+        badge("Mercedes",27,25,54);
         label("MERCEDES",92,16,25,WHITE,true);
         label("PETRONAS / F1 MANAGER",93,54,12,TEAL,true);
         line(26,99,262,99,1.f,BORDER);
@@ -580,10 +837,16 @@ private:
             const sf::FloatRect rect({13.f,y},{264.f,55.f});
             const auto m=window_.mapPixelToCoords(sf::Mouse::getPosition(window_));
             const bool hover=rect.contains(m);
-            if(active||hover)rounded(12,y,265,55,9,active?sf::Color(13,67,65):sf::Color(22,39,46));
-            if(active)rounded(12,y,4,55,2,TEAL);
+            if(active||hover)rounded(12,y,265,55,9,active?sf::Color(22,77,73):sf::Color(45,46,57));
+    
             showIcon(i,30,y+12,30,active?TEAL:sf::Color(173,197,198));
-            label(names[i],78,y+14,18,active?WHITE:SOFT,active);
+            sf::Text navText(body_,names[i],22);
+            if (active) navText.setStyle(sf::Text::Bold);
+            while (navText.getLocalBounds().size.x > 158.f && navText.getCharacterSize() > 14)
+                navText.setCharacterSize(navText.getCharacterSize()-1);
+            navText.setPosition({78.f,y+12.f});
+            navText.setFillColor(active?WHITE:SOFT);
+            window_.draw(navText);
             if(i!=2)label(i<9?"0"+std::to_string(i+1):std::to_string(i+1),245,y+17,12,active?TEAL:sf::Color(77,108,112));
             actions_.push_back({rect,[this,i]{changePage(static_cast<Page>(i));}});
         }
@@ -594,7 +857,7 @@ private:
         tinyLabel("SIMULADOR DE GERENCIAMENTO",30,1033);
     }
     void header() {
-        box(291,0,W-291,103,sf::Color(8,17,23,246));
+        box(291,0,W-291,103,sf::Color(20,21,30,245));
         line(291,102,W,102,1.f,BORDER);
         tinyLabel("MERCEDES-AMG PETRONAS",328,15);
         label("TEAM COMMAND CENTER",326,37,31,WHITE,true);
@@ -618,17 +881,16 @@ private:
         label(eyebrow,324,132,15,TEAL,true);
         label(name,320,165,45,WHITE,true);
         softText(detail,326,227,17);
-        line(321,260,1879,260,1.f,BORDER);
-        line(321,260,150+321,260,3.f,TEAL);
+
     }
     void photoPanel(std::size_t index,float x,float y,float w,float h) {
         if(index<2&&portraitsOk_[index])imageCover(portraits_[index],x,y,w,h);
-        else {rounded(x,y,w,h,10,sf::Color(0,64,59));label("PILOTO",x+20,y+h/2,18,WHITE,true);}
+        else {rounded(x,y,w,h,10,sf::Color(36,37,41));label("PILOTO",x+20,y+h/2,18,WHITE,true);}
     }
     void driverTile(const Piloto& p,std::size_t index,float x,float y) {
-        card(x,y,480,346,sf::Color(13,31,38));
+        card(x,y,480,346,sf::Color(31,32,36));
         photoPanel(index,x+234,y+4,241,338);
-        box(x+222,y+4,9,338,sf::Color(9,31,37,190));
+        box(x+222,y+4,9,338,sf::Color(30,31,35,190));
         tinyLabel(index==0?"PILOTO / CARRO 01":"PILOTO / CARRO 02",x+22,y+22);
         const std::string n=p.getNome();
         const auto sep=n.find_last_of(' ');
@@ -639,57 +901,81 @@ private:
         progress(x+22,y+271,186,static_cast<float>(p.getCarro().getCondicao()/100.),TEAL);
         tinyLabel("CONDICAO DO CARRO",x+24,y+289);
     }
+    void homeNavigation() {
+        box(0,982,W,98,sf::Color(23,24,34,248));
+        const std::array<const char*,11> names={"Inicio","Calendario","Corridas","Garagem","Pilotos","Equipe","Financas","Classificacao","Estatisticas","Mercado","Relatorios"};
+        const auto mouse=window_.mapPixelToCoords(sf::Mouse::getPosition(window_));
+        for(std::size_t i=0;i<names.size();++i){
+            const float x=18.f+i*171.f;
+            const sf::FloatRect area({x,987.f},{166.f,85.f});
+            const bool active=i==0, hover=area.contains(mouse);
+            if(active||hover) rounded(x,987,166,85,5,active?sf::Color(0,83,77):sf::Color(38,48,57));
+            showIcon(i,x+67,997,30,active?TEAL:WHITE);
+            sf::Text navText(body_,names[i],22);
+            if (active) navText.setStyle(sf::Text::Bold);
+            while (navText.getLocalBounds().size.x > 154.f && navText.getCharacterSize() > 14)
+                navText.setCharacterSize(navText.getCharacterSize()-1);
+            const auto bounds=navText.getLocalBounds();
+            navText.setPosition({x+(166.f-bounds.size.x)/2.f-bounds.position.x,1040.f});
+            navText.setFillColor(WHITE);
+            window_.draw(navText);
+            actions_.push_back({area,[this,i]{changePage(static_cast<Page>(i));}});
+        }
+    }
     void home() {
-        label("CARREIRA  /  TEMPORADA 2026",326,131,15,TEAL,true);
-        label("SEU LEGADO COMECA AQUI",320,160,48,WHITE,true);
-        softText("Gestao estrategica, corrida a corrida. Cada decisao muda a temporada.",327,221,18);
         const auto pilots=championship_.getMercedes().listarPilotos();
         const auto ranking=championship_.calcularClassificacao();
-        int rank=1;
-        for(const auto& r:ranking.equipes){if(r.equipe==championship_.getMercedes().getNome())break;++rank;}
-        // Cartao principal com identidade Mercedes e fotografia em destaque.
-        card(321,272,980,328,sf::Color(11,37,43));
-        if(backdropOk_)imageCover(backdrop_,323,274,976,324,sf::Color(255,255,255,125));
-        if(portraitsOk_[0])photoPanel(0,928,275,369,322);
-        box(323,274,609,324,sf::Color(9,29,34,235));
-        rounded(323,274,6,324,3,TEAL);
-        label("MERCEDES",352,291,50,WHITE,true);
-        label("AMG PETRONAS",354,351,35,TEAL,true);
-        tinyLabel("RACE MANAGEMENT / TEAM PRINCIPAL",357,417);
-        line(357,460,842,460,1.f,BORDER);
-        label("P"+std::to_string(rank),358,481,38,WHITE,true);
-        tinyLabel("CONSTRUTORES",425,497);
-        label(std::to_string(championship_.getEtapaAtual()+1)+"/"+
-             std::to_string(championship_.quantidadeEtapas()),610,486,26,TEAL,true);
-        tinyLabel("ETAPA ATUAL",685,497);
-        button("CENTRAL DE CORRIDA",352,544,292,42,[this]{changePage(Page::Race);},true);
-        // Card do GP
-        card(1321,272,558,328,sf::Color(16,37,44));
-        tinyLabel("PROXIMA ETAPA / RACE WEEK",1348,289);
-        if(const Corrida* gp=championship_.getCorridaAtual()) {
-            auto c=gp->getCircuito();
-            flag(c.getPais(),1813,284,48);
-            label(shortText(c.getNome(),22),1345,329,30,WHITE,true);
-            softText(c.getPais()+"  /  "+gp->getData(),1348,373,17);
-            tinyTrack(1419,423,355,124,sf::Color(81,218,201));
-            button("SIMULAR GP",1348,554,237,40,[this]{simulate();},true);
-            button("AVANCAR",1598,554,247,40,[this]{advance();});
-        }else {label("TEMPORADA ENCERRADA",1350,350,27,WHITE,true);}
-        // Cartoes dos titulares
-        if(!pilots.empty())driverTile(*pilots[0],0,321,625);
-        if(pilots.size()>1)driverTile(*pilots[1],1,817,625);
-        // Tabela resumida com emblemas de equipes
-        card(1321,625,558,346,sf::Color(15,30,38));
-        label("MUNDIAL DE CONSTRUTORES",1343,649,21,WHITE,true);
-        tinyLabel("CLASSIFICACAO AO VIVO",1345,688);
-        for(std::size_t i=0;i<6&&i<ranking.equipes.size();++i) {
-            const auto& r=ranking.equipes[i];const float y=714.f+static_cast<float>(i)*39.f;
-            if(r.equipe=="Mercedes")rounded(1333,y,536,37,6,sf::Color(18,79,74));
-            label(std::to_string(i+1),1349,y+6,16,SOFT,true);
-            badge(r.equipe,1383,y+2,30);
-            label(shortText(r.equipe,19),1427,y+7,16,WHITE,true);
-            label(std::to_string(r.pontos)+" pts",1758,y+7,16,r.equipe=="Mercedes"?TEAL:SOFT,true);
+        const auto& finance=championship_.getMercedes().getFinanceiro();
+        box(0,0,W,80,sf::Color(19,21,29,225));
+        showIcon(0,30,24,30,WHITE); label("INICIO",76,20,32,WHITE,true);
+        label("MERCEDES-AMG PETRONAS / 2026",340,26,23,SOFT,true);
+        button("SALVAR",1240,17,150,48,[this]{save();});
+        button("CARREGAR",1400,17,170,48,[this]{dialog_=Dialog::Load;});
+        button("CONTINUAR  >>",1580,17,310,48,[this]{changePage(Page::Race);},true);
+        card(30,100,575,400); badge("Mercedes",60,130,115);
+        label("MERCEDES",185,155,43,WHITE,true);
+        label("AMG PETRONAS",185,212,28,TEAL,true);
+        tinyLabel("TEMPORADA 2026",60,310);
+        label("Etapa "+std::to_string(championship_.getEtapaAtual()+1)+" / "+std::to_string(championship_.quantidadeEtapas()),60,345,28,WHITE,true);
+        button("GESTAO DA EQUIPE",55,435,525,46,[this]{changePage(Page::Team);});
+        for(std::size_t i=0;i<2&&i<pilots.size();++i){
+            const float x=625+i*325.f;
+            card(x,100,305,400); driverCard(*pilots[i],"Mercedes",x+2,102,301,396);
+            actions_.push_back({sf::FloatRect({x,100.f},{305.f,400.f}),[this,i]{driverIndex_=i;changePage(Page::Drivers);}});
         }
+        card(30,520,575,440); label("CONSTRUTORES",50,540,25,WHITE,true);
+        for(std::size_t i=0;i<9&&i<ranking.equipes.size();++i){
+            const auto& r=ranking.equipes[i];const float y=585+i*35.f;
+            const bool hover=sf::FloatRect({43.f,y},{549.f,33.f}).contains(window_.mapPixelToCoords(sf::Mouse::getPosition(window_)));
+            if(hover || r.equipe=="Mercedes") rounded(43,y,549,33,4,hover?sf::Color(54,64,77):sf::Color(20,68,65));
+            label(std::to_string(i+1),53,y+4,17,SOFT);badge(r.equipe,87,y,32);
+            label(shortText(r.equipe,24),130,y+4,18,WHITE);label(std::to_string(r.pontos),540,y+4,18,WHITE,true);
+            actions_.push_back({sf::FloatRect({43.f,y},{549.f,33.f}),[this,name=r.equipe]{selectedTeam_=name;}});
+        }
+        button("CLASSIFICACAO COMPLETA",50,910,535,38,[this]{changePage(Page::Standings);});
+        card(625,520,630,440); label("PROXIMO GRANDE PREMIO",645,540,25,WHITE,true);
+        if(const Corrida* gp=championship_.getCorridaAtual()){
+            auto c=gp->getCircuito();flag(c.getPais(),1160,590,65);
+            label(shortText(c.getNome(),30),650,595,29,WHITE,true);
+            softText(c.getPais()+" / "+gp->getData(),650,645,19);
+            label(std::to_string(gp->getQtdVoltas())+" VOLTAS",650,720,33,TEAL,true);
+            drawCircuit(c.getNome(),960,670,265,200);
+            button("PREPARAR CORRIDA",650,895,580,48,[this]{changePage(Page::Race);},true);
+        }else label("TEMPORADA ENCERRADA",650,640,26,WHITE,true);
+        card(1275,100,615,500);label("PROXIMOS EVENTOS",1298,123,27,WHITE,true);
+        for(std::size_t i=0;i<6&&championship_.getEtapaAtual()+i<championship_.quantidadeEtapas();++i){
+            const auto& gp=championship_.getCorrida(championship_.getEtapaAtual()+i);auto c=gp.getCircuito();
+            const float y=179+i*65.f;flag(c.getPais(),1300,y+6,44);
+            label(shortText(c.getNome(),31),1360,y+3,20,WHITE,true);softText(gp.getData(),1360,y+29,15);
+            line(1298,y+59,1865,y+59,1,BORDER);
+            actions_.push_back({sf::FloatRect({1298.f,y},{565.f,59.f}),[this]{changePage(Page::Calendar);}});
+        }
+        card(1275,620,615,340);label("FINANCAS",1298,640,25,WHITE,true);
+        tinyLabel("SALDO DISPONIVEL",1298,686);label(money(finance.getSaldo()),1298,710,34,WHITE,true);
+        label("Receitas",1300,771,18,SOFT);label(money(finance.getReceitasTotais()),1515,771,22,TEAL,true);
+        label("Despesas",1300,811,18,SOFT);label(money(finance.getDespesasTotais()),1515,811,22,sf::Color(235,115,115),true);
+        button("CENTRAL FINANCEIRA",1298,895,568,48,[this]{changePage(Page::Finance);});
+        homeNavigation();
     }
     void calendar() {
         pageHeading("TEMPORADA / ORGANIZACAO", "CALENDARIO DE GRANDES PREMIOS", "Todas as etapas do campeonato com pais, data e situacao.");
@@ -702,10 +988,10 @@ private:
             const int col=i%3,row=i/3;
             const float x=319.f+static_cast<float>(col)*527.f;
             const float y=293.f+static_cast<float>(row)*165.f;
-            card(x,y,507,148,sf::Color(16,32,40));
-            if(idx==championship_.getEtapaAtual())rounded(x,y,5,148,3,TEAL);
+            card(x,y,507,148,idx==championship_.getEtapaAtual()?sf::Color(23,69,66):sf::Color(28,29,40,240));
             tinyLabel("ROUND "+std::to_string(idx+1),x+20,y+11);
             flag(c.getPais(),x+427,y+12,49);
+            drawCircuit(c.getNome(),x+305,y+18,110,76);
             label(shortText(c.getNome(),25),x+20,y+47,22,WHITE,true);
             softText(shortText(c.getPais(),23),x+20,y+92,16);
             label(gp.getEstado()==EstadoCorrida::FINALIZADA?"CONCLUIDO":"PENDENTE",x+321,y+104,13,
@@ -726,8 +1012,7 @@ private:
         label(shortText(c.getNome(),35),346,356,42,WHITE,true);
         softText(c.getPais()+"  /  "+gp->getData()+"  /  "+climate(gp->getClima()),351,423,19);
         line(349,470,1213,470,1.f,BORDER);
-        if(trackOk_)imageFit(track_,520,484,560,289,sf::Color(90,229,205));
-        else tinyTrack(528,496,526,250,TEAL);
+        drawCircuit(c.getNome(),520,484,560,289);
         label(std::to_string(gp->getQtdVoltas())+" VOLTAS",358,796,26,WHITE,true);
         button("SIMULAR ESTE GP",355,868,425,58,[this]{simulate();},true);
         button("AVANCAR ETAPA",800,868,421,58,[this]{advance();});
@@ -791,13 +1076,19 @@ private:
             277,293,52,[this,i]{driverIndex_=i;},i==driverIndex_);
         const auto& p=*pilots[driverIndex_];
         card(320,347,1558,610,sf::Color(15,36,42));
-        photoPanel(driverIndex_,1200,349,676,604);
+        driverCard(p,"Mercedes",1204,349,672,604);
         box(322,349,880,607,sf::Color(10,34,40,248));
         label("MERCEDES / PILOTO TITULAR",364,397,18,TEAL,true);
-        const auto n=p.getNome();const auto sp=n.find_last_of(' ');
-        label(shortText(sp==std::string::npos?n:n.substr(0,sp),15),361,469,66,WHITE,true);
-        label(shortText(sp==std::string::npos?"":n.substr(sp+1),15),361,545,74,TEAL,true);
-        label("#"+p.getId(),366,650,26,SOFT,true);
+        label(shortText(p.getNome(),32),361,445,48,WHITE,true);
+        label("#"+p.getId(),366,505,24,SOFT,true);
+        const auto& contrato=p.getContrato();
+        label("CONTRATO ATUAL",365,555,21,TEAL,true);
+        label("SALARIO MENSAL",365,590,16,SOFT,true);
+        label(money(contrato.getSalario()),365,615,25,WHITE,true);
+        label("DURACAO",650,590,16,SOFT,true);
+        label(std::to_string(contrato.getDuracao())+" (cadastro)",650,615,25,WHITE,true);
+        label("MULTA RESCISORIA",850,590,16,SOFT,true);
+        label(money(contrato.getRescisao()),850,615,25,WHITE,true);
         const std::array<std::pair<std::string,std::string>,3> specs={{{"PONTOS",std::to_string(p.getPontos())},
             {"VITORIAS",std::to_string(p.getVitorias())},{"HABILIDADE",fixed(p.getHabilidade(),0)}}};
         for(std::size_t i=0;i<specs.size();++i){const float x=362+static_cast<float>(i)*270.f;
@@ -825,20 +1116,90 @@ private:
         while(std::getline(ss,s)&&n<15){label(shortText(s,86),1012,390+n*34.f,18,WHITE);++n;}
     }
     void finance() {
-        pageHeading("BUDGET / CONTROL", "CENTRO FINANCEIRO", "Caixa, despesas, receitas e investimento durante a temporada.");
-        const auto& f=championship_.getMercedes().getFinanceiro();
-        const std::array<std::pair<const char*,double>,4> values={{{"SALDO DISPONIVEL",f.getSaldo()},
-            {"ORCAMENTO INICIAL",f.getOrcamento()},{"RECEITAS ACUMULADAS",f.getReceitasTotais()},
-            {"DESPESAS ACUMULADAS",f.getDespesasTotais()}}};
-        for(std::size_t i=0;i<4;++i){const float x=321.f+(i%2)*789.f,y=288.f+(i/2)*318.f;
-            card(x,y,765,285,sf::Color(15,32,40));
-            tinyLabel(values[i].first,x+32,y+31);
-            label(money(values[i].second),x+31,y+86,39,i==3?GOLD:WHITE,true);
-            progress(x+33,y+190,692,static_cast<float>(std::abs(values[i].second)/
-                     std::max(1.,f.getOrcamento())),i==3?GOLD:TEAL);
-            softText("ATUALIZADO PELO GERENCIAMENTO",x+35,y+220,15);
+        pageHeading("BUDGET / CONTROL", "CENTRO FINANCEIRO", "Orcamento, fluxo de caixa e historico da Mercedes.");
+        const auto& f = championship_.getMercedes().getFinanceiro();
+        const sf::Color green(86, 211, 149), red(245, 115, 125);
+        const sf::Color panel(24, 29, 38, 224);
+        const std::array<std::pair<const char*, double>, 4> values = {{{"SALDO DISPONIVEL", f.getSaldo()}, {"ORCAMENTO", f.getOrcamento()}, {"RECEITAS", f.getReceitasTotais()}, {"DESPESAS", f.getDespesasTotais()}}};
+        for (std::size_t i = 0; i < values.size(); ++i) {
+            const float x = 321.f + i * 393.f;
+            card(x, 270, 375, 128, panel);
+            const auto color = i == 2 ? green : i == 3 ? red : WHITE;
+            label(values[i].first, x + 20, 286, 18, SOFT, true);
+            label(money(values[i].second), x + 20, 325, 28, color, true);
         }
-        softText("TRANSACOES REGISTRADAS: "+std::to_string(f.quantidadeTransacoes()),333,957,17);
+        const auto total = f.quantidadeTransacoes();
+        // Reconstrucao do saldo a partir do caixa atual e das transacoes registradas.
+        std::vector<double> balances(total + 1, f.getSaldo());
+        std::vector<std::size_t> filtered;
+        for (std::size_t i = total; i > 0; --i) {
+            auto t = f.getTransacao(static_cast<int>(i - 1));
+            const double value = t.getValor();
+            balances[i - 1] = balances[i] - value;
+            if (financeFilter_ == 0 || (financeFilter_ == 1 && value > 0) || (financeFilter_ == 2 && value < 0)) filtered.push_back(i - 1);
+        }
+        card(321, 416, 855, 354, panel);
+        label("EVOLUCAO DO CAIXA", 345, 435, 25, WHITE, true);
+        softText("Saldo apos cada movimentacao registrada", 345, 472, 16);
+        const double low = *std::min_element(balances.begin(), balances.end());
+        const double high = *std::max_element(balances.begin(), balances.end());
+        const double pad = std::max(1.0, std::max(high - low, std::abs(high) * 0.02) * 0.1);
+        const double bottom = low - pad, top = high + pad;
+        constexpr float gx = 550.f, gy = 516.f, gw = 590.f, gh = 204.f;
+        for (int i = 0; i <= 4; ++i) {
+            const float y = gy + gh * i / 4.f;
+            box(gx, y, gw, 1, sf::Color(100, 110, 125, 85));
+            label(money(top - (top - bottom) * i / 4.0), 345, y - 11, 15, SOFT);
+        }
+        const auto py = [&](double v) { return gy + gh * static_cast<float>((top - v) / (top - bottom)); };
+        if (total == 0) {
+            disc(gx + gw / 2, py(balances.front()), 5, TEAL);
+            softText("Nenhuma movimentacao registrada", 550, 733, 16);
+        } else {
+            for (std::size_t i = 1; i <= total; ++i) {
+                const float x0 = gx + gw * static_cast<float>(i - 1) / total;
+                const float x1 = gx + gw * static_cast<float>(i) / total;
+                line(x0, py(balances[i - 1]), x1, py(balances[i]), 3, TEAL);
+            }
+            disc(gx + gw, py(balances.back()), 5, TEAL);
+            tinyLabel("INICIO DO HISTORICO", gx, 735);
+            tinyLabel("ATUAL", 1090, 735);
+        }
+        card(321, 788, 855, 190, panel);
+        const double payroll = championship_.getMercedes().folhaSalarialMensal();
+        const double net = f.getReceitasTotais() - f.getDespesasTotais();
+        label("RESULTADO DO PERIODO", 345, 808, 18, SOFT, true);
+        label(money(net), 345, 835, 30, net < 0 ? red : green, true);
+        label("FOLHA MENSAL", 755, 808, 18, SOFT, true);
+        label(money(payroll), 755, 835, 28, WHITE, true);
+        label("Saldo apos uma folha mensal", 345, 907, 19, SOFT);
+        label(money(f.getSaldo() - payroll), 755, 903, 25, f.getSaldo() < payroll ? red : WHITE, true);
+        card(1194, 416, 684, 562, panel);
+        label("MOVIMENTACOES", 1218, 435, 25, WHITE, true);
+        const std::array<const char*, 3> filters = {"TODAS", "RECEITAS", "DESPESAS"};
+        for (int i = 0; i < 3; ++i) {
+            button(filters[i], 1218 + i * 211.f, 482, 199, 38, [this, i]{ financeFilter_ = i; financePage_ = 0; }, financeFilter_ == i);
+        }
+        button("+ RECEITA",1218,525,199,38,[this]{openFinance(true);},true);
+        button("- DESPESA",1429,525,199,38,[this]{openFinance(false);});
+        button("PAGAR FOLHA",1640,525,199,38,[this]{pay();});
+        constexpr std::size_t rows = 5;
+        const std::size_t last = filtered.empty() ? 0 : (filtered.size() - 1) / rows;
+        financePage_ = std::min(financePage_, last);
+        if (filtered.empty()) softText("Nenhuma transacao neste filtro.", 1218, 595, 19);
+        for (std::size_t i = 0; i < rows && financePage_ * rows + i < filtered.size(); ++i) {
+            auto t = f.getTransacao(static_cast<int>(filtered[financePage_ * rows + i]));
+            const float y = 590.f + i * 62.f;
+            box(1218, y, 636, 56, sf::Color(39, 45, 55, 195));
+            const bool positive = t.getValor() >= 0;
+            label(positive ? "+" : "-", 1230, y + 13, 24, positive ? green : red, true);
+            label(shortText(t.getDescricao(), 28), 1262, y + 5, 17, WHITE, true);
+            softText(t.getData(), 1262, y + 28, 15);
+            label(money(t.getValor()), 1592, y + 16, 17, positive ? green : red, true);
+        }
+        button("ANTERIOR", 1218, 930, 180, 34, [this]{ if(financePage_ > 0) --financePage_; }, false, financePage_ > 0);
+        label(std::to_string(financePage_ + 1) + " / " + std::to_string(last + 1), 1495, 936, 17, SOFT, true);
+        button("PROXIMA", 1674, 930, 180, 34, [this]{ ++financePage_; }, false, financePage_ < last);
     }
     void standings() {
         pageHeading("CAMPEONATO / LIVE TABLE", "CLASSIFICACAO", "Emblemas de equipe, pontuacao e classificacao apos cada GP.");
@@ -848,18 +1209,25 @@ private:
         label("PILOTOS",1135,311,25,TEAL,true);
         for(std::size_t i=0;i<11&&i<rank.equipes.size();++i){
             const auto& r=rank.equipes[i];const float y=365.f+static_cast<float>(i)*51.f;
-            if(r.equipe=="Mercedes")rounded(335,y-4,736,45,8,sf::Color(0,68,63));
+            const bool hover=sf::FloatRect({335.f,y-4.f},{736.f,45.f}).contains(window_.mapPixelToCoords(sf::Mouse::getPosition(window_)));
+            if(hover || r.equipe=="Mercedes")rounded(335,y-4,736,45,5,hover?sf::Color(54,64,77):sf::Color(20,68,65));
             label(std::to_string(i+1),350,y+7,16,SOFT,true);badge(r.equipe,397,y-1,38);
             label(shortText(r.equipe,22),455,y+6,18,WHITE,true);
             label(std::to_string(r.pontos)+" PTS",959,y+8,16,r.equipe=="Mercedes"?TEAL:SOFT,true);
+            actions_.push_back({sf::FloatRect({335.f,y-4.f},{736.f,45.f}),[this,name=r.equipe]{selectedTeam_=name;}});
         }
-        for(std::size_t i=0;i<11&&i<rank.pilotos.size();++i){
-            const auto& r=rank.pilotos[i];const float y=365.f+static_cast<float>(i)*51.f;
+        rankingPage_=std::min(rankingPage_,rank.pilotos.empty()?std::size_t(0):(rank.pilotos.size()-1)/11);
+        for(std::size_t i=0;i<11&&rankingPage_*11+i<rank.pilotos.size();++i){
+            const auto& r=rank.pilotos[rankingPage_*11+i];const float y=365.f+static_cast<float>(i)*51.f;
             if(r.equipe=="Mercedes")rounded(1121,y-4,741,45,8,sf::Color(0,68,63));
-            label(std::to_string(i+1),1135,y+7,16,SOFT,true);badge(r.equipe,1180,y-1,38);
-            label(shortText(r.piloto,26),1238,y+6,18,WHITE,true);
+            label(std::to_string(rankingPage_*11+i+1),1135,y+7,16,SOFT,true);badge(r.equipe,1180,y-1,38);
+            const auto code=driverCode(r.id);
+            if (!code.empty()) if (const auto* photo=assets_.piloto(code)) imageFit(*photo,1221,y-2,48,47);
+            label(shortText(r.piloto,26),1275,y+6,18,WHITE,true);
             label(std::to_string(r.pontos)+" PTS",1759,y+8,16,r.equipe=="Mercedes"?TEAL:SOFT,true);
         }
+        button("ANTERIOR",1330,970,180,35,[this]{if(rankingPage_>0)--rankingPage_;},false,rankingPage_>0);
+        button("PROXIMA",1660,970,180,35,[this]{++rankingPage_;},true,(rankingPage_+1)*11<rank.pilotos.size());
     }
     std::array<std::vector<int>,2> historyPoints() const {
         std::array<std::vector<int>,2> data;
@@ -931,7 +1299,7 @@ private:
         const sf::FloatRect area({x,y+25.f},{w,49.f});
         const bool focused=focus_==static_cast<int>(index);
         rounded(x,y+25,w,49,8,focused?sf::Color(28,73,69):sf::Color(32,48,56));
-        if(focused)rounded(x,y+25,4,49,2,TEAL);
+
         label(v.value+(focused&&std::fmod(elapsed_,1.f)<.55f?"|":""),x+14,y+31,19,WHITE);
         actions_.push_back({area,[this,index]{focus_=static_cast<int>(index);}});
     }
@@ -970,12 +1338,59 @@ private:
         while(std::getline(in,row)&&n<18){label(shortText(row,147),363,401+n*28.f,17,WHITE);++n;}
         tinyLabel("PREVIA DO DOCUMENTO  /  USE EXPORTAR PARA VER O RELATORIO COMPLETO",358,918);
     }
+    void openFinance(bool receita) {
+        financeInputs_ = {};
+        financeFocus_ = 0;
+        financeError_.clear();
+        dialog_ = receita ? Dialog::Receita : Dialog::Despesa;
+    }
+    void submitFinance() {
+        try {
+            const auto& description = financeInputs_[0];
+            if (description.find_first_not_of(' ') == std::string::npos)
+                throw std::invalid_argument("Informe uma descricao.");
+            auto amount = financeInputs_[1];
+            std::replace(amount.begin(),amount.end(),',','.');
+            std::size_t used = 0;
+            double value = std::stod(amount,&used);
+            if (used != amount.size() || !std::isfinite(value) || value <= 0 || value > 1e12)
+                throw std::invalid_argument("Informe um valor positivo valido.");
+            auto& f = championship_.getMercedes().getFinanceiro();
+            if (dialog_ == Dialog::Receita) f.adicionarFundos(value,currentDate(),description);
+            else if (!f.removerFundos(value,currentDate(),description)) {
+                financeError_ = "Saldo insuficiente.";
+                return;
+            }
+            financePage_ = 0;
+            financeFilter_ = 0;
+            dialog_ = Dialog::None;
+            status_ = "MOVIMENTACAO REGISTRADA";
+        } catch (const std::exception&) {
+            financeError_ = "Confira a descricao e o valor (ex.: 1500,50).";
+        }
+    }
+    void drawFinanceDialog() {
+        label(dialog_ == Dialog::Receita ? "REGISTRAR RECEITA" : "REGISTRAR DESPESA",670,360,31,WHITE,true);
+        for (int i=0;i<2;++i) {
+            const float y=425.f+i*77.f;
+            tinyLabel(i==0?"DESCRICAO":"VALOR EM R$ (SEM SEPARADOR DE MILHAR)",670,y);
+            box(670,y+20,570,42,financeFocus_==i?sf::Color(28,73,69):sf::Color(32,48,56));
+            label(financeInputs_[i]+(financeFocus_==i?"|":""),682,y+26,19,WHITE);
+            actions_.push_back({sf::FloatRect({670.f,y+20},{570.f,42.f}),[this,i]{financeFocus_=i;}});
+        }
+        label("DATA: "+currentDate(),670,580,16,SOFT);
+        label(financeError_,670,601,15,sf::Color(245,115,125));
+        button("CANCELAR",669,650,274,54,[this]{dialog_=Dialog::None;});
+        button("CONFIRMAR",968,650,274,54,[this]{submitFinance();},true);
+    }
     void drawDialog() {
         if(dialog_==Dialog::None)return;
+        actions_.clear();
         box(0,0,W,H,sf::Color(0,0,0,218));
         rounded(634,338,652,394,14,sf::Color(29,57,62));
         rounded(636,340,648,390,13,sf::Color(15,32,39));
         box(637,339,646,5,TEAL);
+        if(dialog_==Dialog::Receita || dialog_==Dialog::Despesa){drawFinanceDialog();return;}
         const bool loading=dialog_==Dialog::Load;
         label(loading?"CARREGAR PROGRESSO":"ENCERRAR GERENCIAMENTO",670,377,35,WHITE,true);
         softText(loading?"O progresso salvo substituira os dados atuais.":"Deseja mesmo fechar o programa?",670,465,19);
@@ -988,13 +1403,39 @@ private:
         const float t=phase_==Phase::Out?std::min(1.f,transition_/.16f):
             1.f-std::min(1.f,transition_/.28f);
         box(291,100,1629,921,sf::Color(5,17,22,static_cast<std::uint8_t>(245*t)));
-        box(291+1629*t,100,4,921,sf::Color(0,232,207,static_cast<std::uint8_t>(190*t)));
+
     }
     void render() {
         actions_.clear();window_.clear(BLACK);
-        if(backdropOk_)imageCover(backdrop_,291,101,1629,921,sf::Color(255,255,255,100));
-        box(291,101,1629,921,sf::Color(6,15,20,170));
-        chrome();header();sidebar();
+        const std::array<const char*,11> keys={"dashboard","calendar","race","cars","drivers","staff","finance","standings","statistics","market","reports"};
+        const sf::Texture* background=backdropOk_?&backdrop_:nullptr;
+        const auto padrao=backgrounds_.find("dashboard");
+        if(padrao!=backgrounds_.end()) if(const auto* selected=assets_.fundo(padrao->second)) background=selected;
+        const auto index=static_cast<std::size_t>(page_);
+        if(index<keys.size()) {
+            const auto it=backgrounds_.find(keys[index]);
+            if(it!=backgrounds_.end()) if(const auto* selected=assets_.fundo(it->second)) background=selected;
+        }
+        if(background) {
+            imageCover(*background,0,0,W,H);
+            // A fotografia permanece visivel entre os paineis; o contraste aumenta nas extremidades.
+            box(0,0,W,H,sf::Color(12,14,22,38));
+            for (int i=0;i<48;++i) {
+                const float t=static_cast<float>(i)/47.f;
+                const auto alpha=static_cast<std::uint8_t>(75.f*t*t);
+                box(0,H*i/48.f,W,H/48.f+1.f,sf::Color(8,10,16,alpha));
+            }
+        } else {
+            // Alternativa neutra, sem texturas geometricas ou imagens esticadas.
+            for (int i=0;i<90;++i) {
+                const float t=static_cast<float>(i)/89.f;
+                box(0,H*i/90.f,W,H/90.f+1.f,sf::Color(
+                    static_cast<std::uint8_t>(47-27*t),
+                    static_cast<std::uint8_t>(49-28*t),
+                    static_cast<std::uint8_t>(59-29*t)));
+            }
+        }
+        if(page_!=Page::Home){chrome();header();sidebar();}
         switch(page_){
             case Page::Home:home();break;
             case Page::Calendar:calendar();break;
@@ -1009,7 +1450,8 @@ private:
             case Page::Reports:reports();break;
             case Page::Count:break;
         }
-        footer();drawDialog();drawTransition();window_.display();
+        if(page_!=Page::Home)footer();
+        drawTeamDetails();drawDialog();drawTransition();window_.display();
     }
 };
 } // namespace
