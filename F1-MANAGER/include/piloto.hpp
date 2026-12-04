@@ -1,4 +1,3 @@
-
 #ifndef PILOTO_HPP
 #define PILOTO_HPP
 
@@ -58,6 +57,7 @@ public:
     }
 
     //Setters
+    void renovarContrato(const Contrato& contrato);
     void setTitulos(int titulos);
     void setVitorias(int vitorias);
     void setPontos(int pontos);
