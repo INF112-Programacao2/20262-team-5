@@ -1,4 +1,3 @@
-
 #include "piloto.hpp"
 
 #include <cmath>
@@ -66,6 +65,18 @@ int Piloto::getPontos() const {
 }
 
 //setters
+void Piloto::renovarContrato(const Contrato& contrato) {
+    if (!std::isfinite(contrato.getSalario()) ||
+        !std::isfinite(contrato.getRescisao())) {
+
+        throw std::invalid_argument(
+            "Valores contratuais invalidos."
+        );
+    }
+
+    _contrato = contrato;
+}
+
 void Piloto::setTitulos(int titulos) {
     if (titulos < 0) {
         throw std::invalid_argument(
@@ -127,9 +138,10 @@ void Piloto::registrarResultado(
         ++_vitorias;
     }
 }
-// Como vitorias e titulos sao relacionados a carreira,
-// apenas zeramos os pontos
-// Funcao responsavel por garantir a reusabilidade do sistema
+
 void Piloto::zerarTemporada() {
     _pontos = 0;
+
+    // Vitorias e titulos sao estatisticas de carreira,
+    // nao da temporada.
 }

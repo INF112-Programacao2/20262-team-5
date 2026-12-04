@@ -1,6 +1,7 @@
 // Mercedes Command Center | Interface grafica independente em SFML 3.
 // As operacoes utilizam as classes do mesmo nucleo executado pelo CLI.
 #include "Campeonato.hpp"
+#include "StaffInicial.hpp"
 #include "EvolucaoMercedes.hpp"
 #include "InteligenciaEstrategica.hpp"
 #include "MoralEquipe.hpp"
@@ -10,6 +11,7 @@
 #include "funcionario.hpp"
 
 #include <SFML/Graphics.hpp>
+#include <SFML/Audio.hpp>
 #include "gui/GerenciadorTexturas.hpp"
 #include <algorithm>
 #include <array>
@@ -37,6 +39,8 @@ constexpr unsigned WINDOW_HEIGHT = 800u;
 constexpr float W = 1920.f;
 constexpr float H = 1080.f;
 constexpr float PI = 3.14159265358979323846f;
+constexpr float TRANSITION_OUT = .24f;
+constexpr float TRANSITION_IN = .30f;
 const sf::Color BLACK(8, 13, 19);
 const sf::Color BORDER(73, 77, 88);
 const sf::Color TEAL(0, 181, 164);
@@ -74,7 +78,7 @@ enum class Page {
     Home, Calendar, Race, Garage, Drivers, Team, Finance, Standings,
     Statistics, Market, Reports, Count
 };
-enum class Dialog { None, Load, Quit, Receita, Despesa };
+enum class Dialog { None, Load, Quit, Receita, Despesa, Contrato };
 enum class Phase { Idle, Out, In };
 
 struct Action {
@@ -108,6 +112,7 @@ public:
     }
 
     void run() {
+        loadAudio();
         sf::Clock clock;
         while (window_.isOpen()) {
             while (auto event = window_.pollEvent()) {
@@ -115,6 +120,30 @@ public:
                 else if (auto* resized = event->getIf<sf::Event::Resized>()) {
                     ajustarViewport(resized->size);
                 } else if (auto* key = event->getIf<sf::Event::KeyPressed>()) {
+                    if (dialog_ == Dialog::None && focus_ < 0) {
+                        if (key->code == sf::Keyboard::Key::M) { toggleRaceAudio(); continue; }
+                        if (key->code == sf::Keyboard::Key::N) { changeMusic(1); continue; }
+                        if (key->code == sf::Keyboard::Key::B) { changeMusic(-1); continue; }
+                        if (key->code == sf::Keyboard::Key::F7) { adjustMusicVolume(-10.f); continue; }
+                        if (key->code == sf::Keyboard::Key::F8) { adjustMusicVolume(10.f); continue; }
+                    }
+                    if (raceOpen_ && dialog_ == Dialog::None) {
+                        if (key->code == sf::Keyboard::Key::Escape) closeRace();
+                        continue;
+                    }
+                    if (page_ == Page::Team && phase_ == Phase::Idle && dialog_ == Dialog::None) {
+                        if (key->code == sf::Keyboard::Key::Left || key->code == sf::Keyboard::Key::Right) {
+                            turnStaffCard(key->code == sf::Keyboard::Key::Right ? 1 : -1);
+                            continue;
+                        }
+                    }
+                    if (dialog_ == Dialog::Contrato) {
+                        if (key->code == sf::Keyboard::Key::Escape) dialog_ = Dialog::None;
+                        else if (key->code == sf::Keyboard::Key::Tab) contractFocus_ = (contractFocus_ + 1) % 3;
+                        else if (key->code == sf::Keyboard::Key::Backspace && !contractInputs_[contractFocus_].empty()) contractInputs_[contractFocus_].pop_back();
+                        else if (key->code == sf::Keyboard::Key::Enter) submitContract();
+                        continue;
+                    }
                     if (dialog_ == Dialog::Receita || dialog_ == Dialog::Despesa) {
                         if (key->code == sf::Keyboard::Key::Escape) dialog_ = Dialog::None;
                         else if (key->code == sf::Keyboard::Key::Tab) financeFocus_ = 1 - financeFocus_;
@@ -133,6 +162,13 @@ public:
                         if (!v.empty()) v.pop_back();
                     }
                 } else if (auto* typed = event->getIf<sf::Event::TextEntered>()) {
+                    if (dialog_ == Dialog::Contrato) {
+                        const auto c = typed->unicode;
+                        auto& value = contractInputs_[contractFocus_];
+                        if (value.size() < 16 && ((c >= '0' && c <= '9') ||
+                            (contractFocus_ != 0 && (c == '.' || c == ',')))) value.push_back(static_cast<char>(c));
+                        continue;
+                    }
                     if (dialog_ == Dialog::Receita || dialog_ == Dialog::Despesa) {
                         const auto c = typed->unicode;
                         auto& value = financeInputs_[financeFocus_];
@@ -150,9 +186,11 @@ public:
                         }
                     }
                 } else if (auto* click = event->getIf<sf::Event::MouseButtonPressed>()) {
-                    if (click->button != sf::Mouse::Button::Left || phase_ != Phase::Idle) continue;
+                    if (click->button != sf::Mouse::Button::Left || phase_ != Phase::Idle || introElapsed_ < 1.8f) continue;
                     const auto p = window_.mapPixelToCoords(click->position);
-                    if (dialog_ != Dialog::None &&
+                    if (dialog_ == Dialog::Contrato &&
+                        !sf::FloatRect({1100.f, 270.f}, {800.f, 700.f}).contains(p)) continue;
+                    if (dialog_ != Dialog::None && dialog_ != Dialog::Contrato &&
                         !sf::FloatRect({625.f, 337.f}, {670.f, 396.f}).contains(p)) continue;
                     bool handled = false;
                     for (auto it = actions_.rbegin(); it != actions_.rend(); ++it) {
@@ -169,11 +207,41 @@ public:
 private:
     sf::RenderWindow window_;
     GerenciadorTexturas assets_;
+    struct RaceEntry {
+        std::string id, name, team, code;
+        int grid, position, laps, points;
+        bool finished, disqualified;
+        double time;
+    };
+    std::vector<RaceEntry> raceEntries_;
+    std::string raceCircuit_;
+    int raceLaps_ = 0;
+    bool raceOpen_ = false, raceSkipped_ = false;
+    sf::Clock raceClock_;
+    struct MusicTrack {
+        std::filesystem::path path;
+        float start = 0.f;
+        float duration = 0.f;
+    };
+    sf::Music menuMusic_;
+    std::vector<MusicTrack> playlist_;
+    std::size_t trackIndex_ = 0;
+    bool musicReady_ = false, muted_ = false;
+    float musicVolume_ = 80.f;
+    float trackEnd_ = 0.f, trackLength_ = 0.f, musicNotice_ = 0.f;
+    bool musicChecked_ = false, musicLoop_ = false;
+    sf::Clock musicClock_;
+    float introElapsed_ = 0.f;
+
     std::map<std::string, std::string> circuitPaths_;
     std::map<std::string, std::string> backgrounds_;
     std::size_t rankingPage_ = 0;
     std::size_t financePage_ = 0;
     int financeFilter_ = 0;
+    std::array<std::string, 3> contractInputs_;
+    std::string contractId_, contractError_;
+    int contractFocus_ = 0;
+    float contractPanelSlide_ = 1.f;
     std::array<std::string, 2> financeInputs_;
     int financeFocus_ = 0;
     std::string financeError_;
@@ -208,8 +276,15 @@ private:
     bool reserveDriver_ = false;
     int nextId_ = 1;
     std::vector<std::string> staffIds_;
+    std::size_t staffSelected_ = 0;
+    std::size_t staffTarget_ = 0;
+    float staffSlide_ = 1.f;
+    int staffSlideDirection_ = 1;
+    std::map<std::string, std::unique_ptr<sf::Texture>> whiteCardEmblems_;
     std::size_t driverIndex_ = 0;
-    int calendarPage_ = 0;
+    int calendarPage_ = -1;
+    bool seasonRunning_ = false;
+    float seasonDelay_ = 0.f;
     int reportTab_ = 0;
     int tireStart_ = 1;
     int tireEnd_ = 2;
@@ -351,10 +426,9 @@ private:
                 window_.draw(sprite);
             }
         }else label("SEM FOTO",x+12,y+h*.5f,16,SOFT);
-        // A silhueta permanece visivel acima do retrato, no canto esquerdo.
-        const float mark=std::min(65.f,w*.19f);
-        if(const auto* emblem=assets_.silhueta(slug(team)))
-            imageFit(*emblem,x+12,y+12,mark,mark,sf::Color(255,255,255,175));
+        // O emblema branco fica sobre o retrato, com tamanho uniforme.
+        const float mark=std::min(46.f,w*.14f);
+        cardEmblem(team,x+14,y+14,mark);
         const auto* squad=championship_.buscarEquipe(team);
         if(squad) if(const auto* pilot=squad->buscarPiloto(id)){
             box(x+w-88,y+10,78,65,sf::Color(8,13,19,220));
@@ -376,8 +450,7 @@ private:
         box(x,y+h-footer,w,footer,sf::Color(8,13,19,205));
         box(x,y+h-footer,w,4,teamColor(team));
         const auto country=driverCountry(driverCode(pilot.getId()));
-        if(!country.empty()) if(const auto* tex=assets_.bandeira(country))
-            imageFit(*tex,x+12,y+h-footer+13,30,30);
+        if(!country.empty()) flag(country,x+12,y+h-footer+13,30);
         label("#"+pilot.getId(),x+50,y+h-footer+16,19,SOFT,true);
         // Ajuste pela largura real da fonte, mantendo nomes longos dentro da carta.
         const sf::Font& font = customHeading_ ? heading_ : body_;
@@ -507,15 +580,30 @@ private:
     }
     void changePage(Page p) {
         if (p == page_ || phase_ != Phase::Idle || dialog_ != Dialog::None) return;
+        seasonRunning_ = false;
         next_ = p; phase_ = Phase::Out; transition_ = 0.f; focus_ = -1;
     }
     void update(float dt) {
         const float delta = std::clamp(dt, 0.f, .08f);
         elapsed_ += delta;
+        introElapsed_ = std::min(1.8f, introElapsed_ + delta);
+        updateMusic(delta);
+        contractPanelSlide_ = std::min(1.f, contractPanelSlide_ + delta * 5.f);
+        if (staffSlide_ < 1.f) {
+            staffSlide_ = std::min(1.f, staffSlide_ + delta / .36f);
+            if (staffSlide_ >= .5f) staffSelected_ = staffTarget_;
+        }
+        if (seasonRunning_ && page_ == Page::Calendar && dialog_ == Dialog::None && phase_ == Phase::Idle) {
+            seasonDelay_ += delta;
+            if (seasonDelay_ >= .18f) {
+                seasonDelay_ = 0.f;
+                simulateSeasonStep();
+            }
+        }
         transition_ += delta;
-        if (phase_ == Phase::Out && transition_ >= .16f) {
+        if (phase_ == Phase::Out && transition_ >= TRANSITION_OUT) {
             page_ = next_; phase_ = Phase::In; transition_ = 0.f;
-        } else if (phase_ == Phase::In && transition_ >= .28f) {
+        } else if (phase_ == Phase::In && transition_ >= TRANSITION_IN) {
             phase_ = Phase::Idle; transition_ = 0.f;
         }
     }
@@ -563,16 +651,98 @@ private:
         window_.draw(s);
     }
     void badge(const std::string& team,float x,float y,float size) {
+        // A estrela branca da Mercedes mantem contraste sobre qualquer fundo.
+        if (team=="Mercedes") {
+            const float cx=x+size/2.f, cy=y+size/2.f;
+            disc(cx,cy,size*.49f,sf::Color(9,13,18,235));
+            sf::CircleShape ring(size*.40f,64);
+            ring.setPosition({cx-size*.40f,cy-size*.40f});
+            ring.setFillColor(sf::Color::Transparent);
+            ring.setOutlineThickness(size*.035f);
+            ring.setOutlineColor(sf::Color::White);
+            window_.draw(ring);
+            for (int i=0;i<3;++i) {
+                const float angle=-PI/2.f+i*2.f*PI/3.f;
+                const float dx=std::cos(angle),dy=std::sin(angle);
+                sf::ConvexShape spoke(3);
+                spoke.setPoint(0,{cx+dx*size*.39f,cy+dy*size*.39f});
+                spoke.setPoint(1,{cx-dy*size*.063f,cy+dx*size*.063f});
+                spoke.setPoint(2,{cx+dy*size*.063f,cy-dx*size*.063f});
+                spoke.setFillColor(sf::Color::White);
+                window_.draw(spoke);
+            }
+            return;
+        }
         const auto it=emblems_.find(team);
         if (it!=emblems_.end()) imageFit(*it->second,x,y,size,size);
         else { disc(x+size/2,y+size/2,size/2,sf::Color(18,85,85));
                label(team.substr(0,std::min<std::size_t>(2,team.size())),x+size/5,y+size/4,19,WHITE,true); }
     }
+    void cardEmblem(const std::string& team,float x,float y,float size) {
+        if (team=="Mercedes") {
+            badge(team,x,y,size);
+            return;
+        }
+        auto cached=whiteCardEmblems_.find(team);
+        if (cached==whiteCardEmblems_.end()) {
+            const sf::Texture* source=assets_.silhueta(slug(team));
+            if (!source) {
+                const auto it=emblems_.find(team);
+                if (it!=emblems_.end()) source=it->second.get();
+            }
+            if (source) {
+                auto image=source->copyToImage();
+                const auto dimensions=image.getSize();
+                bool transparent=false, visible=false;
+                for (unsigned j=0;j<dimensions.y;++j)
+                    for (unsigned i=0;i<dimensions.x;++i) {
+                        const auto pixel=image.getPixel({i,j});
+                        transparent |= pixel.a==0;
+                        visible |= pixel.a>0;
+                        image.setPixel({i,j},sf::Color(255,255,255,pixel.a));
+                    }
+                // Preserva o canal alfa: uma imagem opaca nao vira um quadrado branco.
+                if (transparent && visible) {
+                    auto texture=std::make_unique<sf::Texture>();
+                    if (texture->loadFromImage(image)) {
+                        texture->setSmooth(true);
+                        cached=whiteCardEmblems_.emplace(team,std::move(texture)).first;
+                    }
+                }
+            }
+            if (cached==whiteCardEmblems_.end())
+                cached=whiteCardEmblems_.emplace(team,nullptr).first;
+        }
+        if (cached->second) {
+            disc(x+size/2.f,y+size/2.f,size*.56f,sf::Color(8,13,19,205));
+            imageFit(*cached->second,x,y,size,size,sf::Color::White);
+        } else {
+            // Emblema original quando nao existe uma silhueta transparente.
+            badge(team,x,y,size);
+        }
+    }
     void flag(const std::string& country,float x,float y,float size) {
-        const auto it=flags_.find(country);
-        if (it!=flags_.end()) imageFit(*it->second,x,y,size,size);
-        else { disc(x+size/2,y+size/2,size/2,sf::Color(15,109,99));
-               label(country.substr(0,2),x+size/5,y+size/4,16,WHITE,true); }
+        const auto code = countryCode(country);
+        const auto it = flags_.find(country);
+        const sf::Texture* texture = it == flags_.end() ? nullptr : it->second.get();
+        if (!texture) texture = assets_.bandeira(code);
+        if (!texture) texture = assets_.carregar("flags/round/" + code + ".png");
+        if (!texture) texture = assets_.carregar("flags/round/" + slug(code) + ".png");
+        sf::CircleShape circle(size/2.f, 64);
+        circle.setPosition({x,y});
+        circle.setOutlineThickness(1.f);
+        circle.setOutlineColor(sf::Color(210,230,235,160));
+        if (texture) {
+            circle.setTexture(texture,true);
+            const auto z=texture->getSize();
+            const int side=static_cast<int>(std::min(z.x,z.y));
+            if (side>0) circle.setTextureRect(sf::IntRect({(static_cast<int>(z.x)-side)/2,(static_cast<int>(z.y)-side)/2},{side,side}));
+            window_.draw(circle);
+        } else {
+            circle.setFillColor(sf::Color(15,109,99));
+            window_.draw(circle);
+            label(code.substr(0,2),x+size*.19f,y+size*.22f,static_cast<unsigned>(size*.42f),WHITE,true);
+        }
     }
     void progress(float x,float y,float w,float ratio,sf::Color color=TEAL) {
         box(x,y,w,8,sf::Color(48,66,76));
@@ -586,7 +756,7 @@ private:
         sf::Color background=primary?sf::Color(0,143,126):sf::Color(30,49,57);
         if(hover)background=primary?sf::Color(0,195,174):sf::Color(45,71,77);
         if(!enabled)background=sf::Color(27,39,44);
-        rounded(x,y,w,h,8,background);
+        rounded(x,y,w,h,14,background,sf::Color(180,210,215,45));
         // O estado ativo ocupa o botao inteiro, sem faixa lateral.
         const sf::Font& font = primary && customHeading_ ? heading_ : body_;
         sf::Text caption(font,title,20);
@@ -624,13 +794,294 @@ private:
             if (gp->getEstado()!=EstadoCorrida::NAO_INICIADA) {
                 status_="ESTE GP JA FOI SIMULADO; AVANCE A ETAPA";return;
             }
+            std::map<std::string,int> grid;
+            int index=0;
+            for (std::size_t i=0;i<championship_.quantidadeEquipes();++i)
+                for (const auto* pilot:championship_.getEquipe(i).listarPilotos())
+                    if(pilot) grid[pilot->getId()]=index++;
             morale_->sincronizar(championship_);
             championship_.simularEtapa(simulator_,morale_.get());
             morale_->registrarResultado(championship_,championship_.getCorrida(championship_.getEtapaAtual()));
             evolution_.registrar(championship_);
             status_="GP SIMULADO - RESULTADOS E GRAFICOS ATUALIZADOS";
-            changePage(Page::Race);
+            openRace(championship_.getCorrida(championship_.getEtapaAtual()),grid);
         });
+    }
+    // Usa as mesmas etapas e atualizacoes da simulacao individual, sem replay.
+    void simulateSeasonStep() {
+        try {
+            if (championship_.temporadaFinalizada()) {
+                seasonRunning_=false;status_="TEMPORADA FINALIZADA";return;
+            }
+            const auto* gp=championship_.getCorridaAtual();
+            if (!gp) throw std::logic_error("Etapa indisponivel.");
+            if (gp->getEstado()==EstadoCorrida::NAO_INICIADA) {
+                morale_->sincronizar(championship_);
+                championship_.simularEtapa(simulator_,morale_.get());
+                morale_->registrarResultado(championship_,championship_.getCorrida(championship_.getEtapaAtual()));
+                evolution_.registrar(championship_);
+            }
+            championship_.avancarEtapa();
+            seasonRunning_=!championship_.temporadaFinalizada();
+            const auto next=championship_.getEtapaAtual();
+            calendarPage_=-1;
+            status_=seasonRunning_?"SIMULANDO TEMPORADA - "+std::to_string(next)+" ETAPAS CONCLUIDAS":
+                "TEMPORADA FINALIZADA - CONSULTE A CLASSIFICACAO";
+        } catch(const std::exception& e) {
+            seasonRunning_=false;status_=std::string("ERRO: ")+e.what();
+        }
+    }
+    void loadAudio() {
+        namespace fs = std::filesystem;
+        menuMusic_.stop();
+        musicReady_ = false;
+        playlist_.clear();
+        const fs::path folder("assets/audio/music");
+        std::cerr << "Radio: pasta " << fs::absolute(folder) << '\n';
+        std::error_code error;
+        if (fs::is_directory(folder, error)) {
+            for (fs::directory_iterator it(folder, error), end;
+                 !error && it != end; it.increment(error)) {
+                std::error_code fileError;
+                if (!it->is_regular_file(fileError)) continue;
+                auto ext = it->path().extension().string();
+                for (char& c : ext) if (c >= 'A' && c <= 'Z') c += 'a' - 'A';
+                if (ext == ".mp3" || ext == ".ogg" || ext == ".wav" || ext == ".flac")
+                    playlist_.push_back({it->path()});
+            }
+        }
+        std::sort(playlist_.begin(), playlist_.end(), [](const auto& a, const auto& b) {
+            return a.path < b.path;
+        });
+        // Configuracao opcional: arquivo;inicio em segundos;duracao em segundos.
+        std::ifstream config(folder / "playlist.txt");
+        std::string row;
+        while (std::getline(config, row)) {
+            if (!row.empty() && row.back() == '\r') row.pop_back();
+            std::istringstream fields(row);
+            std::string filename, start, duration;
+            if (!std::getline(fields, filename, ';') ||
+                !std::getline(fields, start, ';') || !std::getline(fields, duration)) continue;
+            try {
+                float first = std::stof(start), length = std::stof(duration);
+                if (!std::isfinite(first) || !std::isfinite(length) || first < 0 || length < 0) continue;
+                for (auto& track : playlist_) if (track.path.filename().string() == filename) {
+                    track.start = first; track.duration = length;
+                }
+            } catch (const std::exception&) {
+                std::cerr << "Configuracao de musica invalida: " << row << '\n';
+            }
+        }
+        if (playlist_.empty()) {
+            for (const auto* path : {"assets/audio/menu.mp3", "assets/audio/menu.ogg", "assets/audio/menu.wav", "assets/audio/menu.flac"}) {
+                if (fs::is_regular_file(path, error)) playlist_.push_back({path});
+            }
+        }
+        if (playlist_.empty()) {
+            std::cerr << "Radio: adicione musicas em assets/audio/music.\n";
+            return;
+        }
+        playMusic(0, 1);
+    }
+    void playMusic(std::size_t index, int direction) {
+        menuMusic_.stop();
+        musicReady_ = false;
+        if (playlist_.empty()) return;
+        const auto count = playlist_.size();
+        for (std::size_t attempt = 0; attempt < count; ++attempt) {
+            const auto& track = playlist_[index];
+            if (menuMusic_.openFromFile(track.path)) {
+                const float length = menuMusic_.getDuration().asSeconds();
+                if (length > 0.f) {
+                    const float start = track.start < length ? track.start : 0.f;
+                    trackEnd_ = track.duration > 0.f ? std::min(length, start + track.duration) : length;
+                    trackIndex_ = index;
+                    musicReady_ = true;
+                    trackLength_ = length;
+                    musicLoop_ = count == 1 && start == 0.f && trackEnd_ >= length;
+                    menuMusic_.setLooping(musicLoop_);
+                    menuMusic_.setVolume(muted_ ? 0.f : musicVolume_);
+                    menuMusic_.play();
+                    if (start > 0.f) menuMusic_.setPlayingOffset(sf::seconds(start));
+                    musicClock_.restart();
+                    musicChecked_ = false;
+                    musicNotice_ = 4.f;
+                    std::cerr << "Radio: " << track.path << " | volume: "
+                              << musicVolume_ << " | duracao: " << length << " s\n";
+                    return;
+                }
+            }
+            std::cerr << "Falha ao carregar: " << track.path << '\n';
+            index = (index + (direction > 0 ? 1 : count - 1)) % count;
+        }
+        std::cerr << "Radio: nenhuma faixa valida.\n";
+    }
+    void changeMusic(int direction) {
+        if (playlist_.empty()) { loadAudio(); return; }
+        const auto count = playlist_.size();
+        playMusic((trackIndex_ + (direction > 0 ? 1 : count - 1)) % count, direction);
+    }
+    void updateMusic(float dt) {
+        musicNotice_ = std::max(0.f, musicNotice_ - dt);
+        if (!musicReady_) return;
+        const auto state = menuMusic_.getStatus();
+        const float offset = menuMusic_.getPlayingOffset().asSeconds();
+        const float elapsed = musicClock_.getElapsedTime().asSeconds();
+        if (!musicChecked_ && elapsed >= 1.f) {
+            musicChecked_ = true;
+            std::cerr << "Radio: "
+                      << (state == sf::SoundSource::Status::Playing ? "reproduzindo" : "nao reproduzindo")
+                      << " | posicao: " << offset << " s\n";
+        }
+        if (state == sf::SoundSource::Status::Stopped && elapsed >= 1.f) {
+            // Evita reabrir continuamente uma faixa que falhou ao iniciar.
+            const auto& track = playlist_[trackIndex_];
+            const float start = track.start < trackLength_ ? track.start : 0.f;
+            if (!musicLoop_ && elapsed >= trackEnd_ - start - .5f) {
+                changeMusic(1);
+            } else {
+                musicReady_ = false;
+                std::cerr << "Radio: reproducao interrompida. Pressione N para tentar novamente.\n";
+            }
+        } else if (!musicLoop_ && state == sf::SoundSource::Status::Playing && offset >= trackEnd_) {
+            changeMusic(1);
+        }
+    }
+    void adjustMusicVolume(float step) {
+        musicVolume_ = std::clamp(musicVolume_ + step, 0.f, 100.f);
+        if (musicReady_) menuMusic_.setVolume(muted_ ? 0.f : musicVolume_);
+        musicNotice_ = 4.f;
+    }
+    void toggleRaceAudio() {
+        muted_ = !muted_;
+        if (!muted_ && !musicReady_) loadAudio();
+        if (musicReady_) menuMusic_.setVolume(muted_ ? 0.f : musicVolume_);
+        musicNotice_ = 4.f;
+        status_ = muted_ ? "RADIO SILENCIADA" : "RADIO ATIVADA";
+    }
+    void drawMusicNotice() {
+        if (!musicReady_ || musicNotice_ <= 0.f) return;
+        rounded(1390, 895, 480, 115, 18, sf::Color(15, 29, 36, 245));
+        label("MERCEDES RADIO", 1410, 908, 17, TEAL, true);
+        label(shortText(playlist_[trackIndex_].path.stem().string(), 34), 1410, 938, 19, WHITE, true);
+        label(muted_ ? "MUDO / M para ativar" : "N / B - faixa   F7 / F8 - volume " + std::to_string(static_cast<int>(musicVolume_)) + "%", 1410, 975, 15, SOFT);
+    }
+    void openRace(const Corrida& gp,const std::map<std::string,int>& grid) {
+        raceEntries_.clear();
+        auto circuit=gp.getCircuito(); raceCircuit_=circuit.getNome(); raceLaps_=gp.getQtdVoltas();
+        const auto ranking=championship_.calcularClassificacao();
+        int index=0;
+        for(const auto& result:gp.getResultados()) {
+            const auto& pilot=result.getPiloto();
+            std::string team;
+            for(const auto& row:ranking.pilotos) if(row.id==pilot.getId()) {team=row.equipe;break;}
+            auto it=grid.find(pilot.getId());
+            auto code=driverCode(pilot.getId());
+            if(code.empty()) code=pilot.getId();
+            for(char& c:code) if(c>='a'&&c<='z') c=static_cast<char>(c-'a'+'A');
+            raceEntries_.push_back({pilot.getId(),pilot.getNome(),team,code,
+                it==grid.end()?index:it->second,result.getColocacao(),result.getVoltasConcluidas(),
+                result.getPontos(),result.getCompletouCorrida(),result.getDesclassificado(),result.getTempo()});
+            ++index;
+        }
+        std::stable_sort(raceEntries_.begin(),raceEntries_.end(),[](const RaceEntry& a,const RaceEntry& b){
+            if(a.disqualified!=b.disqualified) return !a.disqualified;
+            if(a.finished!=b.finished) return a.finished;
+            if(a.position>0&&b.position>0) return a.position<b.position;
+            if(a.laps!=b.laps) return a.laps>b.laps;
+            return a.time<b.time;
+        });
+        if(raceEntries_.empty()) return;
+        raceOpen_=true; raceSkipped_=false; raceClock_.restart();
+    }
+    void closeRace() {
+        raceOpen_=false;
+    }
+    // Marcador com o emblema original da equipe, sem rotacao do logotipo.
+    void raceMarker(sf::Vector2f p,const RaceEntry& entry) {
+        const auto color=teamColor(entry.team);
+        if(entry.team=="Mercedes") disc(p.x,p.y,24.f,sf::Color(0,181,164,65));
+        disc(p.x,p.y,18.f,color);
+        disc(p.x,p.y,15.5f,sf::Color(12,19,25));
+        const auto it=emblems_.find(entry.team);
+        if(it!=emblems_.end()) imageFit(*it->second,p.x-13,p.y-13,26,26);
+        else badge(entry.team,p.x-13,p.y-13,26);
+        label(entry.code,p.x+19,p.y-10,13,WHITE,true);
+    }
+    void raceControl() {
+        actions_.clear();box(0,0,W,H,sf::Color(12,17,23));
+        const auto bg=backgrounds_.find("race");
+        if(bg!=backgrounds_.end()) if(const auto* tex=assets_.fundo(bg->second)) {
+            imageCover(*tex,0,0,W,H);box(0,0,W,H,sf::Color(5,10,16,120));
+        }
+        const float t=raceSkipped_?1.f:std::clamp(raceClock_.getElapsedTime().asSeconds()/5.f,0.f,1.f);
+        const bool done=t>=1.f;
+        label("RACE CONTROL",55,28,43,WHITE,true);
+        label(raceCircuit_,58,87,28,TEAL,true);
+        label(done?"BANDEIRADA / RESULTADO OFICIAL":"REPLAY ILUSTRATIVO / 5 SEGUNDOS",58,130,19,SOFT);
+        card(50,185,1220,745,sf::Color(12,22,29,205));
+        label("VISAO DO CIRCUITO",85,205,25,WHITE,true);
+        card(1290,185,580,845,sf::Color(17,24,30,235));
+        // O PNG do circuito nao possui coordenadas de trajetoria. O replay usa um mapa esquematico.
+        const std::array<sf::Vector2f,19> track={{{200,740},{145,650},{150,490},{240,390},
+            {420,400},{550,310},{680,300},{740,380},{675,480},{750,545},
+            {900,425},{1050,435},{1150,550},{1100,650},{935,675},{760,810},
+            {510,830},{320,795},{200,740}}};
+        std::array<float,18> lengths{}; float total=0.f;
+        for(std::size_t i=0;i<lengths.size();++i) {
+            lengths[i]=std::hypot(track[i+1].x-track[i].x,track[i+1].y-track[i].y);total+=lengths[i];
+        }
+        for(int pass=0;pass<2;++pass) for(std::size_t i=0;i<lengths.size();++i) {
+            const auto color=pass==0?sf::Color(105,121,130):sf::Color(39,49,56);
+            const float width=pass==0?44.f:35.f;
+            const auto a=track[i], b=track[i+1];
+            sf::RectangleShape segment({lengths[i],width});
+            segment.setOrigin({0.f,width/2});segment.setPosition(a);
+            segment.setRotation(sf::degrees(std::atan2(b.y-a.y,b.x-a.x)*180.f/PI));
+            segment.setFillColor(color);window_.draw(segment);
+            disc(a.x,a.y,width/2,color);
+        }
+        // Mapa real do GP como referencia visual; os deslocamentos abaixo nao sao telemetria.
+        drawCircuit(raceCircuit_,540,510,220,130);
+        label("REPLAY ESQUEMATICO  /  RESULTADO REAL",85,875,17,SOFT);
+        const int lap=done?raceLaps_:std::min(raceLaps_,1+static_cast<int>(t*raceLaps_));
+        label("VOLTA "+std::to_string(lap)+" / "+std::to_string(raceLaps_),900,205,24,WHITE,true);
+        struct Live {std::size_t index; float distance;};
+        std::vector<Live> live;
+        for(std::size_t i=0;i<raceEntries_.size();++i) {
+            const auto& entry=raceEntries_[i];
+            const float rank=(1.f-t)*entry.grid+t*static_cast<float>(i);
+            const float distance=t*total*2.5f-rank*39.f;
+            live.push_back({i,distance});
+        }
+        std::stable_sort(live.begin(),live.end(),[](const Live& a,const Live& b){return a.distance>b.distance;});
+        for(const auto& item:live) {
+            const auto& entry=raceEntries_[item.index];
+            if(done && (!entry.finished||entry.disqualified)) continue;
+            float distance=std::fmod(item.distance,total);if(distance<0) distance+=total;
+            std::size_t segment=0;while(segment+1<lengths.size()&&distance>lengths[segment]) distance-=lengths[segment++];
+            const auto a=track[segment],b=track[segment+1];
+            const float dx=(b.x-a.x)/lengths[segment],dy=(b.y-a.y)/lengths[segment];
+            const float lane=(static_cast<int>(item.index%3)-1)*8.f;
+            sf::Vector2f p={a.x+dx*distance-dy*lane,a.y+dy*distance+dx*lane};
+            raceMarker(p,entry);
+        }
+        label("CLASSIFICACAO",1315,205,28,WHITE,true);
+        for(std::size_t i=0;i<live.size()&&i<22;++i) {
+            const auto& entry=raceEntries_[live[i].index];const float y=263.f+i*32.f;
+            if(entry.team=="Mercedes") rounded(1305,y,550,29,8,sf::Color(0,85,77,200));
+            box(1310,y+3,5,23,teamColor(entry.team));
+            const std::string pos=done?(entry.disqualified?"DSQ":!entry.finished?"DNF":std::to_string(entry.position)):std::to_string(i+1);
+            label(pos,1324,y+1,17,WHITE,true);
+            if(const auto it=emblems_.find(entry.team);it!=emblems_.end()) imageFit(*it->second,1380,y+2,28,25);
+            else badge(entry.team,1380,y+2,25);
+            label(entry.code,1420,y+1,17,WHITE,true);
+            label(shortText(entry.name,19),1490,y+1,17,WHITE);
+            if(done) label(std::to_string(entry.points)+" PTS",1765,y+1,16,SOFT);
+        }
+        progress(55,950,1210,t);
+        button(done?"VOLTAR AO GP":"PULAR ANIMACAO",55,975,390,60,[this,done]{if(done) closeRace();else raceSkipped_=true;},true);
+        button(muted_?"ATIVAR SOM":"MUTAR SOM",465,975,250,60,[this]{toggleRaceAudio();});
     }
     void advance() {
         action([this] {
@@ -707,7 +1158,8 @@ private:
             try {morale_->carregar(championship_);} catch(const std::exception&) {
                 morale_=std::make_unique<MoralEquipe>(championship_);
             }
-            collectStaffIds();driverIndex_=0;calendarPage_=0;
+            collectStaffIds();driverIndex_=0;calendarPage_=-1;
+            staffSelected_=0;staffTarget_=0;staffSlide_=1.f;
             status_="SAVE RESTAURADO";
         });
     }
@@ -786,20 +1238,34 @@ private:
                      pass==0?9.f:3.2f,pass==0?sf::Color(14,53,56):color);
         }
     }
-    void rounded(float x,float y,float w,float h,float /*r*/,sf::Color col) {
+    // Os vertices percorrem o contorno em ordem, sem diagonais cruzadas.
+    void rounded(float x,float y,float w,float h,float r,sf::Color col,sf::Color outline=sf::Color::Transparent) {
         if(w<=0.f || h<=0.f) return;
-        sf::RectangleShape forma({w,h});
-        forma.setPosition({x,y});
-        forma.setFillColor(col);
-        window_.draw(forma);
+        r=std::clamp(r,0.f,std::min(w,h)/2.f);
+        if(r<1.f) {box(x,y,w,h,col);return;}
+        constexpr int steps=8;
+        sf::ConvexShape shape(4*(steps+1));
+        const std::array<sf::Vector2f,4> centers={{{x+w-r,y+r},{x+w-r,y+h-r},
+            {x+r,y+h-r},{x+r,y+r}}};
+        for(int corner=0;corner<4;++corner) for(int j=0;j<=steps;++j) {
+            const float angle=(-90.f+90.f*corner+90.f*j/steps)*PI/180.f;
+            shape.setPoint(corner*(steps+1)+j,{centers[corner].x+r*std::cos(angle),
+                centers[corner].y+r*std::sin(angle)});
+        }
+        shape.setFillColor(col);
+        shape.setOutlineColor(outline);shape.setOutlineThickness(outline.a ? 1.f : 0.f);
+        window_.draw(shape);
     }
     void card(float x,float y,float w,float h,sf::Color fill=sf::Color(24,25,34,218)) {
-        sf::RectangleShape painel({w-2.f,h-2.f});
-        painel.setPosition({x+1.f,y+1.f});
-        painel.setFillColor(fill);
-        painel.setOutlineColor(BORDER);
-        painel.setOutlineThickness(1.f);
-        window_.draw(painel);
+        if(w<=4.f || h<=4.f) return;
+        const float r=std::min(22.f,std::min(w,h)/4.f);
+        rounded(x,y+4.f,w,h,r,sf::Color(0,0,0,48));
+        
+        // Borda fina e vidro escuro translucido, preservando o fundo da pagina.
+        // A borda e desenhada separadamente para nao clarear todo o painel.
+        rounded(x+1.f,y+1.f,w-2.f,h-2.f,std::max(0.f,r-1.f),
+            sf::Color(fill.r,fill.g,fill.b,static_cast<std::uint8_t>(190)),sf::Color(205,222,230,85));
+        rounded(x+12.f,y+3.f,w-24.f,2.f,1.f,sf::Color(255,255,255,35));
     }
     void tinyLabel(const std::string& str,float x,float y) {label(str,x,y,13,SOFT,true);}
     void chrome() {
@@ -819,12 +1285,17 @@ private:
         window_.draw(sprite);
     }
     void sidebar() {
-        box(0,0,290,H,sf::Color(17,18,26,245));
+        card(4,4,282,H-8,sf::Color(17,18,26));
         box(289,0,1,H,BORDER);
         // Utiliza o emblema local da equipe.
-        badge("Mercedes",27,25,54);
-        label("MERCEDES",92,16,25,WHITE,true);
-        label("PETRONAS / F1 MANAGER",93,54,12,TEAL,true);
+        if (const auto* logo = assets_.carregar("teams/mercedes_petronas.png")) {
+            box(12,8,266,85,sf::Color(225,230,233,245));
+            imageFit(*logo,18,9,254,84);
+        } else {
+            badge("Mercedes",18,13,78);
+            label("MERCEDES",104,21,23,WHITE,true);
+            label("PETRONAS / F1 MANAGER",104,55,11,TEAL,true);
+        }
         line(26,99,262,99,1.f,BORDER);
         tinyLabel("NAVEGACAO / CENTRAL",30,122);
         const std::array<const char*,11> names={
@@ -857,7 +1328,7 @@ private:
         tinyLabel("SIMULADOR DE GERENCIAMENTO",30,1033);
     }
     void header() {
-        box(291,0,W-291,103,sf::Color(20,21,30,245));
+        card(300,5,W-310,93,sf::Color(20,21,30));
         line(291,102,W,102,1.f,BORDER);
         tinyLabel("MERCEDES-AMG PETRONAS",328,15);
         label("TEAM COMMAND CENTER",326,37,31,WHITE,true);
@@ -932,9 +1403,15 @@ private:
         button("SALVAR",1240,17,150,48,[this]{save();});
         button("CARREGAR",1400,17,170,48,[this]{dialog_=Dialog::Load;});
         button("CONTINUAR  >>",1580,17,310,48,[this]{changePage(Page::Race);},true);
-        card(30,100,575,400); badge("Mercedes",60,130,115);
-        label("MERCEDES",185,155,43,WHITE,true);
-        label("AMG PETRONAS",185,212,28,TEAL,true);
+        card(30,100,575,400);
+        if (const auto* logo = assets_.carregar("teams/mercedes_petronas.png")) {
+            box(48,119,539,176,sf::Color(225,230,233,245));
+            imageFit(*logo,65,130,505,154);
+        } else {
+            badge("Mercedes",48,122,156);
+            label("MERCEDES",219,155,40,WHITE,true);
+            label("AMG PETRONAS",219,212,27,TEAL,true);
+        }
         tinyLabel("TEMPORADA 2026",60,310);
         label("Etapa "+std::to_string(championship_.getEtapaAtual()+1)+" / "+std::to_string(championship_.quantidadeEtapas()),60,345,28,WHITE,true);
         button("GESTAO DA EQUIPE",55,435,525,46,[this]{changePage(Page::Team);});
@@ -977,29 +1454,75 @@ private:
         button("CENTRAL FINANCEIRA",1298,895,568,48,[this]{changePage(Page::Finance);});
         homeNavigation();
     }
+    // Datas do calendario do campeonato no formato AAAA-MM-DD.
+    static int calendarPart(const std::string& date,std::size_t offset,int fallback) {
+        try { return std::stoi(date.substr(offset,2)); }
+        catch(const std::exception&) { return fallback; }
+    }
     void calendar() {
-        pageHeading("TEMPORADA / ORGANIZACAO", "CALENDARIO DE GRANDES PREMIOS", "Todas as etapas do campeonato com pais, data e situacao.");
-        const int pageCount=static_cast<int>((championship_.quantidadeEtapas()+11)/12);
-        calendarPage_=std::clamp(calendarPage_,0,std::max(0,pageCount-1));
-        for(int i=0;i<12;++i) {
-            const std::size_t idx=static_cast<std::size_t>(calendarPage_*12+i);
-            if(idx>=championship_.quantidadeEtapas())break;
-            const Corrida& gp=championship_.getCorrida(idx);auto c=gp.getCircuito();
-            const int col=i%3,row=i/3;
-            const float x=319.f+static_cast<float>(col)*527.f;
-            const float y=293.f+static_cast<float>(row)*165.f;
-            card(x,y,507,148,idx==championship_.getEtapaAtual()?sf::Color(23,69,66):sf::Color(28,29,40,240));
-            tinyLabel("ROUND "+std::to_string(idx+1),x+20,y+11);
-            flag(c.getPais(),x+427,y+12,49);
-            drawCircuit(c.getNome(),x+305,y+18,110,76);
-            label(shortText(c.getNome(),25),x+20,y+47,22,WHITE,true);
-            softText(shortText(c.getPais(),23),x+20,y+92,16);
-            label(gp.getEstado()==EstadoCorrida::FINALIZADA?"CONCLUIDO":"PENDENTE",x+321,y+104,13,
-                gp.getEstado()==EstadoCorrida::FINALIZADA?TEAL:SOFT,true);
+        pageHeading("TEMPORADA / CARREIRA", "CALENDARIO", "Agenda mensal de Grandes Premios");
+        const auto total=championship_.quantidadeEtapas();
+        const auto current=championship_.getEtapaAtual();
+        std::size_t completed=0;
+        for(std::size_t i=0;i<total;++i)
+            if(championship_.getCorrida(i).getEstado()==EstadoCorrida::FINALIZADA) ++completed;
+        const int year=championship_.getTemporada();
+        const auto* next=championship_.getCorridaAtual();
+        if(calendarPage_<0) calendarPage_=next?calendarPart(next->getData(),5,1)-1:11;
+        calendarPage_=std::clamp(calendarPage_,0,11);
+        const int month=calendarPage_+1;
+        const std::array<const char*,12> months={"JANEIRO","FEVEREIRO","MARCO","ABRIL","MAIO","JUNHO","JULHO","AGOSTO","SETEMBRO","OUTUBRO","NOVEMBRO","DEZEMBRO"};
+        const std::array<const char*,7> weekdays={"SEG","TER","QUA","QUI","SEX","SAB","DOM"};
+        const std::array<int,12> days={31,28,31,30,31,30,31,31,30,31,30,31};
+        const bool leap=year%4==0&&(year%100!=0||year%400==0);
+        const int count=days[calendarPage_]+(month==2&&leap?1:0);
+        // Zeller: converte o primeiro dia do mes para semana iniciada na segunda.
+        const int m=month<3?month+12:month, y=month<3?year-1:year;
+        const int offset=(1+13*(m+1)/5+y+y/4-y/100+y/400+5)%7;
+        card(320,275,1090,665,sf::Color(15,24,34,225));
+        button("<",340,291,70,48,[this]{--calendarPage_;},false,!seasonRunning_&&month>1);
+        label(std::string(months[calendarPage_])+" "+std::to_string(year),435,296,31,WHITE,true);
+        button(">",1320,291,70,48,[this]{++calendarPage_;},false,!seasonRunning_&&month<12);
+        for(int i=0;i<7;++i) label(weekdays[i],365+i*150.f,355,18,SOFT,true);
+        for(int day=1;day<=count;++day) {
+            const int cell=offset+day-1;
+            const float x=340.f+(cell%7)*150.f, yy=390.f+(cell/7)*88.f;
+            std::size_t gpIndex=total;
+            for(std::size_t i=0;i<total;++i) {
+                const auto date=championship_.getCorrida(i).getData();
+                if(calendarPart(date,5,0)==month&&calendarPart(date,8,0)==day) {gpIndex=i;break;}
+            }
+            const bool event=gpIndex<total;
+            const bool finished=event&&championship_.getCorrida(gpIndex).getEstado()==EstadoCorrida::FINALIZADA;
+            const bool active=event&&gpIndex==current&&!finished;
+            rounded(x,yy,142,80,9,active?sf::Color(0,105,95):event?sf::Color(38,61,70):sf::Color(34,42,53,190),active?TEAL:sf::Color(80,100,110,75));
+            label(std::to_string(day),x+9,yy+5,19,event?WHITE:SOFT,true);
+            if(event) {
+                auto circuit=championship_.getCorrida(gpIndex).getCircuito();
+                flag(circuit.getPais(),x+99,yy+5,34);
+                label(shortText(circuit.getNome(),12),x+9,yy+33,14,WHITE,true);
+                label(finished?"CONCLUIDO":active?"PROXIMO GP":"GP",x+9,yy+57,12,finished||active?TEAL:SOFT);
+            }
         }
-        button("ANTERIOR",1469,976,180,34,[this]{calendarPage_=std::max(0,calendarPage_-1);},false,calendarPage_>0);
-        label("PAGINA "+std::to_string(calendarPage_+1)+" / "+std::to_string(pageCount),1667,983,13,SOFT);
-        button("PROXIMA",1767,976,112,34,[this,pageCount]{calendarPage_=std::min(pageCount-1,calendarPage_+1);},true,calendarPage_+1<pageCount);
+        card(1430,275,445,665,sf::Color(15,24,34,230));
+        label("TEMPORADA",1452,300,27,WHITE,true);
+        label(std::to_string(completed)+" / "+std::to_string(total)+" GPs",1452,355,30,TEAL,true);
+        progress(1452,405,395,total?static_cast<float>(completed)/total:0.f);
+        label("PROXIMO EVENTO",1452,460,20,SOFT,true);
+        if(next) {
+            auto circuit=next->getCircuito();
+            flag(circuit.getPais(),1452,503,60);
+            label(shortText(circuit.getNome(),20),1525,510,23,WHITE,true);
+            label(next->getData(),1525,548,18,SOFT);
+            drawCircuit(circuit.getNome(),1480,590,345,170);
+        } else label("TEMPORADA ENCERRADA",1452,510,20,WHITE,true);
+        button(seasonRunning_?"PARAR SIMULACAO":"SIMULAR TEMPORADA",1452,805,400,58,[this]{
+            seasonRunning_=!seasonRunning_;seasonDelay_=0.f;
+            status_=seasonRunning_?"SIMULANDO TEMPORADA":"SIMULACAO PAUSADA";
+        },true,seasonRunning_||!championship_.temporadaFinalizada());
+        button("CENTRAL DE CORRIDAS",320,960,330,47,[this]{changePage(Page::Race);},false,!seasonRunning_&&!championship_.temporadaFinalizada());
+        button("CLASSIFICACAO",665,960,270,47,[this]{changePage(Page::Standings);},false,!seasonRunning_);
+        button("MES DO PROXIMO GP",1430,960,445,47,[this]{calendarPage_=-1;},false,!seasonRunning_);
     }
     void race() {
         pageHeading("CENTRO ESPORTIVO / BOX", "CENTRAL DE CORRIDAS", "Prepare compostos, escolha a parada e simule o proximo GP.");
@@ -1037,83 +1560,213 @@ private:
                gp->getEstado()==EstadoCorrida::NAO_INICIADA);
     }
     void garage() {
-        pageHeading("FABRICA / DESENVOLVIMENTO", "GARAGEM MERCEDES", "Upgrade de pecas e manutencao vinculados ao saldo disponivel.");
-        const auto pilots=championship_.getMercedes().listarPilotos();
-        if(pilots.empty())return;
-        driverIndex_=std::min(driverIndex_,pilots.size()-1);
-        card(319,287,819,663,sf::Color(15,33,40));
-        for(std::size_t i=0;i<2&&i<pilots.size();++i)button(shortText(pilots[i]->getNome(),23),345+static_cast<float>(i)*384.f,
-            319,363,54,[this,i]{driverIndex_=i;},driverIndex_==i);
-        const auto& p=*pilots[driverIndex_];const auto& car=p.getCarro();
-        tinyLabel("MERCEDES / CARRO SELECIONADO",350,413);
-        label(shortText(car.getModelo(),29),347,450,36,WHITE,true);
-        tinyTrack(780,488,279,200,sf::Color(37,120,119));
-        tinyLabel("CONDICAO",349,530);
-        label(fixed(car.getCondicao(),0)+"%",349,560,47,WHITE,true);
-        progress(352,631,668,static_cast<float>(car.getCondicao()/100.));
-        tinyLabel("INDICE DE DESEMPENHO",349,671);
-        label(fixed(car.calcularDesempenho(),1),349,703,50,TEAL,true);
-        button("MANUTENCAO / R$ 100.000",349,861,761,64,[this]{maintain();},true);
-        card(1156,287,723,663,sf::Color(16,32,40));
-        label("LABORATORIO DE MELHORIAS",1185,316,25,TEAL,true);
-        const std::array<const char*,4> names={"UNIDADE DE POTENCIA","SISTEMA DE FREIOS","SUSPENSAO","CHASSI"};
+        pageHeading("FABRICA / DESENVOLVIMENTO", "GARAGEM MERCEDES", "Componentes, conservacao e investimento da equipe.");
+        const auto pilots = championship_.getMercedes().listarPilotos();
+        if (pilots.empty()) return;
+        driverIndex_ = std::min(driverIndex_, pilots.size()-1);
+        const auto& p = *pilots[driverIndex_];
+        const auto& car = p.getCarro();
+        const double balance = championship_.getMercedes().getFinanceiro().getSaldo();
+        card(320,278,740,670,sf::Color(15,33,40));
+        badge("Mercedes",350,307,66);
+        label(shortText(car.getModelo(),26),435,310,32,WHITE,true);
+        tinyLabel("CENTRAL DE ENGENHARIA",437,358);
+        for (std::size_t i=0; i<2 && i<pilots.size(); ++i)
+            button(shortText(pilots[i]->getNome(),22),350+i*337.f,400,320,52,
+                [this,i]{driverIndex_=i;},driverIndex_==i);
+        tinyLabel("DESEMPENHO GERAL",350,486);
+        label(fixed(car.calcularDesempenho(),1),350,515,52,TEAL,true);
+        progress(350,595,680,static_cast<float>(car.calcularDesempenho()/100.));
+        tinyLabel("CONSERVACAO",350,637);
+        label(fixed(car.getCondicao(),1)+"%",350,667,42,WHITE,true);
+        progress(350,737,680,static_cast<float>(car.getCondicao()/100.),car.getCondicao()<50?GOLD:TEAL);
+        tinyLabel("SALDO DISPONIVEL",350,778);
+        label(money(balance),350,803,26,WHITE,true);
+        button("MANUTENCAO / R$ 100.000",350,871,680,52,[this]{maintain();},true,
+            balance>=100000. && car.getCondicao()<100.);
+        card(1080,278,799,670,sf::Color(16,32,40));
+        label("DESENVOLVIMENTO DE PECAS",1107,306,26,TEAL,true);
+        const std::array<const char*,4> names={"MOTOR","FREIOS","SUSPENSAO","CHASSI"};
         const std::array<const char*,4> keys={"motor","freio","suspensao","chassi"};
         const std::array<double,4> price={500000.,250000.,300000.,400000.};
-        for(int i=0;i<4;++i){
-            const float y=391.f+static_cast<float>(i)*133.f;
-            tinyLabel("COMPONENTE / NIVEL +2",1188,y);
-            label(names[i],1188,y+34,23,WHITE,true);
-            label(money(price[i]),1189,y+71,16,SOFT);
-            button("INVESTIR",1624,y+21,220,57,[this,i,keys,price]{improve(keys[i],price[i]);},i==0);
-            if(i<3)line(1187,y+110,1845,y+110,1.f,BORDER);
+        const std::array<double,4> quality={car.qualidadeMotor(),car.qualidadeFreio(),car.qualidadeSuspensao(),car.qualidadeChassi()};
+        for (int i=0;i<4;++i) {
+            const float y=367.f+i*140.f;
+            rounded(1104,y,750,124,14,sf::Color(30,48,56,200));
+            label(names[i],1121,y+10,23,WHITE,true);
+            label(fixed(quality[i],1)+" / 100",1460,y+10,20,TEAL,true);
+            progress(1122,y+50,710,static_cast<float>(quality[i]/100.));
+            label(money(price[i]),1122,y+83,17,SOFT);
+            button(quality[i]>=100.?"MAXIMO":"MELHORAR +2",1560,y+74,272,40,
+                [this,i,keys,price]{improve(keys[i],price[i]);},false,balance>=price[i] && quality[i]<100.);
         }
     }
     void drivers() {
-        pageHeading("RACE PERSONNEL / MERCEDES", "SALA DOS PILOTOS", "Escolha um titular e consulte seu desempenho na temporada.");
-        const auto pilots=championship_.getMercedes().listarPilotos();if(pilots.empty())return;
-        driverIndex_=std::min(driverIndex_,std::min<std::size_t>(pilots.size()-1,1));
-        for(std::size_t i=0;i<2&&i<pilots.size();++i)button(shortText(pilots[i]->getNome(),24),321+static_cast<float>(i)*309.f,
-            277,293,52,[this,i]{driverIndex_=i;},i==driverIndex_);
-        const auto& p=*pilots[driverIndex_];
-        card(320,347,1558,610,sf::Color(15,36,42));
-        driverCard(p,"Mercedes",1204,349,672,604);
-        box(322,349,880,607,sf::Color(10,34,40,248));
-        label("MERCEDES / PILOTO TITULAR",364,397,18,TEAL,true);
-        label(shortText(p.getNome(),32),361,445,48,WHITE,true);
-        label("#"+p.getId(),366,505,24,SOFT,true);
-        const auto& contrato=p.getContrato();
-        label("CONTRATO ATUAL",365,555,21,TEAL,true);
-        label("SALARIO MENSAL",365,590,16,SOFT,true);
-        label(money(contrato.getSalario()),365,615,25,WHITE,true);
-        label("DURACAO",650,590,16,SOFT,true);
-        label(std::to_string(contrato.getDuracao())+" (cadastro)",650,615,25,WHITE,true);
-        label("MULTA RESCISORIA",850,590,16,SOFT,true);
-        label(money(contrato.getRescisao()),850,615,25,WHITE,true);
-        const std::array<std::pair<std::string,std::string>,3> specs={{{"PONTOS",std::to_string(p.getPontos())},
-            {"VITORIAS",std::to_string(p.getVitorias())},{"HABILIDADE",fixed(p.getHabilidade(),0)}}};
-        for(std::size_t i=0;i<specs.size();++i){const float x=362+static_cast<float>(i)*270.f;
-            label(specs[i].second,x,720,39,i==2?TEAL:WHITE,true);tinyLabel(specs[i].first,x,779);}
-        tinyLabel("CONSISTENCIA",365,840);
-        progress(369,872,748,static_cast<float>(p.getConsistencia()/100.));
-        button("DEFINIR ESTRATEGIA",365,901,337,44,[this]{changePage(Page::Race);},true);
-        if(pilots.size()>2)tinyLabel("RESERVAS: "+std::to_string(pilots.size()-2),1506,972);
+        pageHeading("RACE PERSONNEL / MERCEDES", "SALA DOS PILOTOS",
+                    "Selecione uma carta para consultar e renovar o contrato.");
+        const auto pilots = championship_.getMercedes().listarPilotos();
+        if (pilots.empty()) return;
+        const auto count = std::min<std::size_t>(2, pilots.size());
+        driverIndex_ = std::min(driverIndex_, count - 1);
+        for (std::size_t i = 0; i < count; ++i) {
+            const float x = 320.f + i * 390.f;
+            const bool selected = i == driverIndex_;
+            card(x, 278, 374, 590);
+            driverCard(*pilots[i], "Mercedes", x+8, 286, 358, 530);
+            rounded(x+5, 283, 364, 536, 12, sf::Color::Transparent,
+                    selected ? TEAL : sf::Color(170,190,200,80));
+            button(selected ? "SELECIONADO" : "VER CONTRATO", x+8, 826, 358, 34,
+                   [this,i]{ driverIndex_ = i; contractPanelSlide_ = 0.f; }, selected);
+            actions_.push_back({sf::FloatRect({x+8,286.f},{358.f,530.f}),
+                [this,i]{ driverIndex_ = i; contractPanelSlide_ = 0.f; }});
+        }
+        button("DEFINIR ESTRATEGIA", 320, 890, 764, 55,
+               [this]{changePage(Page::Race);}, true);
+        if (pilots.size() > count)
+            tinyLabel("RESERVAS: " + std::to_string(pilots.size()-count), 324, 952);
+        const float x = 1100.f + 22.f * (1.f-contractPanelSlide_) * (1.f-contractPanelSlide_);
+        const auto& pilot = *pilots[driverIndex_];
+        card(x,278,758,670,sf::Color(18,38,43));
+        badge("Mercedes",x+24,300,62);
+        label(shortText(pilot.getNome(),30),x+102,303,32,WHITE,true);
+        tinyLabel("PILOTO TITULAR / OVR " + std::to_string(overall(pilot)),x+104,350);
+        line(x+24,380,x+734,380,1,sf::Color(190,220,220,70));
+        if (dialog_ == Dialog::Contrato) {
+            actions_.clear();
+            drawContractDialog(x);
+            return;
+        }
+        const auto& c = pilot.getContrato();
+        tinyLabel("CONTRATO ATUAL",x+26,402);
+        tinyLabel("SALARIO MENSAL",x+26,445);
+        label(money(c.getSalario()),x+26,468,34,WHITE,true);
+        tinyLabel("DURACAO (UNIDADE DO CADASTRO)",x+26,532);
+        label(std::to_string(c.getDuracao()),x+26,555,32,WHITE,true);
+        tinyLabel("MULTA RESCISORIA",x+26,619);
+        label(money(c.getRescisao()),x+26,642,32,WHITE,true);
+        line(x+24,709,x+734,709,1,sf::Color(190,220,220,70));
+        label(std::to_string(pilot.getPontos()),x+26,733,30,WHITE,true);
+        tinyLabel("PONTOS",x+26,775);
+        label(std::to_string(pilot.getVitorias()),x+260,733,30,WHITE,true);
+        tinyLabel("VITORIAS",x+260,775);
+        label(fixed(pilot.getHabilidade(),0),x+490,733,30,TEAL,true);
+        tinyLabel("HABILIDADE",x+490,775);
+        tinyLabel("CONSISTENCIA",x+26,811);
+        progress(x+26,836,706,static_cast<float>(pilot.getConsistencia()/100.));
+        button("RENOVAR CONTRATO",x+26,875,706,52,
+               [this,id=pilot.getId()]{openContract(id);},true);
     }
+    void turnStaffCard(int direction) {
+        const auto staff = championship_.getMercedes().listarFuncionarios();
+        if (staff.size() < 2 || staffSlide_ < 1.f) return;
+        staffSelected_ = std::min(staffSelected_, staff.size()-1);
+        staffTarget_ = direction > 0
+            ? (staffSelected_ + 1) % staff.size()
+            : (staffSelected_ + staff.size() - 1) % staff.size();
+        staffSlideDirection_ = direction > 0 ? 1 : -1;
+        staffSlide_ = 0.f;
+    }
+
+    void staffFlag(float x,float y,float size) {
+        const auto it = flags_.find("Brasil");
+        const sf::Texture* texture = it == flags_.end() ? nullptr : it->second.get();
+        if (!texture) texture = assets_.carregar("flags/round/BR.png");
+        if (!texture) texture = assets_.carregar("flags/round/br.png");
+        sf::CircleShape circle(size/2.f,64);
+        circle.setPosition({x,y});
+        circle.setOutlineColor(sf::Color(220,235,235,170));
+        circle.setOutlineThickness(1.f);
+        if (texture) {
+            flag("Brasil",x,y,size);
+        } else {
+            // Simbolo simplificado para quando o asset estiver ausente.
+            circle.setFillColor(sf::Color(0,151,57));
+            window_.draw(circle);
+            sf::ConvexShape diamond(4);
+            diamond.setPoint(0,{x+size*.1f,y+size*.5f});
+            diamond.setPoint(1,{x+size*.5f,y+size*.23f});
+            diamond.setPoint(2,{x+size*.9f,y+size*.5f});
+            diamond.setPoint(3,{x+size*.5f,y+size*.77f});
+            diamond.setFillColor(sf::Color(255,223,0));
+            window_.draw(diamond);
+            disc(x+size*.5f,y+size*.5f,size*.17f,sf::Color(0,39,118));
+        }
+    }
+
+    void drawStaffCard(const Funcionario& person,float x,float y) {
+        constexpr float w=420.f,h=560.f;
+        // Slide em duas fases: a carta sai e a seguinte entra pelo lado oposto.
+        const bool leaving=staffSlide_<.5f;
+        const float phase=leaving?staffSlide_*2.f:(staffSlide_-.5f)*2.f;
+        const float eased=phase*phase*(3.f-2.f*phase);
+        const float displacement=leaving?-eased:1.f-eased;
+        x+=staffSlideDirection_*58.f*displacement;
+        card(x,y,w,h,sf::Color(16,35,40));
+        if (const auto* bg = assets_.carregar("cards/backgrounds/mercedes.png"))
+            imageCover(*bg,x+8,y+8,w-16,h-16);
+        if (const auto* photo = assets_.carregar("staff/"+slug(person.getNome())+".png")) {
+            imageFit(*photo,x+12,y+53,w-24,390);
+        } else {
+            disc(x+w/2.f,y+180,65,sf::Color(110,137,143));
+            rounded(x+100,y+250,220,185,35,sf::Color(110,137,143));
+        }
+        cardEmblem("Mercedes",x+22,y+22,46);
+        label("STAFF",x+294,y+34,25,WHITE,true);
+        rounded(x+8,y+420,w-16,132,15,sf::Color(8,17,22,240));
+        label(shortText(person.getNome(),24),x+24,y+434,27,WHITE,true);
+        label(shortText(cargoStaff(person),28),x+24,y+480,21,TEAL);
+        if (person.getNome()=="Kelvyn Caetano" || person.getNome()=="Pedro Henrique" ||
+            person.getNome()=="Pedro Silva" || person.getNome()=="Gabriel Drummond") {
+            staffFlag(x+24,y+512,29);
+            label("BRASIL",x+64,y+513,16,SOFT,true);
+        }
+        rounded(x,y,w,h,18,sf::Color::Transparent,TEAL);
+        const auto shade=static_cast<std::uint8_t>(155.f*std::abs(displacement));
+        rounded(x+8,y+8,w-16,h-16,12,sf::Color(0,0,0,shade));
+    }
+
     void team() {
-        pageHeading("PEOPLE / OPERATIONS", "GESTAO DE EQUIPE", "Moral, contratacoes e administracao dos funcionarios da Mercedes.");
-        card(320,284,632,666,sf::Color(15,33,40));
-        label("RECURSOS HUMANOS",350,317,26,TEAL,true);
-        tinyLabel("FUNCIONARIOS CADASTRADOS",350,399);
-        label(std::to_string(championship_.getMercedes().quantidadeFuncionarios()),350,427,57,WHITE,true);
-        tinyLabel("FOLHA SALARIAL MENSAL",350,536);
-        label(money(championship_.getMercedes().folhaSalarialMensal()),350,568,34,WHITE,true);
-        button("PAGAR FOLHA",351,715,563,57,[this]{pay();},true);
-        button("REUNIAO DE MOTIVACAO",351,789,563,57,[this]{meeting();});
-        button("ABRIR MERCADO",351,861,563,57,[this]{changePage(Page::Market);});
-        card(978,284,901,666,sf::Color(16,32,40));
-        label("TERMOMETRO DO TIME",1011,317,26,TEAL,true);
-        morale_->sincronizar(championship_);
-        std::istringstream ss(morale_->relatorio(championship_));std::string s;int n=0;
-        while(std::getline(ss,s)&&n<15){label(shortText(s,86),1012,390+n*34.f,18,WHITE);++n;}
+        pageHeading("PEOPLE / OPERATIONS", "GESTAO DE EQUIPE", "Deslize entre as cartas para consultar os funcionarios da Mercedes.");
+        const auto& mercedes = championship_.getMercedes();
+        const auto staff = mercedes.listarFuncionarios();
+        card(320,280,672,642,sf::Color(15,33,40,220));
+        card(1010,280,858,642,sf::Color(15,33,40,220));
+        if (staff.empty()) {
+            staffSelected_=0;staffTarget_=0;staffSlide_=1.f;
+            label("NENHUM FUNCIONARIO",348,335,24,SOFT,true);
+            softText("Contrate funcionarios no mercado.",348,390,20);
+        } else {
+            if (staffSelected_ >= staff.size() || staffTarget_ >= staff.size()) {
+                staffSelected_=0;staffTarget_=0;staffSlide_=1.f;
+            }
+            const auto& person = *staff[staffSelected_];
+            const bool ready = staffSlide_ >= 1.f;
+            drawStaffCard(person,446,296);
+            button("<",340,548,82,58,[this]{turnStaffCard(-1);},false,ready&&staff.size()>1);
+            button(">",890,548,82,58,[this]{turnStaffCard(1);},false,ready&&staff.size()>1);
+            const std::string counter = (staffSelected_+1<10?"0":"")+std::to_string(staffSelected_+1)
+                +" / "+(staff.size()<10?"0":"")+std::to_string(staff.size());
+            label(counter,606,872,23,WHITE,true);
+            label("DEPARTAMENTO TECNICO",1040,304,26,TEAL,true);
+            label(shortText(person.getNome(),35),1040,355,32,WHITE,true);
+            label(cargoStaff(person),1040,400,22,TEAL);
+            const auto& contract = person.getContrato();
+            tinyLabel("SALARIO MENSAL",1040,455);
+            label(money(contract.getSalario()),1040,480,30,WHITE,true);
+            tinyLabel("DURACAO (UNIDADE DO CADASTRO)",1040,545);
+            label(std::to_string(contract.getDuracao()),1040,570,28,WHITE,true);
+            tinyLabel("MULTA RESCISORIA",1440,545);
+            label(money(contract.getRescisao()),1440,570,25,WHITE,true);
+            tinyLabel("IMPACTO NO SISTEMA",1040,630);
+            label(fixed(person.calcularImpacto(),1)+" / 5",1040,654,28,TEAL,true);
+            tinyLabel("TEMPO DE SERVICO",1440,630);
+            label(std::to_string(person.getTempoDeServico()),1440,654,28,WHITE,true);
+        }
+        tinyLabel("FOLHA SALARIAL MENSAL DA EQUIPE",1040,718);
+        label(money(mercedes.folhaSalarialMensal()),1040,741,26,WHITE,true);
+        button("PAGAR FOLHA",1040,810,240,66,[this]{pay();},true);
+        button("MOTIVACAO",1295,810,250,66,[this]{meeting();});
+        button("MERCADO",1560,810,278,66,[this]{changePage(Page::Market);});
     }
     void finance() {
         pageHeading("BUDGET / CONTROL", "CENTRO FINANCEIRO", "Orcamento, fluxo de caixa e historico da Mercedes.");
@@ -1269,8 +1922,12 @@ private:
         pageHeading("TELEMETRY / INSIGHTS", "ESTATISTICAS", "Analises e graficos baseados nos resultados reais do campeonato.");
         const auto points=historyPoints();
         card(321,287,988,356);label("PONTOS POR GRANDE PREMIO",349,313,23,TEAL,true);
-        tinyLabel("RUSSELL",355,355);box(439,361,25,4,TEAL);
-        tinyLabel("ANTONELLI",487,355);box(599,361,25,4,GOLD);
+        const auto currentPilots=championship_.getMercedes().listarPilotos();
+        for(std::size_t i=0;i<2 && i<currentPilots.size();++i){
+            const float x=355.f+i*390.f;
+            box(x,361,25,4,i?GOLD:TEAL);
+            tinyLabel(shortText(currentPilots[i]->getNome(),30),x+36,355);
+        }
         lineChart(395,425,857,159,points);
         card(1331,287,548,356);label("COMPARATIVO DOS PILOTOS",1357,313,21,TEAL,true);
         const auto pilots=championship_.getMercedes().listarPilotos();
@@ -1338,6 +1995,87 @@ private:
         while(std::getline(in,row)&&n<18){label(shortText(row,147),363,401+n*28.f,17,WHITE);++n;}
         tinyLabel("PREVIA DO DOCUMENTO  /  USE EXPORTAR PARA VER O RELATORIO COMPLETO",358,918);
     }
+    void openContract(const std::string& id) {
+        const auto* pilot = championship_.getMercedes().buscarPiloto(id);
+        if (!pilot) return;
+        const auto& c = pilot->getContrato();
+        contractId_ = id;
+        contractInputs_ = {std::to_string(c.getDuracao()), fixed(c.getSalario(),2), fixed(c.getRescisao(),2)};
+        contractError_.clear();
+        contractFocus_ = 0;
+        dialog_ = Dialog::Contrato;
+    }
+    void submitContract() {
+        try {
+            auto* pilot = championship_.getMercedes().buscarPiloto(contractId_);
+            if (!pilot) throw std::invalid_argument("Piloto indisponivel.");
+            std::size_t used = 0;
+            const int duration = std::stoi(contractInputs_[0], &used);
+            if (used != contractInputs_[0].size() || duration <= 0) throw std::invalid_argument("Duracao invalida.");
+            auto amount = [this](int field) {
+                auto value = contractInputs_[field];
+                std::replace(value.begin(), value.end(), ',', '.');
+                std::size_t end = 0;
+                double result = std::stod(value, &end);
+                if (end != value.size() || !std::isfinite(result) || result < 0 || result > 1e12)
+                    throw std::invalid_argument("Valor invalido.");
+                return result;
+            };
+            const Contrato renewed(duration, amount(1), amount(2));
+            pilot->renovarContrato(renewed);
+            status_ = "CONTRATO ATUALIZADO / " + pilot->getNome();
+            dialog_ = Dialog::None;
+        } catch (const std::exception&) {
+            contractError_ = "Confira a duracao, salario e multa.";
+        }
+    }
+    void adjustContract(int index, double step) {
+        auto value = contractInputs_[index];
+        std::replace(value.begin(),value.end(),',','.');
+        double current = index == 0 ? 1. : 0.;
+        try { current = std::stod(value); } catch (const std::exception&) {}
+        const double minimum = index == 0 ? 1. : 0.;
+        const double maximum = index == 0 ? 2147483647. : 1e12;
+        if (!std::isfinite(current)) current = minimum;
+        current = std::clamp(current+step,minimum,maximum);
+        contractInputs_[index] = fixed(current,index==0?0:2);
+        contractFocus_ = index;
+    }
+    void drawContractDialog(float x) {
+        label("NOVA PROPOSTA",x+26,400,24,TEAL,true);
+        const std::array<const char*,3> names = {"DURACAO (UNIDADE DO CADASTRO)",
+            "SALARIO MENSAL EM R$", "MULTA RESCISORIA EM R$"};
+        const std::array<double,3> steps = {1.,50000.,100000.};
+        for (int i=0; i<3; ++i) {
+            const float y = 452.f+i*98.f;
+            tinyLabel(names[i],x+26,y);
+            button("-",x+26,y+24,58,48,[this,i,steps]{adjustContract(i,-steps[i]);});
+            rounded(x+94,y+24,568,48,12,
+                    contractFocus_==i?sf::Color(28,73,69):sf::Color(32,48,56));
+            label(contractInputs_[i]+(contractFocus_==i?"|":""),x+110,y+33,23,WHITE);
+            actions_.push_back({sf::FloatRect({x+94,y+24},{568.f,48.f}),
+                               [this,i]{contractFocus_=i;}});
+            button("+",x+672,y+24,60,48,[this,i,steps]{adjustContract(i,steps[i]);});
+        }
+        const auto* pilot = championship_.getMercedes().buscarPiloto(contractId_);
+        if (pilot) {
+            auto value = contractInputs_[1];
+            std::replace(value.begin(),value.end(),',','.');
+            try {
+                std::size_t used = 0;
+                const double amount = std::stod(value,&used);
+                if (used==value.size() && std::isfinite(amount) && amount>=0 && amount<=1e12) {
+                    const double difference = amount-pilot->getContrato().getSalario();
+                    tinyLabel("IMPACTO MENSAL NA FOLHA",x+26,752);
+                    label((difference>0?"+":"")+money(difference),x+26,776,25,
+                          difference>0?GOLD:TEAL,true);
+                }
+            } catch (const std::exception&) {}
+        }
+        label(contractError_,x+26,829,17,sf::Color(245,115,125));
+        button("CANCELAR",x+26,875,260,52,[this]{dialog_=Dialog::None;});
+        button("CONFIRMAR",x+300,875,432,52,[this]{submitContract();},true);
+    }
     void openFinance(bool receita) {
         financeInputs_ = {};
         financeFocus_ = 0;
@@ -1384,7 +2122,7 @@ private:
         button("CONFIRMAR",968,650,274,54,[this]{submitFinance();},true);
     }
     void drawDialog() {
-        if(dialog_==Dialog::None)return;
+        if(dialog_==Dialog::None || dialog_==Dialog::Contrato)return;
         actions_.clear();
         box(0,0,W,H,sf::Color(0,0,0,218));
         rounded(634,338,652,394,14,sf::Color(29,57,62));
@@ -1398,15 +2136,52 @@ private:
         button(loading?"CARREGAR":"SAIR",968,627,274,65,[this,loading]{
             dialog_=Dialog::None;if(loading)load();else window_.close();},true);
     }
-    void drawTransition() {
-        if(phase_==Phase::Idle)return;
-        const float t=phase_==Phase::Out?std::min(1.f,transition_/.16f):
-            1.f-std::min(1.f,transition_/.28f);
-        box(291,100,1629,921,sf::Color(5,17,22,static_cast<std::uint8_t>(245*t)));
+    void transitionStrip(float left, float right, float tilt, sf::Color color) {
+        sf::ConvexShape strip(4);
+        strip.setPoint(0, {left + tilt, 0.f});
+        strip.setPoint(1, {right + tilt, 0.f});
+        strip.setPoint(2, {right - tilt, H});
+        strip.setPoint(3, {left - tilt, H});
+        strip.setFillColor(color);
+        window_.draw(strip);
+    }
 
+    void drawTransition() {
+        if (phase_ == Phase::Idle) return;
+
+        const bool leaving = phase_ == Phase::Out;
+        const float duration = leaving ? TRANSITION_OUT : TRANSITION_IN;
+        const float t = std::clamp(transition_ / duration, 0.f, 1.f);
+        const float tilt = 150.f;
+        const float glow = 120.f;
+        const float margin = tilt + glow + 8.f;
+        // A cortina cobre a tela antes da troca de pagina e segue na mesma direcao.
+        const float edge = -margin + (W + 2.f * margin) * t;
+        const sf::Color curtain(9, 22, 28);
+        if (leaving) {
+            transitionStrip(-2.f * W, edge, tilt, curtain);
+        } else {
+            transitionStrip(edge, 3.f * W, tilt, curtain);
+        }
+
+        // Faixas translúcidas formam um brilho suave sem texturas externas.
+        constexpr int bands = 40;
+        const float width = 2.f * glow / bands;
+        for (int i = 0; i < bands; ++i) {
+            const float offset = -glow + (i + .5f) * width;
+            const float strength = std::max(0.f, 1.f - std::abs(offset) / glow);
+            const auto alpha = static_cast<std::uint8_t>(130.f * strength * strength);
+            transitionStrip(edge - glow + i * width,
+                            edge - glow + (i + 1) * width + .2f,
+                            tilt, sf::Color(0, 210, 190, alpha));
+        }
+        transitionStrip(edge - 5.f, edge + 5.f, tilt, sf::Color(0, 210, 190, 210));
+        transitionStrip(edge - 1.5f, edge + 1.5f, tilt, sf::Color(194, 255, 246, 235));
     }
     void render() {
         actions_.clear();window_.clear(BLACK);
+        if(raceOpen_ && dialog_==Dialog::None) { raceControl();window_.display();return; }
+        if(raceOpen_ && dialog_!=Dialog::None) { raceControl();drawDialog();window_.display();return; }
         const std::array<const char*,11> keys={"dashboard","calendar","race","cars","drivers","staff","finance","standings","statistics","market","reports"};
         const sf::Texture* background=backdropOk_?&backdrop_:nullptr;
         const auto padrao=backgrounds_.find("dashboard");
@@ -1451,7 +2226,23 @@ private:
             case Page::Count:break;
         }
         if(page_!=Page::Home)footer();
-        drawTeamDetails();drawDialog();drawTransition();window_.display();
+        drawTeamDetails();
+        if (dialog_ == Dialog::None && introElapsed_ >= 1.8f) drawMusicNotice();
+        drawDialog();drawTransition();
+        if (introElapsed_ < 1.8f) {
+            const float opacity = std::clamp((1.8f-introElapsed_)/.55f,0.f,1.f);
+            const auto alpha = static_cast<std::uint8_t>(255.f*opacity);
+            box(0,0,W,H,sf::Color(8,13,19,alpha));
+            if (const auto* logo=assets_.carregar("teams/mercedes_petronas.png")) {
+                rounded(650,390,620,220,24,sf::Color(230,235,238,alpha));
+                imageFit(*logo,680,410,560,180,sf::Color(255,255,255,alpha));
+            } else {
+                label("MERCEDES-AMG PETRONAS",625,480,42,sf::Color(242,249,248,alpha),true);
+            }
+            box(760,650,400*std::min(1.f,introElapsed_/1.25f),4,sf::Color(0,181,164,alpha));
+            actions_.clear();
+        }
+        window_.display();
     }
 };
 } // namespace

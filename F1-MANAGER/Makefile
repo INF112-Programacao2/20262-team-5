@@ -40,8 +40,8 @@ IMGUI_SRCS := $(addprefix $(IMGUI_DIR)/,imgui.cpp imgui_draw.cpp imgui_widgets.c
 IMGUI_SRCS += $(IMGUI_SFML_DIR)/imgui-SFML.cpp
 IMGUI_OBJS := $(patsubst %.cpp,$(BUILD_DIR)/%.o,$(IMGUI_SRCS))
 GUI_INCLUDES := -I$(IMGUI_DIR) -I$(IMGUI_SFML_DIR)
-SFML_CFLAGS := $(shell pkg-config --cflags sfml-graphics sfml-window sfml-system 2>/dev/null)
-SFML_LIBS := $(shell pkg-config --libs sfml-graphics sfml-window sfml-system 2>/dev/null) -lGL
+SFML_CFLAGS := $(shell pkg-config --cflags sfml-graphics sfml-window sfml-system sfml-audio 2>/dev/null)
+SFML_LIBS := $(shell pkg-config --libs sfml-graphics sfml-window sfml-system sfml-audio 2>/dev/null) -lGL
 
 TEST_SRCS := $(wildcard $(TEST_DIR)/teste_*.cpp)
 TEST_BINS := $(patsubst $(TEST_DIR)/%.cpp,$(BIN_DIR)/%,$(TEST_SRCS))

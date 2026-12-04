@@ -1,6 +1,7 @@
 
 #include "Campeonato.hpp"
 #include "EquipeAdversaria.hpp"
+#include "StaffInicial.hpp"
 
 #include <algorithm>
 #include <array>
@@ -212,18 +213,20 @@ void Campeonato::carregarDadosPredefinidos() {
         std::unique_ptr<Equipe> equipe;
 
         if (std::string(dados.nome) == "Mercedes") {
-            equipe = std::make_unique<EquipeControlavel>(
-                dados.nome,
-                100000000.0
-            );
-        }
-        else {
-            equipe = std::make_unique<EquipeAdversaria>(
-                dados.nome,
-                dados.nivelTecnico,
-                dados.nivelEstrategico
-            );
-        }
+    equipe = std::make_unique<EquipeControlavel>(
+        dados.nome,
+        100000000.0
+    );
+
+    cadastrarStaffInicial(*equipe);
+}
+else {
+    equipe = std::make_unique<EquipeAdversaria>(
+        dados.nome,
+        dados.nivelTecnico,
+        dados.nivelEstrategico
+    );
+}
 
         cadastrarDupla(
             *equipe,
