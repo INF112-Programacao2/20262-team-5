@@ -1,16 +1,17 @@
 #include <fstream>
 #include <iostream>
 #include <cstdlib>
+#include <ctime>
 #include "Gerador.hpp"
 
 int Gerador::gerarNumero(int min, int max) {
-    // rand % max gera um numero de 0 a max
-    // rand % max + min gera um numero de min a max
-    return rand() % max + min;
+    // rand % max gera um numero de 0 a max-1
+    // rand % rand() % (max - min + 1) + min gera um numero de min a max
+    return rand() % (max - min + 1) + min;
 }
 
 std::string Gerador::gerarNome(){
-    int n = rand() % 14;
+    int n = rand() % 15;
     switch(n){
         case 0: return "Leonardo";
         case 1: return "Augusto";
@@ -31,7 +32,7 @@ std::string Gerador::gerarNome(){
 }
 
 std::string Gerador::gerarEspecialidade(){
-    int n = rand() % 6;
+    int n = rand() % 7;
     switch(n){
         case 0: return "Tecnologia";
         case 1: return "Metalurgia";
@@ -84,20 +85,15 @@ void Gerador::registrarFuncionario(std::ofstream& input, std::ofstream& descrica
 void Gerador::gerarSequencia(std::ofstream& input, std::ofstream& descricaoInput){
     srand(time(0));
     int enumeracao = 1;
-    bool rodar = true;
     bool voltar = false;
     std::string especialidade;
 
-    while(enumeracao < 20){ //editar pra arrumar a conndicao de parada
+    while(enumeracao <= 20){ //editar pra arrumar a conndicao de parada
         int n = gerarNumero(1, 6); //Apesar de serem 7 opces, ele nao ira salvar ou carregar
         input << n << std::endl;
         descricaoInput << enumeracao << ". ";
         enumeracao++;
         switch(n){
-            case 0:
-                rodar = false;
-                descricaoInput << "Fechar o programa" << std::endl;
-            break;
             case 1:
                 descricaoInput << "Abrir CAMPEONATO E CALENDARIO\n";
                 n = gerarNumero(1, 6);
@@ -158,9 +154,6 @@ void Gerador::gerarSequencia(std::ofstream& input, std::ofstream& descricaoInput
                             n = gerarNumero(1, 4);
                             input << n << std::endl;
                             switch(n){
-                                case 0:
-                                    descricaoInput << "Voltar\n";
-                                break;
                                 case 1:
                                     descricaoInput << "Motor selecionado\n";
                                 break;
@@ -178,6 +171,7 @@ void Gerador::gerarSequencia(std::ofstream& input, std::ofstream& descricaoInput
                             }
                             n = 0;
                             input << 0 << std::endl;
+                            descricaoInput << "Voltar" << std::endl;
                             voltar = true;
                         }
                         voltar = false;
@@ -185,16 +179,9 @@ void Gerador::gerarSequencia(std::ofstream& input, std::ofstream& descricaoInput
                     break;
                     case 3:
                         while(!voltar){
-                            if(voltar){
-                                n = 0;
-                            }else{
-                                n = gerarNumero(1, 3);
-                            }
+                            n = gerarNumero(1, 3);
                             input << n << std::endl;
                             switch(n){
-                                case 0:
-                                    descricaoInput << "Voltar\n";
-                                break;
                                 case 1:
                                     descricaoInput << "Revisao leve selecionado\n";
                                 break;
@@ -207,9 +194,12 @@ void Gerador::gerarSequencia(std::ofstream& input, std::ofstream& descricaoInput
                                 default:
                                     std::cerr << "Algo deu errado na selecao de manutencao" << std::endl;
                             }
+                            n = 0;
+                            input << n << std::endl;
+                            descricaoInput << "Voltar" << std::endl;
                             voltar = true;
                         }
-                        voltar = true;
+                        voltar = false;
                         n=2;
                     break;
                     case 4:
@@ -259,6 +249,7 @@ void Gerador::gerarSequencia(std::ofstream& input, std::ofstream& descricaoInput
                             }
                             n = 0;
                         }
+                        voltar = false;
                         n = 1;
                     break;
                     case 2:
@@ -300,15 +291,18 @@ void Gerador::gerarSequencia(std::ofstream& input, std::ofstream& descricaoInput
                         }else{
                             descricaoInput << "Kimi Antonelli escolhido" << std::endl;
                         }
+                        int n1 = gerarNumero(1, 4);
+                        input << n1 << std::endl;
+                        descricaoInput << "Pneu 1 escolhido: " << n1 << std::endl;
                         n = gerarNumero(1, 4);
-                        input << n << std::endl;
-                        descricaoInput << "Pneu 1 escolhido: " << n << std::endl;
-                        n = gerarNumero(1, 4);
+                        while(n == n1){
+                            n = gerarNumero(1, 4);
+                        }
                         input << n << std::endl;
                         descricaoInput << "Pneu 2 escolhido: " << n << std::endl;
                         n = gerarNumero(1, 19);
                         input << n << std::endl;
-                        descricaoInput << "Volta escolhida: " << n;
+                        descricaoInput << "Volta escolhida: " << n << std::endl;
                         n=1;
                     break;
                     case 2:
@@ -393,4 +387,6 @@ void Gerador::gerarSequencia(std::ofstream& input, std::ofstream& descricaoInput
                 return;
         }
     }
+    input << 0 << std::endl;
+    descricaoInput << "Fechar o programa" << std::endl;
 }
