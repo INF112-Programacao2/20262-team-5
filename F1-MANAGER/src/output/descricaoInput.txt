@@ -1,0 +1,53 @@
+1. Abrir ESTRATEGIA E SIMULACAO
+Aplicar investimento recomendado
+Kimi Antonelli - motor escolhido
+2. Abrir RELATORIOS E ESTATISTICAS
+Exportar evolucao da Mercedes
+3. Abrir ESTRATEGIA E SIMULACAO
+Consultar inteligencia estrategica
+4. Abrir FINANCEIRO E ORCAMENTO
+Consultar financeiro e transacoes
+5. Abrir GARAGEM E DESENVOLVIMENTO
+Consultar carros da Mercedes
+
+6. Abrir FINANCEIRO E ORCAMENTO
+Consultar financeiro e transacoes
+7. Abrir ESTRATEGIA E SIMULACAO
+Consultar inteligencia estrategica
+8. Abrir CAMPEONATO E CALENDARIO
+Avancar para a proxima etapa
+
+9. Abrir GARAGEM E DESENVOLVIMENTO
+Consultar carros da Mercedes
+
+10. Abrir ESTRATEGIA E SIMULACAO
+Consultar inteligencia estrategica
+11. Abrir RELATORIOS E ESTATISTICAS
+Consultar historico F1
+ID escolhido: 71
+12. Abrir RELATORIOS E ESTATISTICAS
+Consultar historico F1
+ID escolhido: 21
+13. Abrir CAMPEONATO E CALENDARIO
+Exibir Classificacao de Construtores
+
+14. Abrir ESTRATEGIA E SIMULACAO
+Consultar inteligencia estrategica
+15. Abrir ESTRATEGIA E SIMULACAO
+Planejar pneus e pit stop
+Kimi Antonelli escolhido
+Pneu 1 escolhido: 4
+Pneu 2 escolhido: 4
+Volta escolhida: 416. Abrir ESTRATEGIA E SIMULACAO
+Aplicar investimento recomendado
+George Russel - suspensao escolhido
+17. Abrir GARAGEM E DESENVOLVIMENTO
+Consultar evolucao dos carros selecionada
+
+18. Abrir RELATORIOS E ESTATISTICAS
+Exportar evolucao da Mercedes
+19. Abrir GARAGEM E DESENVOLVIMENTO
+Melhorar componentes 
+Kimi Antonelli selecionado
+Freio selecionado
+

@@ -1,0 +1,37 @@
+
+===== INTELIGENCIA ESTRATEGICA - MERCEDES =====
+Saldo: R$ 99500000.00 | Reserva recomendada: R$ 10000000.00
+Orcamento livre para investimentos: R$ 89500000.00
+
+--- PROXIMOS GPs E PROJECOES ---
+GP 1 - Albert Park | 2026-03-08 | Sol
+  George Russell: ranking teorico P6/22 (indice 92.48)
+  Kimi Antonelli: ranking teorico P7/22 (indice 90.94)
+  Rival de maior indice: Max Verstappen - Red Bull (95.32)
+  Pneus sugeridos: Macio -> Medio, parada por volta de 40% da prova (opcao 15).
+GP 2 - Shanghai | 2026-03-22 | Nublado
+  George Russell: ranking teorico P6/22 (indice 92.48)
+  Kimi Antonelli: ranking teorico P7/22 (indice 90.94)
+  Rival de maior indice: Max Verstappen - Red Bull (95.32)
+  Pneus sugeridos: Macio -> Medio, parada por volta de 40% da prova (opcao 15).
+GP 3 - Suzuka | 2026-04-05 | Sol
+  George Russell: ranking teorico P6/22 (indice 92.48)
+  Kimi Antonelli: ranking teorico P7/22 (indice 90.94)
+  Rival de maior indice: Max Verstappen - Red Bull (95.32)
+  Pneus sugeridos: Macio -> Medio, parada por volta de 40% da prova (opcao 15).
+
+--- RECOMENDACOES PARA O PROXIMO GP ---
+1. Kimi Antonelli - freio +2.00 | R$ 250000.00 | Ganho minimo estimado de indice: +0.30 | prioridade: 0.11
+2. George Russell - freio +2.00 | R$ 250000.00 | Ganho minimo estimado de indice: +0.30 | prioridade: 0.11
+3. George Russell - motor +2.00 | R$ 500000.00 | Ganho minimo estimado de indice: +0.42 | prioridade: 0.10
+4. Kimi Antonelli - motor +2.00 | R$ 500000.00 | Ganho minimo estimado de indice: +0.42 | prioridade: 0.10
+5. George Russell - suspensao +2.00 | R$ 300000.00 | Ganho minimo estimado de indice: +0.24 | prioridade: 0.08
+6. Kimi Antonelli - suspensao +2.00 | R$ 300000.00 | Ganho minimo estimado de indice: +0.24 | prioridade: 0.08
+7. Kimi Antonelli - chassi +2.00 | R$ 400000.00 | Ganho minimo estimado de indice: +0.24 | prioridade: 0.06
+8. George Russell - chassi +2.00 | R$ 400000.00 | Ganho minimo estimado de indice: +0.24 | prioridade: 0.06
+
+As posicoes sao um ranking heuristico por indice, nao previsoes de chegada.
+O ganho usa a formula atual do simulador, sem sorteios, pneus ou falhas.
+A relevancia do circuito apenas ordena conselhos; nao muda os pesos do motor.
+Escolher o investimento nao compra automaticamente: use a opcao 24.
+

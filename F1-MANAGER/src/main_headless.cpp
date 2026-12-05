@@ -7,6 +7,7 @@
 #include "EvolucaoMercedes.hpp"
 #include "InteligenciaEstrategica.hpp"
 #include "MoralEquipe.hpp"
+#include "Gerador.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -1367,7 +1368,31 @@ int selecionarComando(
 
 int main() {
 
+    //=======================================
+    // CONSTRUCAO DO INPUT
+    //=======================================
+
+    Gerador gerar;
+
+    std::ofstream criarInput;
+    if(!abrirArquivoSaida(criarInput, "src/input/input.txt")) return 1;
+
+    std::ofstream descricaoInput;
+    if(!abrirArquivoSaida(descricaoInput, "src/output/descricaoInput.txt")) return 1;
+
+    gerar.gerarSequencia(criarInput, descricaoInput);
+
+    if(!fecharArquivoSaida(criarInput, "src/input/input.txt")) return 1;
+    if(!fecharArquivoSaida(descricaoInput, "src/descricaoInput/descricaoInput.txt")) return 1;
+
+    //=======================================
+    // FIM DA CONSTRUCAO DO INPUT
+    //=======================================
+
     //Abertura de arquivos
+    std::ifstream input;
+    if(!abrirArquivoEntrada(input, "src/input/input.txt")) return 1;
+
     std::ofstream feedback;
     if(!abrirArquivoSaida(feedback, "src/output/feedback.txt")) return 1;
 
@@ -1988,6 +2013,7 @@ int main() {
     }
 
     //Fechamento de arquivos
+    if(!fecharArquivoEntrada(input, "src/input/input.txt")) return 1;
     if(!fecharArquivoSaida(feedback, "src/output/feedback.txt")) return 1;
     if(!fecharArquivoSaida(calendario, "src/output/calendario.txt")) return 1;
     if(!fecharArquivoSaida(resultado, "src/output/resultado.txt")) return 1;
