@@ -1,0 +1,24 @@
+===== RESULTADO: Albert Park =====
+ 1  Kimi Antonelli          #12 |  25 pts | 20 voltas | OK | Finalizou | 1 pit stop(s) | 1 parada(s) por clima | Safety Car: 2 volta(s) | Mudancas de clima: 2
+ 2  Max Verstappen          # 3 |  18 pts | 20 voltas | OK | Finalizou | 2 pit stop(s) | 1 parada(s) por clima | Safety Car: 2 volta(s) | Mudancas de clima: 2
+ 3  Lando Norris            # 1 |  15 pts | 20 voltas | OK | Finalizou | 2 pit stop(s) | 1 parada(s) por clima | Safety Car: 2 volta(s) | Mudancas de clima: 2
+ 4  Isack Hadjar            # 6 |  12 pts | 20 voltas | OK | Finalizou | 1 pit stop(s) | 1 parada(s) lenta(s) | 1 parada(s) por clima | Safety Car: 2 volta(s) | Mudancas de clima: 2
+ 5  Lewis Hamilton          #44 |  10 pts | 20 voltas | OK | Finalizou | 2 pit stop(s) | 1 parada(s) por clima | Safety Car: 2 volta(s) | Mudancas de clima: 2
+ 6  Oscar Piastri           #81 |   8 pts | 20 voltas | OK | Finalizou | 2 pit stop(s) | 1 parada(s) por clima | Safety Car: 2 volta(s) | Mudancas de clima: 2
+ 7  George Russell          #63 |   6 pts | 20 voltas | OK | Finalizou | 2 pit stop(s) | 1 parada(s) por clima | Safety Car: 2 volta(s) | Mudancas de clima: 2
+ 8  Alex Albon              #23 |   4 pts | 20 voltas | OK | Finalizou | 1 pit stop(s) | 1 parada(s) por clima | Safety Car: 2 volta(s) | Mudancas de clima: 2
+ 9  Charles Leclerc         #16 |   2 pts | 20 voltas | OK | Finalizou | 2 pit stop(s) | 1 parada(s) lenta(s) | 1 parada(s) por clima | Safety Car: 2 volta(s) | Mudancas de clima: 2
+10  Nico Hulkenberg         #27 |   1 pts | 20 voltas | OK | Finalizou | 1 pit stop(s) | 1 parada(s) por clima | Safety Car: 2 volta(s) | Mudancas de clima: 2
+11  Liam Lawson             #30 |   0 pts | 20 voltas | OK | Finalizou | 1 pit stop(s) | 1 parada(s) por clima | Safety Car: 2 volta(s) | Mudancas de clima: 2
+12  Lance Stroll            #18 |   0 pts | 20 voltas | OK | Finalizou | 1 pit stop(s) | 1 parada(s) por clima | Safety Car: 2 volta(s) | Mudancas de clima: 2
+13  Oliver Bearman          #87 |   0 pts | 20 voltas | OK | Finalizou | 1 pit stop(s) | 1 parada(s) por clima | Safety Car: 2 volta(s) | Mudancas de clima: 2
+14  Carlos Sainz            #55 |   0 pts | 20 voltas | OK | Finalizou | 2 pit stop(s) | 1 parada(s) por clima | Safety Car: 2 volta(s) | Mudancas de clima: 2
+15  Pierre Gasly            #10 |   0 pts | 20 voltas | OK | Finalizou | 1 pit stop(s) | 1 parada(s) lenta(s) | 1 parada(s) por clima | Safety Car: 2 volta(s) | Mudancas de clima: 2
+16  Esteban Ocon            #31 |   0 pts | 20 voltas | OK | Finalizou | 1 pit stop(s) | 1 parada(s) por clima | Safety Car: 2 volta(s) | Mudancas de clima: 2
+17  Gabriel Bortoleto       # 5 |   0 pts | 20 voltas | OK | Finalizou | 1 pit stop(s) | 1 parada(s) por clima | Safety Car: 2 volta(s) | Mudancas de clima: 2
+18  Arvid Lindblad          #41 |   0 pts | 20 voltas | OK | Finalizou | 1 pit stop(s) | 1 parada(s) por clima | Safety Car: 2 volta(s) | Mudancas de clima: 2
+19  Sergio Perez            #11 |   0 pts | 20 voltas | OK | Finalizou | 1 pit stop(s) | 1 parada(s) por clima | Safety Car: 2 volta(s) | Mudancas de clima: 2
+20  Valtteri Bottas         #77 |   0 pts | 20 voltas | OK | Finalizou | 1 pit stop(s) | 1 parada(s) por clima | Safety Car: 2 volta(s) | Mudancas de clima: 2
+21  Franco Colapinto        #43 |   0 pts | 20 voltas | OK | Finalizou | 1 pit stop(s) | 1 parada(s) por clima | Safety Car: 2 volta(s) | Mudancas de clima: 2
+22  Fernando Alonso         #14 |   0 pts | 13 voltas | DNF | Incidente de pista | 2 pit stop(s) | 1 parada(s) por clima | Safety Car: 2 volta(s) | Mudancas de clima: 2
+

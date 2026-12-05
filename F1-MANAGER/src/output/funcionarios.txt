@@ -1,0 +1,8 @@
+===== FUNCIONARIOS MERCEDES =====
+Henrique (ChefeEquipe) | ID F1 | salario 182931 | impacto 5
+Pedro (Engenheiro) | ID F2 | salario 983951 | impacto 1
+Frederico (ChefeEquipe) | ID F3 | salario 202900 | impacto 3.5
+Total de funcionarios: 3
+Folha salarial total (pilotos + funcionarios): 1.38978e+06
+Bonus estrategico: 1.7
+

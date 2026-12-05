@@ -1,53 +1,65 @@
-1. Abrir ESTRATEGIA E SIMULACAO
-Aplicar investimento recomendado
-Kimi Antonelli - motor escolhido
-2. Abrir RELATORIOS E ESTATISTICAS
-Exportar evolucao da Mercedes
-3. Abrir ESTRATEGIA E SIMULACAO
-Consultar inteligencia estrategica
-4. Abrir FINANCEIRO E ORCAMENTO
-Consultar financeiro e transacoes
-5. Abrir GARAGEM E DESENVOLVIMENTO
-Consultar carros da Mercedes
-
-6. Abrir FINANCEIRO E ORCAMENTO
-Consultar financeiro e transacoes
-7. Abrir ESTRATEGIA E SIMULACAO
-Consultar inteligencia estrategica
-8. Abrir CAMPEONATO E CALENDARIO
-Avancar para a proxima etapa
-
-9. Abrir GARAGEM E DESENVOLVIMENTO
-Consultar carros da Mercedes
-
-10. Abrir ESTRATEGIA E SIMULACAO
-Consultar inteligencia estrategica
-11. Abrir RELATORIOS E ESTATISTICAS
-Consultar historico F1
-ID escolhido: 71
-12. Abrir RELATORIOS E ESTATISTICAS
-Consultar historico F1
-ID escolhido: 21
-13. Abrir CAMPEONATO E CALENDARIO
-Exibir Classificacao de Construtores
-
-14. Abrir ESTRATEGIA E SIMULACAO
-Consultar inteligencia estrategica
-15. Abrir ESTRATEGIA E SIMULACAO
-Planejar pneus e pit stop
-Kimi Antonelli escolhido
-Pneu 1 escolhido: 4
-Pneu 2 escolhido: 4
-Volta escolhida: 416. Abrir ESTRATEGIA E SIMULACAO
-Aplicar investimento recomendado
-George Russel - suspensao escolhido
-17. Abrir GARAGEM E DESENVOLVIMENTO
+1. Abrir GARAGEM E DESENVOLVIMENTO
 Consultar evolucao dos carros selecionada
 
-18. Abrir RELATORIOS E ESTATISTICAS
-Exportar evolucao da Mercedes
-19. Abrir GARAGEM E DESENVOLVIMENTO
-Melhorar componentes 
-Kimi Antonelli selecionado
-Freio selecionado
+2. Abrir PILOTOS, FUNCIONARIOS E MORAL
+Contratar funcionario selecionado
+Chefe da equipe selecionado
+Nome escolhido: Henrique
+Idade escolhida: 93
+Salario Escolhido: 182931
+Experiencia escolhida: 28
+Voltar
+3. Abrir PILOTOS, FUNCIONARIOS E MORAL
+Contratar funcionario selecionado
+Engenheiro selecionado
+Nome escolhido: Pedro
+Idade escolhida: 23
+Salario Escolhido: 983951
+Especialidade escolhida: Borracharia
+Voltar
+4. Abrir PILOTOS, FUNCIONARIOS E MORAL
+Contratar funcionario selecionado
+Chefe da equipe selecionado
+Nome escolhido: Frederico
+Idade escolhida: 48
+Salario Escolhido: 202900
+Experiencia escolhida: 14
+Voltar
+5. Abrir ESTRATEGIA E SIMULACAO
+Consultar inteligencia estrategica
+6. Abrir ESTRATEGIA E SIMULACAO
+Aplicar investimento recomendado
+Kimi Antonelli - motor escolhido
+7. Abrir GARAGEM E DESENVOLVIMENTO
+Consultar evolucao dos carros selecionada
 
+8. Abrir FINANCEIRO E ORCAMENTO
+Consultar financeiro e transacoes
+9. Abrir FINANCEIRO E ORCAMENTO
+Consultar financeiro e transacoes
+10. Abrir RELATORIOS E ESTATISTICAS
+Exportar relatorio gerencial
+11. Abrir PILOTOS, FUNCIONARIOS E MORAL
+Pagar funcionarios e salarios
+12. Abrir PILOTOS, FUNCIONARIOS E MORAL
+Consultar funcionarios e salarios
+13. Abrir RELATORIOS E ESTATISTICAS
+Exportar plano estrategico
+14. Abrir FINANCEIRO E ORCAMENTO
+Consultar financeiro e transacoes
+15. Abrir RELATORIOS E ESTATISTICAS
+Exportar relatorio gerencial
+16. Abrir CAMPEONATO E CALENDARIO
+Exibir Resultado do ultimo GP
+
+17. Abrir CAMPEONATO E CALENDARIO
+Avancar para a proxima etapa
+
+18. Abrir CAMPEONATO E CALENDARIO
+Simular GP atual
+
+19. Abrir RELATORIOS E ESTATISTICAS
+Exportar relatorio gerencial
+20. Abrir ESTRATEGIA E SIMULACAO
+Consultar inteligencia estrategica
+Fechar o programa

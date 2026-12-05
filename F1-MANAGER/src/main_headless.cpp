@@ -81,13 +81,13 @@ bool fecharArquivoEntrada(std::ifstream& input, std::string path){
 // LEITURA E VALIDACAO DE ENTRADAS
 // ==========================================
 
-std::string lerTexto(const std::string& mensagem, std::ofstream& feedback) {
+std::string lerTexto(const std::string& mensagem, std::ofstream& feedback, std::ifstream& input) {
     while (true) {
         feedback << mensagem << std::endl;
 
         std::string texto;
 
-        if (!std::getline(std::cin, texto)) {
+        if (!std::getline(input, texto)) {
             throw std::runtime_error("Entrada encerrada.");
         }
 
@@ -104,10 +104,11 @@ int lerInteiro(
     const std::string& mensagem,
     int minimo,
     int maximo,
-    std::ofstream& feedback
+    std::ofstream& feedback,
+     std::ifstream& input
 ) {
     while (true) {
-        const std::string entrada = lerTexto(mensagem, feedback);
+        const std::string entrada = lerTexto(mensagem, feedback, input);
         std::istringstream fluxo(entrada);
 
         int valor = 0;
@@ -130,10 +131,11 @@ double lerValor(
     const std::string& mensagem,
     double minimo,
     double maximo,
-    std::ofstream& feedback
+    std::ofstream& feedback,
+    std::ifstream& input
 ) {
     while (true) {
-        const std::string entrada = lerTexto(mensagem, feedback);
+        const std::string entrada = lerTexto(mensagem, feedback, input);
         std::istringstream fluxo(entrada);
 
         double valor = 0.0;
@@ -417,7 +419,8 @@ void exibirCarros(
 
 Piloto& escolherPiloto(
     EquipeControlavel& mercedes,
-    std::ofstream& feedback
+    std::ofstream& feedback,
+    std::ifstream& input
 ) {
     const auto pilotos =
         mercedes.listarPilotos();
@@ -442,7 +445,8 @@ Piloto& escolherPiloto(
         "Selecione o piloto: ",
         1,
         static_cast<int>(pilotos.size()),
-        feedback
+        feedback,
+        input
     );
 
     return *pilotos[
@@ -458,13 +462,14 @@ void melhorarCarro(
     Campeonato& campeonato,
     MoralEquipe& moral,
     std::ofstream& output,
-    std::ofstream& feedback
+    std::ofstream& feedback,
+    std::ifstream& input
 ) {
     EquipeControlavel& mercedes =
         campeonato.getMercedes();
 
     Piloto& piloto =
-        escolherPiloto(mercedes, feedback);
+        escolherPiloto(mercedes, feedback, input);
 
     const std::string componentes[] = {
         "motor",
@@ -489,7 +494,7 @@ void melhorarCarro(
             << "0. Voltar" << std::endl;
 
         const int opcao = lerInteiro(
-            "Componente: ", 0, 4, feedback
+            "Componente: ", 0, 4, feedback, input
         );
 
         if (opcao == 0) {
@@ -530,13 +535,14 @@ void realizarManutencao(
     Campeonato& campeonato,
     MoralEquipe& moral,
     std::ofstream& output,
-    std::ofstream& feedback
+    std::ofstream& feedback,
+    std::ifstream& input
 ) {
     EquipeControlavel& mercedes =
         campeonato.getMercedes();
 
     Piloto& piloto =
-        escolherPiloto(mercedes, feedback);
+        escolherPiloto(mercedes, feedback, input);
 
     feedback
         << "Condicao atual: "
@@ -547,7 +553,7 @@ void realizarManutencao(
         << "3. Revisao total (+50 pontos, custo 500000)" << std::endl;
 
     const int opcao = lerInteiro(
-        "Manutencao: ", 1, 3, feedback
+        "Manutencao: ", 1, 3, feedback, input
     );
 
     const double pontos[] = {
@@ -595,7 +601,8 @@ void contratarFuncionario(
     MoralEquipe& moral,
     std::vector<std::string>& contratados,
     int& proximoId,
-    std::ofstream& feedback
+    std::ofstream& feedback,
+    std::ifstream& input
 ) {
     EquipeControlavel& mercedes =
         campeonato.getMercedes();
@@ -609,7 +616,7 @@ void contratarFuncionario(
             << "0. Voltar" << std::endl;
 
         const int cargo = lerInteiro(
-            "Cargo: ", 0, 4, feedback
+            "Cargo: ", 0, 4, feedback, input
         );
 
         if (cargo == 0) {
@@ -617,17 +624,18 @@ void contratarFuncionario(
         }
 
         const std::string nome =
-            lerTexto("Nome: ", feedback);
+            lerTexto("Nome: ", feedback, input);
 
         const int idade = lerInteiro(
-            "Idade (18 a 100): ", 18, 100, feedback
+            "Idade (18 a 100): ", 18, 100, feedback, input
         );
 
         const double salario = lerValor(
             "Salario mensal (1000 a 1000000): ",
             1000.0,
             1000000.0,
-            feedback
+            feedback,
+            input
         );
 
         // Todo funcionario contratado comeca sem tempo de servico.
@@ -644,7 +652,7 @@ void contratarFuncionario(
 
         if (cargo == 1) {
             const std::string especialidade =
-                lerTexto("Especialidade: ", feedback);
+                lerTexto("Especialidade: ", feedback, input);
 
             funcionario =
                 std::make_unique<Engenheiro>(
@@ -660,7 +668,8 @@ void contratarFuncionario(
             const int habilidade = lerInteiro(
                 "Habilidade (0 a 100): ",
                 0, 100,
-                feedback
+                feedback,
+                input
             );
 
             funcionario =
@@ -677,7 +686,8 @@ void contratarFuncionario(
             const int experiencia = lerInteiro(
                 "Experiencia (0 a 50): ",
                 0, 50,
-                feedback
+                feedback,
+                input
             );
 
             funcionario =
@@ -694,7 +704,8 @@ void contratarFuncionario(
             const int experiencia = lerInteiro(
                 "Experiencia (0 a 50): ",
                 0, 50,
-                feedback
+                feedback,
+                input
             );
 
             funcionario =
@@ -854,7 +865,7 @@ void exibirFinanceiro(
 // HISTORICO REAL DE CORRIDAS
 // ==========================================
 
-void exibirHistoricoF1(std::ofstream& output, std::ofstream&feedback) {
+void exibirHistoricoF1(std::ofstream& output, std::ofstream&feedback, std::ifstream& input) {
     BancoHistoricoF1 historico;
 
     try {
@@ -886,7 +897,7 @@ void exibirHistoricoF1(std::ofstream& output, std::ofstream&feedback) {
         << "3 Verstappen, 1 Norris, 81 Piastri.\n";
 
     const std::string id =
-        lerTexto("ID do piloto: ", feedback);
+        lerTexto("ID do piloto: ", feedback, input);
 
     const ResumoHistorico resumo =
         historico.resumirPiloto(id);
@@ -924,7 +935,8 @@ void exibirHistoricoF1(std::ofstream& output, std::ofstream&feedback) {
 void planejarPneusMercedes(
     Campeonato& campeonato,
     SimuladorDesempenho& simulador,
-    std::ofstream& feedback
+    std::ofstream& feedback,
+    std::ifstream& input
 ) {
     const Corrida* corrida =
         campeonato.getCorridaAtual();
@@ -937,7 +949,7 @@ void planejarPneusMercedes(
     }
 
     Piloto& piloto =
-        escolherPiloto(campeonato.getMercedes(), feedback);
+        escolherPiloto(campeonato.getMercedes(), feedback, input);
 
     feedback
         << "\n===== PLANO DE PNEUS: "
@@ -953,14 +965,14 @@ void planejarPneusMercedes(
     const auto inicial =
         static_cast<CompostoPneu>(
             lerInteiro(
-                "Pneu de largada: ", 1, 5, feedback
+                "Pneu de largada: ", 1, 5, feedback, input
             )
         );
 
     const auto depois =
         static_cast<CompostoPneu>(
             lerInteiro(
-                "Pneu apos a parada: ", 1, 5, feedback
+                "Pneu apos a parada: ", 1, 5, feedback, input
             )
         );
 
@@ -998,7 +1010,8 @@ void planejarPneusMercedes(
         "Volta da parada: ",
         minimo,
         maximo,
-        feedback
+        feedback,
+        input
     );
 
     const EstrategiaPneus plano{
@@ -1282,7 +1295,8 @@ void exibirPainelPrincipal(
 // Retorna -1 quando o usuario deseja voltar.
 int abrirSubmenu(
     const GrupoMenu& grupo,
-    std::ofstream& feedback
+    std::ofstream& feedback,
+    std::ifstream& input
 ) {
     while (true) {
         feedback
@@ -1309,7 +1323,8 @@ int abrirSubmenu(
             "Escolha: ",
             0,
             static_cast<int>(grupo.quantidade),
-            feedback
+            feedback,
+            input
         );
 
         if (escolha == 0) {
@@ -1331,7 +1346,8 @@ int abrirSubmenu(
 // utilizados antes da reorganizacao.
 int selecionarComando(
     const Campeonato& campeonato,
-    std::ofstream&feedback
+    std::ofstream&feedback,
+    std::ifstream& input
 ) {
     while (true) {
         exibirPainelPrincipal(campeonato, feedback);
@@ -1340,7 +1356,8 @@ int selecionarComando(
             "Selecione uma categoria: ",
             0,
             7,
-            feedback
+            feedback,
+            input
         );
 
         if (categoria == 0) {
@@ -1351,7 +1368,8 @@ int selecionarComando(
             GRUPOS[
                 static_cast<std::size_t>(categoria - 1)
             ],
-            feedback
+            feedback,
+            input
         );
 
         if (comando >= 0) {
@@ -1462,7 +1480,7 @@ int main() {
         while (true) {
             // A navegacao retorna o comando original.
             const int opcao =
-                selecionarComando(campeonato, feedback);
+                selecionarComando(campeonato, feedback, input);
 
             if (opcao == 0) {
                 break;
@@ -1592,7 +1610,8 @@ int main() {
                             campeonato,
                             moral,
                             carros,
-                            feedback
+                            feedback,
+                            input
                         );
                         break;
 
@@ -1601,7 +1620,8 @@ int main() {
                             campeonato,
                             moral,
                             carros,
-                            feedback
+                            feedback,
+                            input
                         );
                         break;
 
@@ -1615,7 +1635,8 @@ int main() {
                             moral,
                             contratados,
                             proximoIdFuncionario,
-                            feedback
+                            feedback,
+                            input
                         );
                         break;
 
@@ -1652,7 +1673,7 @@ int main() {
                     // ==================================
 
                     case 14:
-                        exibirHistoricoF1(historico, feedback);
+                        exibirHistoricoF1(historico, feedback, input);
                         break;
 
                     // ==================================
@@ -1663,7 +1684,8 @@ int main() {
                         planejarPneusMercedes(
                             campeonato,
                             simulador,
-                            feedback
+                            feedback,
+                            input
                         );
                         break;
 
@@ -1693,7 +1715,8 @@ int main() {
                             lerTexto(
                                 "Carregar substitui os dados atuais. "
                                 "Confirmar (S/N)? ",
-                                feedback
+                                feedback,
+                                input
                             );
 
                         if (
@@ -1921,7 +1944,8 @@ int main() {
                             "Investimento (0 cancela): ",
                             0,
                             static_cast<int>(limite),
-                            feedback
+                            feedback,
+                            input
                         );
 
                         if (escolha == 0) {
