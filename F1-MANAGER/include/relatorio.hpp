@@ -1,5 +1,5 @@
-#ifndef RELATORIO_H
-#define RELATORIO_H
+#ifndef RELATORIO_HPP
+#define RELATORIO_HPP
 
 #include <fstream>
 

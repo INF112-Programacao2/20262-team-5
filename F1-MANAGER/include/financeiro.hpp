@@ -1,6 +1,6 @@
 
-#ifndef FINANCEIRO_H
-#define FINANCEIRO_H
+#ifndef FINANCEIRO_HPP
+#define FINANCEIRO_HPP
 
 #include "transacao.hpp"
 
