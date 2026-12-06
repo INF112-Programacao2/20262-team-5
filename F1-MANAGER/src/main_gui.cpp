@@ -12,6 +12,7 @@
 
 #include <SFML/Graphics.hpp>
 #include <SFML/Audio.hpp>
+#include <SFML/System/Sleep.hpp>
 #include "gui/GerenciadorTexturas.hpp"
 #include <algorithm>
 #include <array>
@@ -101,6 +102,14 @@ public:
         // A janela nao possui o estilo Resize nem o botao de maximizar.
         window_.setFramerateLimit(60);
 
+        // Centraliza a janela na resolucao atual do monitor.
+        const auto desktop = sf::VideoMode::getDesktopMode();
+        const auto windowSize = window_.getSize();
+        window_.setPosition({
+            (static_cast<int>(desktop.size.x) - static_cast<int>(windowSize.x)) / 2,
+            (static_cast<int>(desktop.size.y) - static_cast<int>(windowSize.y)) / 2
+        });
+
         ajustarViewport(window_.getSize());
 
         championship_.carregarDadosPredefinidos();
@@ -112,6 +121,20 @@ public:
     }
 
     void run() {
+        // Solicita a centralizacao novamente depois de exibir a janela.
+        window_.setVisible(true);
+        window_.clear(sf::Color::Black);
+        window_.display();
+        sf::sleep(sf::milliseconds(300));
+
+        const auto desktop = sf::VideoMode::getDesktopMode();
+        const auto size = window_.getSize();
+        const int x = (static_cast<int>(desktop.size.x) - static_cast<int>(size.x)) / 2;
+        const int y = (static_cast<int>(desktop.size.y) - static_cast<int>(size.y)) / 2;
+        window_.setPosition({x, y});
+
+        if (playIntroVideo()) introElapsed_ = 1.8f;
+        if (!window_.isOpen()) return;
         loadAudio();
         sf::Clock clock;
         while (window_.isOpen()) {
@@ -831,6 +854,78 @@ private:
             seasonRunning_=false;status_=std::string("ERRO: ")+e.what();
         }
     }
+    // Reproduz a abertura antes de iniciar a radio e o menu principal.
+    bool playIntroVideo() {
+        namespace fs = std::filesystem;
+        constexpr float fps = 30.f;
+        const fs::path folder("assets/videos/intro");
+        std::vector<fs::path> frames;
+        std::error_code error;
+        for (fs::directory_iterator it(folder / "frames", error), end;
+             !error && it != end; it.increment(error)) {
+            const auto name = it->path().filename().string();
+            if (name.rfind("frame_", 0) == 0 && it->path().extension() == ".jpg")
+                frames.push_back(it->path());
+        }
+        std::sort(frames.begin(), frames.end());
+        if (frames.empty()) return false;
+
+        sf::Texture frame;
+        if (!frame.loadFromFile(frames.front())) return false;
+        frame.setSmooth(true);
+        sf::Music audio;
+        const auto audioPath = folder / "audio.ogg";
+        const bool hasAudio = fs::is_regular_file(audioPath, error) && audio.openFromFile(audioPath);
+        if (hasAudio) audio.setVolume(100.f);
+
+        const float duration = static_cast<float>(frames.size()) / fps;
+        const float fadeDuration = std::min(.5f, duration / 2.f);
+        std::size_t loaded = 0;
+        float previousTime = 0.f;
+        window_.setMouseCursorVisible(false);
+        window_.clear(sf::Color::Black);
+        imageFit(frame, 0, 0, W, H);
+        window_.display();
+        sf::Clock timer;
+        if (hasAudio) audio.play();
+
+        bool skip = false;
+        while (window_.isOpen() && !skip) {
+            while (auto event = window_.pollEvent()) {
+                if (event->is<sf::Event::Closed>()) window_.close();
+                else if (auto* resized = event->getIf<sf::Event::Resized>()) ajustarViewport(resized->size);
+                else if (auto* key = event->getIf<sf::Event::KeyPressed>()) {
+                    if (key->code == sf::Keyboard::Key::Escape || key->code == sf::Keyboard::Key::Enter)
+                        skip = true;
+                }
+            }
+            if (!window_.isOpen() || skip) break;
+            float time = timer.getElapsedTime().asSeconds();
+            // O audio serve de referencia enquanto estiver em reproducao.
+            if (hasAudio && audio.getStatus() == sf::SoundSource::Status::Playing)
+                time = audio.getPlayingOffset().asSeconds();
+            time = std::max(previousTime, time);
+            previousTime = time;
+            if (time >= duration || timer.getElapsedTime().asSeconds() >= duration + 1.f) break;
+
+            const auto index = std::min(frames.size() - 1, static_cast<std::size_t>(time * fps));
+            if (index != loaded) {
+                if (!frame.loadFromFile(frames[index])) break;
+                frame.setSmooth(true);
+                loaded = index;
+            }
+            const float opacity = std::clamp((duration - time) / fadeDuration, 0.f, 1.f);
+            if (hasAudio) audio.setVolume(100.f * opacity);
+            window_.clear(sf::Color::Black);
+            imageFit(frame, 0, 0, W, H);
+            box(0, 0, W, H, sf::Color(0, 0, 0, static_cast<std::uint8_t>(255.f * (1.f - opacity))));
+            window_.display();
+        }
+        audio.stop();
+        if (window_.isOpen()) window_.setMouseCursorVisible(true);
+        return true;
+    }
+
     void loadAudio() {
         namespace fs = std::filesystem;
         menuMusic_.stop();
