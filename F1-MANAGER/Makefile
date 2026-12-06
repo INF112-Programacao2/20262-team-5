@@ -1,6 +1,6 @@
 
 # Mercedes F1 Manager - CLI e GUI Dear ImGui + SFML 3
-# O comando make continua compilando o modo interativo de terminal.
+# O comando make compila o modo headless.
 
 CXX := g++
 CPPFLAGS := -Iinclude
@@ -19,18 +19,19 @@ BUILD_DIR := build
 BIN_DIR := bin
 
 CLI_MAIN := $(SRC_DIR)/main_headless.cpp
-BATCH_MAIN ?= $(SRC_DIR)/main_batch.cpp
 GUI_MAIN := $(SRC_DIR)/main_gui.cpp
 
 CLI_APP := $(BIN_DIR)/f1_manager
-BATCH_APP := $(BIN_DIR)/f1_manager_headless
 GUI_APP := $(BIN_DIR)/f1_manager_gui
+
+MODE ?= season
+SEED ?= 42
+INPUT ?=
 
 MAIN_SRCS := $(wildcard $(SRC_DIR)/main*.cpp)
 CORE_SRCS := $(filter-out $(MAIN_SRCS),$(wildcard $(SRC_DIR)/*.cpp))
 CORE_OBJS := $(patsubst %.cpp,$(BUILD_DIR)/%.o,$(CORE_SRCS))
 CLI_OBJ := $(BUILD_DIR)/$(CLI_MAIN:.cpp=.o)
-BATCH_OBJ := $(BUILD_DIR)/$(BATCH_MAIN:.cpp=.o)
 GUI_OBJ := $(BUILD_DIR)/$(GUI_MAIN:.cpp=.o)
 
 # ImGui e ImGui-SFML ficam isolados: nao entram no CLI nem nos testes.
@@ -92,8 +93,7 @@ $(BUILD_DIR)/src/%.o: $(SRC_DIR)/%.cpp
 
 cli: $(CLI_APP)
 
-run: $(CLI_APP)
-	@./$(CLI_APP)
+run: run-headless
 
 run-cli: run
 
@@ -103,23 +103,14 @@ gui: deps-gui
 run-gui: gui
 	@./$(GUI_APP)
 
-ifneq ($(wildcard $(BATCH_MAIN)),)
+headless: $(CLI_APP)
 
-$(BATCH_APP): $(BATCH_OBJ) $(CORE_OBJS)
-	@mkdir -p $(dir $@)
-	$(CXX) $(LDFLAGS) $^ $(LDLIBS) -o $@
-
-headless: $(BATCH_APP)
-
-run-headless: $(BATCH_APP)
-	@./$(BATCH_APP)
-
+run-headless: headless
+	@mkdir -p in-out/input in-out/output
+ifeq ($(strip $(INPUT)),)
+	@./$(CLI_APP) --mode "$(MODE)" --seed "$(SEED)"
 else
-
-headless run-headless:
-	@echo "Modo batch ainda nao integrado. Configure BATCH_MAIN no Makefile."
-	@exit 1
-
+	@./$(CLI_APP) --input "$(INPUT)" --seed "$(SEED)"
 endif
 
 $(BIN_DIR)/teste_%: $(TEST_DIR)/teste_%.cpp $(CORE_OBJS)
@@ -143,15 +134,15 @@ auditar-historico: $(BIN_DIR)/verificar_historico
 
 clean:
 	@rm -rf $(BUILD_DIR)
-	@rm -f $(CLI_APP) $(GUI_APP) $(BATCH_APP) $(TEST_BINS) $(TOOLS_BINS)
+	@rm -f $(CLI_APP) $(GUI_APP) $(TEST_BINS) $(TOOLS_BINS)
 
 help:
-	@echo "make / make run         - CLI interativo"
+	@echo "make / make run         - headless"
 	@echo "make gui / make run-gui - GUI ImGui + SFML 3"
 	@echo "make deps-gui           - instala codigo-fonte das dependencias GUI"
-	@echo "make headless           - compila batch quando integrado"
+	@echo "make headless           - compila headless"
 	@echo "make test               - compila e executa testes"
 	@echo "make importar-historico / make auditar-historico"
 
--include $(CORE_OBJS:.o=.d) $(CLI_OBJ:.o=.d) $(BATCH_OBJ:.o=.d) \
+-include $(CORE_OBJS:.o=.d) $(CLI_OBJ:.o=.d) \
          $(GUI_OBJ:.o=.d) $(IMGUI_OBJS:.o=.d)

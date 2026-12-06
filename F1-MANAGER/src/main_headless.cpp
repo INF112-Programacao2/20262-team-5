@@ -8,6 +8,8 @@
 #include "InteligenciaEstrategica.hpp"
 #include "MoralEquipe.hpp"
 #include "Gerador.hpp"
+#include "ConfiguracaoHeadless.hpp"
+#include <cstdlib>
 
 #include <algorithm>
 #include <cmath>
@@ -645,6 +647,9 @@ void contratarFuncionario(
             12, salario, 0.0
         );
 
+        while (mercedes.buscarFuncionario("F" + std::to_string(proximoId))) {
+            ++proximoId;
+        }
         const std::string id =
             "F" + std::to_string(proximoId);
 
@@ -1384,33 +1389,42 @@ int selecionarComando(
 // EXECUCAO PRINCIPAL
 // ==========================================
 
-int main() {
+int executarHeadless(const ConfiguracaoHeadless& config) {
 
     //=======================================
     // CONSTRUCAO DO INPUT
     //=======================================
-
-    Gerador gerar;
-
-    std::ofstream criarInput;
-    if(!abrirArquivoSaida(criarInput, "in-out/input/input.txt")) return 1;
-
-    std::ofstream descricaoInput;
-    if(!abrirArquivoSaida(descricaoInput, "in-out/output/descricaoInput.txt")) return 1;
-
-    int resposta;
-    std::cout << "Digite:\n1. Simular um campeonato de 24 corridas\n2. Simular 20 acoes aleatorias.\n";
-    std::cin >> resposta;
-
-    if(resposta==1){
-        gerar.gerarSequencia(criarInput, descricaoInput);
-    }else{
-        gerar.gerarSequenciaAleatoria(criarInput, descricaoInput);
+    std::filesystem::create_directories("in-out/input");
+    std::filesystem::create_directories("in-out/output");
+    const std::string caminhoEntrada = config.modo == ModoHeadless::Arquivo
+        ? config.arquivoEntrada : "in-out/input/gerado.txt";
+    if (config.modo == ModoHeadless::Arquivo) {
+        if (!std::filesystem::is_regular_file(caminhoEntrada)) {
+            throw std::runtime_error("Arquivo de entrada inexistente: " + caminhoEntrada);
+        }
+        for (const auto& item : std::filesystem::directory_iterator("in-out/output")) {
+            if (std::filesystem::equivalent(caminhoEntrada, item.path())) {
+                throw std::runtime_error("A entrada nao pode ser um arquivo de saida.");
+            }
+        }
     }
-    
-
-    if(!fecharArquivoSaida(criarInput, "in-out/input/input.txt")) return 1;
-    if(!fecharArquivoSaida(descricaoInput, "in-out/descricaoInput/descricaoInput.txt")) return 1;
+    std::srand(config.semente);
+    Gerador gerar;
+    std::ofstream descricaoInput;
+    if (!abrirArquivoSaida(descricaoInput, "in-out/output/descricaoInput.txt")) return 1;
+    if (config.modo != ModoHeadless::Arquivo) {
+        std::ofstream criarInput;
+        if (!abrirArquivoSaida(criarInput, caminhoEntrada)) return 1;
+        if (config.modo == ModoHeadless::Temporada) {
+            gerar.gerarSequencia(criarInput, descricaoInput);
+        } else {
+            gerar.gerarSequenciaAleatoria(criarInput, descricaoInput);
+        }
+        if (!fecharArquivoSaida(criarInput, caminhoEntrada)) return 1;
+    } else {
+        descricaoInput << "Entrada fornecida: " << caminhoEntrada << '\n';
+    }
+    if (!fecharArquivoSaida(descricaoInput, "in-out/output/descricaoInput.txt")) return 1;
 
     //=======================================
     // FIM DA CONSTRUCAO DO INPUT
@@ -1418,7 +1432,7 @@ int main() {
 
     //Abertura de arquivos
     std::ifstream input;
-    if(!abrirArquivoEntrada(input, "in-out/input/input.txt")) return 1;
+    if(!abrirArquivoEntrada(input, caminhoEntrada)) return 1;
 
     std::ofstream feedback;
     if(!abrirArquivoSaida(feedback, "in-out/output/feedback.txt")) return 1;
@@ -1455,7 +1469,7 @@ int main() {
 
         campeonato.carregarDadosPredefinidos();
 
-        SimuladorDesempenho simulador;
+        SimuladorDesempenho simulador(config.semente);
         EvolucaoMercedes evolucao;
         MoralEquipe moral(campeonato);
 
@@ -1480,6 +1494,7 @@ int main() {
         std::vector<std::string> contratados;
 
         int proximoIdFuncionario = 1;
+        restaurarIdsFuncionarios(campeonato, contratados, proximoIdFuncionario);
 
         feedback
             << "Bem-vindo ao F1 Manager!\n"
@@ -2033,6 +2048,9 @@ int main() {
             }
         }
 
+        if (config.modo == ModoHeadless::Temporada && !campeonato.temporadaFinalizada()) {
+            throw std::runtime_error("A temporada nao foi concluida.");
+        }
         feedback
             << "Programa encerrado. "
             << "Dados de gerenciamento podem ser salvos pelo menu." << std::endl;
@@ -2046,7 +2064,7 @@ int main() {
     }
 
     //Fechamento de arquivos
-    if(!fecharArquivoEntrada(input, "in-out/input/input.txt")) return 1;
+    if(!fecharArquivoEntrada(input, caminhoEntrada)) return 1;
     if(!fecharArquivoSaida(feedback, "in-out/output/feedback.txt")) return 1;
     if(!fecharArquivoSaida(calendario, "in-out/output/calendario.txt")) return 1;
     if(!fecharArquivoSaida(resultado, "in-out/output/resultado.txt")) return 1;
@@ -2059,4 +2077,18 @@ int main() {
     if(!fecharArquivoSaida(relatorio, "in-out/output/relatorio.txt")) return 1;
 
     return 0;
+}
+
+int main(int argc, char* argv[]) {
+    try {
+        const auto config = ConfiguracaoHeadless::lerArgumentos(argc, argv);
+        if (config.exibirAjuda) {
+            ConfiguracaoHeadless::mostrarAjuda();
+            return 0;
+        }
+        return executarHeadless(config);
+    } catch (const std::exception& erro) {
+        std::cerr << "Erro: " << erro.what() << '\n';
+        return 1;
+    }
 }

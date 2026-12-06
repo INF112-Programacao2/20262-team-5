@@ -87,17 +87,15 @@ void Gerador::registrarFuncionario(std::ofstream& input, std::ofstream& descrica
 }
 
 void Gerador::gerarSequencia(std::ofstream& input, std::ofstream& descricaoInput){
-    srand(time(0));
     int n;
     int n1;
     int rodada = 0;
     int enumeracao = 1;
     bool voltar = false;
 
+    //CONTRATACAO DE 4 FUNCIONARIOS ANTES DE SIMULAR
     while(rodada < 26){
 
-        /*
-        CONTRATACAO DE 4 FUNCIONARIOS PARA A EQUIPE - COMO JA ESTAO CONTRATADOS, NAO PODE RODAR        
         if(rodada==0){
             for(int i=0; i<4; i++){
                 input << 3 << std::endl;
@@ -105,14 +103,14 @@ void Gerador::gerarSequencia(std::ofstream& input, std::ofstream& descricaoInput
                 descricaoInput << "Abrir PILOTOS, FUNCIONARIOS E MORAL\n";
                 input << 1 << std::endl;
                 descricaoInput << "Contratar funcionario selecionado\n";
-                input << (i+1) << std::endl;
-                registrarFuncionario(input, descricaoInput, (i+1));
+                n = gerarNumero(1, 4);
+                input << n << std::endl;
+                registrarFuncionario(input, descricaoInput, n);
                 input << 0 << std::endl;
                 descricaoInput << "Voltar" << std::endl;
                 enumeracao++;
             }
         }
-        */
 
         //ABERTURA DO CALENDARIO ANTES DE SIMULAR - E NA RODADA 12
         if(rodada==0 || rodada==12){
@@ -178,12 +176,12 @@ void Gerador::gerarSequencia(std::ofstream& input, std::ofstream& descricaoInput
             }else{
                 descricaoInput << "Kimi Antonelli escolhido" << std::endl;
             }
-            n1 = gerarNumero(1, 4);
+            n1 = gerarNumero(1, 3);
             input << n1 << std::endl;
             descricaoInput << "Pneu 1 escolhido: " << n1 << std::endl;
-            n = gerarNumero(1, 4);
+            n = gerarNumero(1, 3);
             while(n == n1){ //variavel auxiliar usada para que os 2 pneus sejam diferentes
-                n = gerarNumero(1, 4);
+                n = gerarNumero(1, 3);
             }
             input << n << std::endl;
             descricaoInput << "Pneu 2 escolhido: " << n << std::endl;
@@ -268,12 +266,12 @@ void Gerador::gerarSequencia(std::ofstream& input, std::ofstream& descricaoInput
 }
 
 void Gerador::gerarSequenciaAleatoria(std::ofstream& input, std::ofstream& descricaoInput){
-    srand(time(0)); //iniciar o tempo para aleatorizar por completo
     int enumeracao = 1; //variavel que conta as acoes feitas
     bool voltar = false; //variavel auxiliar para algumas tarefas que envolvem repeticao
     std::string especialidade; //variavel auxiliar para adicionar alguns funcionarios
     int n1; //varial auxiliar para gerar 2 numeros diferentes
 
+    bool gpPendente = true;
     while(enumeracao <= 20){ //O programa ira rodar aleatoriamente 20x - como nao ha nenhum padra, levaria muito tempo ate chegar ao fim do campeonato
         int n = gerarNumero(1, 6);
         input << n << std::endl;
@@ -284,6 +282,10 @@ void Gerador::gerarSequenciaAleatoria(std::ofstream& input, std::ofstream& descr
             case 1:
                 descricaoInput << "Abrir CAMPEONATO E CALENDARIO\n";
                 n = gerarNumero(1, 6);
+                if (n == 3 && gpPendente) n = 2;
+                if (n == 2 && !gpPendente) n = 3;
+                if (n == 2) gpPendente = false;
+                else if (n == 3) gpPendente = true;
                 input << n << std::endl;
                 switch(n){
                     case 0:
@@ -405,7 +407,7 @@ void Gerador::gerarSequenciaAleatoria(std::ofstream& input, std::ofstream& descr
             break;
             case 3:
                 descricaoInput << "Abrir PILOTOS, FUNCIONARIOS E MORAL\n";
-                n = gerarNumero(2, 5); //como nao ha como contratar funcionarios extras, a funcao eh omitida (comeca do 2)
+                n = gerarNumero(1, 5);
                 input << n << std::endl;
                 switch(n){
                     case 0:
@@ -468,7 +470,7 @@ void Gerador::gerarSequenciaAleatoria(std::ofstream& input, std::ofstream& descr
             break;
             case 5:
                 descricaoInput << "Abrir ESTRATEGIA E SIMULACAO" << std::endl;
-                n = gerarNumero(1, 3);
+                n = gpPendente ? gerarNumero(1, 2) : 2;
                 input << n << std::endl;
                 switch(n){
                     case 0:
@@ -483,12 +485,12 @@ void Gerador::gerarSequenciaAleatoria(std::ofstream& input, std::ofstream& descr
                         }else{
                             descricaoInput << "Kimi Antonelli escolhido" << std::endl;
                         }
-                        n1 = gerarNumero(1, 4);
+                        n1 = gerarNumero(1, 3);
                         input << n1 << std::endl;
                         descricaoInput << "Pneu 1 escolhido: " << n1 << std::endl;
-                        n = gerarNumero(1, 4);
+                        n = gerarNumero(1, 3);
                         while(n == n1){ //variavel auxiliar usada para que os 2 pneus sejam diferentes
-                            n = gerarNumero(1, 4);
+                            n = gerarNumero(1, 3);
                         }
                         input << n << std::endl;
                         descricaoInput << "Pneu 2 escolhido: " << n << std::endl;
