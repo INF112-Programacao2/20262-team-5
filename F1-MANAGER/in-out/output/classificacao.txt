@@ -1,13 +1,13 @@
 ===== CONSTRUTORES =====
- 1. Alpine             |    0 pts | 0 vitorias
- 2. Aston Martin       |    0 pts | 0 vitorias
- 3. Audi               |    0 pts | 0 vitorias
- 4. Cadillac           |    0 pts | 0 vitorias
- 5. Ferrari            |    0 pts | 0 vitorias
- 6. Haas               |    0 pts | 0 vitorias
- 7. McLaren            |    0 pts | 0 vitorias
- 8. Mercedes           |    0 pts | 0 vitorias
- 9. Racing Bulls       |    0 pts | 0 vitorias
-10. Red Bull           |    0 pts | 0 vitorias
-11. Williams           |    0 pts | 0 vitorias
+ 1. McLaren            |   37 pts | 1 vitorias
+ 2. Ferrari            |   33 pts | 0 vitorias
+ 3. Mercedes           |   14 pts | 0 vitorias
+ 4. Aston Martin       |    8 pts | 0 vitorias
+ 5. Williams           |    8 pts | 0 vitorias
+ 6. Audi               |    1 pts | 0 vitorias
+ 7. Alpine             |    0 pts | 0 vitorias
+ 8. Cadillac           |    0 pts | 0 vitorias
+ 9. Haas               |    0 pts | 0 vitorias
+10. Racing Bulls       |    0 pts | 0 vitorias
+11. Red Bull           |    0 pts | 0 vitorias
 

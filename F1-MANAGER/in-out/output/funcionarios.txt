@@ -1,16 +1,8 @@
-===== MORAL DA MERCEDES =====
-George Russell: 65/100 (Estavel) | bonus teorico: 0.71
-Kimi Antonelli: 65/100 (Estavel) | bonus teorico: 0.71
-Funcionarios:
-  Kelvyn Caetano (Engenheiro): 72/100 (Estavel)
-  Pedro Henrique (Mecanico): 72/100 (Estavel)
-  Pedro Silva (Estrategista): 72/100 (Estavel)
-  Gabriel Drummond (Engenheiro): 72/100 (Estavel)
-Media dos funcionarios: 72.00/100
-Reuniao de equipe: R$ 125000.00 (uma vez por etapa, antes do GP).
-A moral ajusta o bonus estrategico dentro dos limites do simulador.
-
 ===== FUNCIONARIOS MERCEDES =====
+Kelvyn Caetano (Engenheiro) | ID F1 | salario 35000 | impacto 2
+Pedro Henrique (Mecanico) | ID F2 | salario 25000 | impacto 4.4
+Pedro Silva (Estrategista) | ID F3 | salario 30000 | impacto 3.5
+Gabriel Drummond (Engenheiro) | ID F4 | salario 35000 | impacto 2
 Total de funcionarios: 4
 Folha salarial total (pilotos + funcionarios): 145000
 Bonus estrategico: 1.05

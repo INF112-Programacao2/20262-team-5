@@ -24,6 +24,7 @@
 #include <iomanip>
 #include <iostream>
 #include <map>
+#include <limits>
 #include <memory>
 #include <sstream>
 #include <stdexcept>
@@ -40,8 +41,8 @@ constexpr unsigned WINDOW_HEIGHT = 800u;
 constexpr float W = 1920.f;
 constexpr float H = 1080.f;
 constexpr float PI = 3.14159265358979323846f;
-constexpr float TRANSITION_OUT = .24f;
-constexpr float TRANSITION_IN = .30f;
+constexpr float TRANSITION_OUT = .08f;
+constexpr float TRANSITION_IN = .42f;
 const sf::Color BLACK(8, 13, 19);
 const sf::Color BORDER(73, 77, 88);
 const sf::Color TEAL(0, 181, 164);
@@ -143,16 +144,17 @@ public:
                 else if (auto* resized = event->getIf<sf::Event::Resized>()) {
                     ajustarViewport(resized->size);
                 } else if (auto* key = event->getIf<sf::Event::KeyPressed>()) {
+                    if (raceOpen_ && dialog_ == Dialog::None) {
+                        if (key->code == sf::Keyboard::Key::Escape) closeRace();
+                        else if (key->code == sf::Keyboard::Key::M) toggleEngineAudio();
+                        continue;
+                    }
                     if (dialog_ == Dialog::None && focus_ < 0) {
                         if (key->code == sf::Keyboard::Key::M) { toggleRaceAudio(); continue; }
                         if (key->code == sf::Keyboard::Key::N) { changeMusic(1); continue; }
                         if (key->code == sf::Keyboard::Key::B) { changeMusic(-1); continue; }
                         if (key->code == sf::Keyboard::Key::F7) { adjustMusicVolume(-10.f); continue; }
                         if (key->code == sf::Keyboard::Key::F8) { adjustMusicVolume(10.f); continue; }
-                    }
-                    if (raceOpen_ && dialog_ == Dialog::None) {
-                        if (key->code == sf::Keyboard::Key::Escape) closeRace();
-                        continue;
                     }
                     if (page_ == Page::Team && phase_ == Phase::Idle && dialog_ == Dialog::None) {
                         if (key->code == sf::Keyboard::Key::Left || key->code == sf::Keyboard::Key::Right) {
@@ -241,6 +243,12 @@ private:
     int raceLaps_ = 0;
     bool raceOpen_ = false, raceSkipped_ = false;
     sf::Clock raceClock_;
+    sf::Music raceAudio_;
+    bool raceMuted_ = false, resumeRadio_ = false;
+    std::string raceWeather_, raceCountry_;
+    std::vector<std::filesystem::path> raceFrames_;
+    sf::Texture raceFrame_;
+    std::size_t raceFrameIndex_ = std::numeric_limits<std::size_t>::max();
     struct MusicTrack {
         std::filesystem::path path;
         float start = 0.f;
@@ -277,7 +285,6 @@ private:
     std::array<bool, 2> portraitsOk_{};
     bool backdropOk_ = false;
     std::map<std::string, std::unique_ptr<sf::Texture>> emblems_;
-    std::map<std::string, std::unique_ptr<sf::Texture>> flags_;
     sf::Texture track_;
     bool trackOk_ = false;
     Campeonato championship_;
@@ -578,17 +585,6 @@ private:
         for(std::size_t i=0;i<menuIcons.size();++i)
             navIconsOk_[i]=navIcons_[i].loadFromFile(
                 std::string("assets/icons/nav/")+menuIcons[i]+".png");
-        for (std::size_t i = 0; i < championship_.quantidadeEtapas(); ++i) {
-            const auto country = championship_.getCorrida(i).getCircuito().getPais();
-            if (flags_.count(country)) continue;
-            std::string path = country;
-            for (char& c : path) if (c == ' ') c = '_';
-            auto texture = std::make_unique<sf::Texture>();
-            if ((std::filesystem::exists("assets/flags/round/" + countryCode(country) + ".png") &&
-                texture->loadFromFile("assets/flags/round/" + countryCode(country) + ".png")) ||
-                texture->loadFromFile("assets/flags/" + path + ".png"))
-                flags_.emplace(country, std::move(texture));
-        }
     }
 
     void collectStaffIds() {
@@ -610,7 +606,7 @@ private:
         const float delta = std::clamp(dt, 0.f, .08f);
         elapsed_ += delta;
         introElapsed_ = std::min(1.8f, introElapsed_ + delta);
-        updateMusic(delta);
+        if (!raceOpen_) updateMusic(delta);
         contractPanelSlide_ = std::min(1.f, contractPanelSlide_ + delta * 5.f);
         if (staffSlide_ < 1.f) {
             staffSlide_ = std::min(1.f, staffSlide_ + delta / .36f);
@@ -745,27 +741,44 @@ private:
         }
     }
     void flag(const std::string& country,float x,float y,float size) {
-        const auto code = countryCode(country);
-        const auto it = flags_.find(country);
-        const sf::Texture* texture = it == flags_.end() ? nullptr : it->second.get();
-        if (!texture) texture = assets_.bandeira(code);
-        if (!texture) texture = assets_.carregar("flags/round/" + code + ".png");
-        if (!texture) texture = assets_.carregar("flags/round/" + slug(code) + ".png");
-        sf::CircleShape circle(size/2.f, 64);
-        circle.setPosition({x,y});
-        circle.setOutlineThickness(1.f);
-        circle.setOutlineColor(sf::Color(210,230,235,160));
-        if (texture) {
-            circle.setTexture(texture,true);
-            const auto z=texture->getSize();
-            const int side=static_cast<int>(std::min(z.x,z.y));
-            if (side>0) circle.setTextureRect(sf::IntRect({(static_cast<int>(z.x)-side)/2,(static_cast<int>(z.y)-side)/2},{side,side}));
-            window_.draw(circle);
-        } else {
-            circle.setFillColor(sf::Color(15,109,99));
-            window_.draw(circle);
-            label(code.substr(0,2),x+size*.19f,y+size*.22f,static_cast<unsigned>(size*.42f),WHITE,true);
+        const auto code=countryCode(country);
+        const auto roundPath="flags/round/"+code+".png";
+        const auto lowerPath="flags/round/"+slug(code)+".png";
+        const sf::Texture* texture=nullptr;
+        for(const auto& path : {roundPath,lowerPath}) {
+            if(std::filesystem::is_regular_file("assets/"+path)) {
+                texture=assets_.carregar(path);
+                if(texture) break;
+            }
         }
+        // A imagem circular pronta conserva seu canal alfa e suas proporcoes.
+        if(texture) {
+            imageFit(*texture,x,y,size,size);
+            return;
+        }
+        sf::CircleShape circle(size/2.f,64);
+        circle.setPosition({x,y});
+        circle.setFillColor(sf::Color(26,38,46));
+        circle.setOutlineThickness(1.f);
+        circle.setOutlineColor(sf::Color(196,204,211,110));
+        window_.draw(circle);
+        auto name=country;
+        std::replace(name.begin(),name.end(),' ','_');
+        const auto path="flags/"+name+".png";
+        if(std::filesystem::is_regular_file("assets/"+path)) {
+            if(const auto* rectangular=assets_.carregar(path)) {
+                const float side=size*.68f;
+                imageFit(*rectangular,x+(size-side)/2,y+(size-side)/2,side,side);
+                return;
+            }
+        }
+        const auto& font=customHeading_?heading_:body_;
+        sf::Text abbreviation(font,code.substr(0,2),static_cast<unsigned>(size*.38f));
+        abbreviation.setFillColor(WHITE);
+        const auto bounds=abbreviation.getLocalBounds();
+        abbreviation.setPosition({x+(size-bounds.size.x)/2-bounds.position.x,
+                                  y+(size-bounds.size.y)/2-bounds.position.y});
+        window_.draw(abbreviation);
     }
     void progress(float x,float y,float w,float ratio,sf::Color color=TEAL) {
         box(x,y,w,8,sf::Color(48,66,76));
@@ -1064,6 +1077,8 @@ private:
     void openRace(const Corrida& gp,const std::map<std::string,int>& grid) {
         raceEntries_.clear();
         auto circuit=gp.getCircuito(); raceCircuit_=circuit.getNome(); raceLaps_=gp.getQtdVoltas();
+        raceCountry_=circuit.getPais();
+        raceWeather_=climate(gp.getClima());
         const auto ranking=championship_.calcularClassificacao();
         int index=0;
         for(const auto& result:gp.getResultados()) {
@@ -1087,96 +1102,182 @@ private:
             return a.time<b.time;
         });
         if(raceEntries_.empty()) return;
-        raceOpen_=true; raceSkipped_=false; raceClock_.restart();
+        prepareRaceMedia();
+        raceOpen_=true;
+        raceSkipped_=false;
+        raceClock_.restart();
+        std::error_code audioError;
+        if (std::filesystem::is_regular_file("assets/videos/race/audio.ogg",audioError) &&
+            raceAudio_.openFromFile("assets/videos/race/audio.ogg")) {
+            raceAudio_.setVolume(raceMuted_ ? 0.f : 85.f);
+            raceAudio_.play();
+        }
+    }
+    void prepareRaceMedia() {
+        namespace fs=std::filesystem;
+        raceAudio_.stop();
+        raceMuted_=muted_;
+        resumeRadio_=menuMusic_.getStatus()==sf::SoundSource::Status::Playing;
+        if (resumeRadio_) menuMusic_.pause();
+        raceFrames_.clear();
+        raceFrameIndex_=std::numeric_limits<std::size_t>::max();
+        std::error_code error;
+        for (fs::directory_iterator it("assets/videos/race/frames",error),end;
+             !error && it!=end; it.increment(error)) {
+            const auto name=it->path().filename().string();
+            if (name.rfind("frame_",0)==0 && it->path().extension()==".jpg")
+                raceFrames_.push_back(it->path());
+        }
+        std::sort(raceFrames_.begin(),raceFrames_.end());
+        if (!raceFrames_.empty() && raceFrame_.loadFromFile(raceFrames_.front())) {
+            raceFrame_.setSmooth(true);
+            raceFrameIndex_=0;
+        }
+    }
+    void toggleEngineAudio() {
+        raceMuted_=!raceMuted_;
+        raceAudio_.setVolume(raceMuted_?0.f:85.f);
     }
     void closeRace() {
+        raceAudio_.stop();
         raceOpen_=false;
+        if (resumeRadio_) menuMusic_.play();
+        resumeRadio_=false;
     }
-    // Marcador com o emblema original da equipe, sem rotacao do logotipo.
-    void raceMarker(sf::Vector2f p,const RaceEntry& entry) {
-        const auto color=teamColor(entry.team);
-        if(entry.team=="Mercedes") disc(p.x,p.y,24.f,sf::Color(0,181,164,65));
-        disc(p.x,p.y,18.f,color);
-        disc(p.x,p.y,15.5f,sf::Color(12,19,25));
-        const auto it=emblems_.find(entry.team);
-        if(it!=emblems_.end()) imageFit(*it->second,p.x-13,p.y-13,26,26);
-        else badge(entry.team,p.x-13,p.y-13,26);
-        label(entry.code,p.x+19,p.y-10,13,WHITE,true);
+    void drawRaceVideo(float seconds) {
+        box(0,0,W,H,BLACK);
+        if (!raceFrames_.empty()) {
+            const auto index=std::min(raceFrames_.size()-1,
+                static_cast<std::size_t>(seconds*30.f));
+            if (index!=raceFrameIndex_ && raceFrame_.loadFromFile(raceFrames_[index])) {
+                raceFrame_.setSmooth(true);
+                raceFrameIndex_=index;
+            }
+        }
+        if (raceFrameIndex_!=std::numeric_limits<std::size_t>::max()) {
+            imageCover(raceFrame_,0,0,W,H);
+        } else {
+            const auto bg=backgrounds_.find("race");
+            if (bg!=backgrounds_.end())
+                if (const auto* texture=assets_.fundo(bg->second))
+                    imageCover(*texture,0,0,W,H);
+        }
+        box(0,0,W,H,sf::Color(5,9,14,38));
+    }
+    void raceGlass(float x,float y,float w,float h) {
+        rounded(x,y,w,h,22,sf::Color(8,13,19,218),sf::Color(220,232,239,55));
+    }
+    void racePortrait(const RaceEntry& entry,float x,float y,float w,float h,float reveal) {
+        const auto code=driverCode(entry.id);
+        const sf::Texture* photo=code.empty()?nullptr:assets_.piloto(code);
+        if (!photo && entry.id=="63" && portraitsOk_[0]) photo=&portraits_[0];
+        if (!photo && entry.id=="12" && portraitsOk_[1]) photo=&portraits_[1];
+        if (!photo || reveal<=0.f) return;
+        const auto size=photo->getSize();
+        if (!size.x || !size.y) return;
+        int ch=std::max(1,static_cast<int>(size.y*.48f));
+        int cw=std::max(1,static_cast<int>(ch*w/h));
+        if (cw>static_cast<int>(size.x)) {
+            cw=static_cast<int>(size.x);
+            ch=std::max(1,static_cast<int>(cw*h/w));
+        }
+        const float scale=std::min(w/cw,h/ch);
+        const float shift=(1.f-reveal)*h*.55f;
+        const int visible=std::clamp(static_cast<int>((h-shift)/scale),1,ch);
+        sf::Sprite sprite(*photo);
+        sprite.setTextureRect(sf::IntRect({(static_cast<int>(size.x)-cw)/2,0},{cw,visible}));
+        sprite.setScale({scale,scale});
+        sprite.setPosition({x+(w-cw*scale)/2.f,y+shift});
+        sprite.setColor(sf::Color(255,255,255,static_cast<std::uint8_t>(255.f*reveal)));
+        window_.draw(sprite);
+    }
+    struct LiveRaceRow { std::size_t index; float rank; };
+    std::vector<LiveRaceRow> raceOrder(float t) const {
+        std::vector<LiveRaceRow> rows;
+        const float ease=t*t*(3.f-2.f*t);
+        for (std::size_t i=0;i<raceEntries_.size();++i) {
+            const float initial=static_cast<float>(raceEntries_[i].grid);
+            rows.push_back({i,initial+(static_cast<float>(i)-initial)*ease});
+        }
+        std::stable_sort(rows.begin(),rows.end(),[](const auto& a,const auto& b){return a.rank<b.rank;});
+        return rows;
+    }
+    std::string racePosition(const RaceEntry& entry,std::size_t rank,bool done) const {
+        if (!done) return "P"+std::to_string(rank+1);
+        if (entry.disqualified) return "DSQ";
+        if (!entry.finished) return "DNF";
+        return "P"+std::to_string(entry.position);
+    }
+    void racePilotPanel(const std::string& id,const std::vector<LiveRaceRow>& rows,
+                        float x,bool right,float seconds,bool done) {
+        constexpr float y=856.f,w=548.f,h=194.f;
+        for (std::size_t i=0;i<rows.size();++i) {
+            const auto& entry=raceEntries_[rows[i].index];
+            if (entry.id!=id) continue;
+            raceGlass(x,y,w,h);
+            const float portraitX=right?x+w-170.f:x+12.f;
+            const float textX=right?x+24.f:x+192.f;
+            const float a=done?1.f:std::clamp((seconds-(right?.13f:0.f))/.8f,0.f,1.f);
+            racePortrait(entry,portraitX,y+8.f,158.f,h-16.f,1.f-std::pow(1.f-a,3.f));
+            label(entry.name,textX,y+18.f,26,WHITE,true);
+            label("MERCEDES  /  #"+entry.id,textX,y+57.f,17,TEAL,true);
+            label(racePosition(entry,i,done),textX,y+91.f,48,WHITE,true);
+            if (done) label(std::to_string(entry.points)+" PTS",textX+130.f,y+112.f,22,SOFT,true);
+            else softText("REPLAY",textX+130.f,y+112.f,19);
+            flag(driverCountry(driverCode(entry.id)),textX+270.f,y+59.f,28.f);
+            return;
+        }
     }
     void raceControl() {
-        actions_.clear();box(0,0,W,H,sf::Color(12,17,23));
-        const auto bg=backgrounds_.find("race");
-        if(bg!=backgrounds_.end()) if(const auto* tex=assets_.fundo(bg->second)) {
-            imageCover(*tex,0,0,W,H);box(0,0,W,H,sf::Color(5,10,16,120));
-        }
-        const float t=raceSkipped_?1.f:std::clamp(raceClock_.getElapsedTime().asSeconds()/5.f,0.f,1.f);
+        actions_.clear();
+        const float seconds=raceSkipped_?5.f:std::min(5.f,raceClock_.getElapsedTime().asSeconds());
+        const float t=seconds/5.f;
         const bool done=t>=1.f;
-        label("RACE CONTROL",55,28,43,WHITE,true);
-        label(raceCircuit_,58,87,28,TEAL,true);
-        label(done?"BANDEIRADA / RESULTADO OFICIAL":"REPLAY ILUSTRATIVO / 5 SEGUNDOS",58,130,19,SOFT);
-        card(50,185,1220,745,sf::Color(12,22,29,205));
-        label("VISAO DO CIRCUITO",85,205,25,WHITE,true);
-        card(1290,185,580,845,sf::Color(17,24,30,235));
-        // O PNG do circuito nao possui coordenadas de trajetoria. O replay usa um mapa esquematico.
-        const std::array<sf::Vector2f,19> track={{{200,740},{145,650},{150,490},{240,390},
-            {420,400},{550,310},{680,300},{740,380},{675,480},{750,545},
-            {900,425},{1050,435},{1150,550},{1100,650},{935,675},{760,810},
-            {510,830},{320,795},{200,740}}};
-        std::array<float,18> lengths{}; float total=0.f;
-        for(std::size_t i=0;i<lengths.size();++i) {
-            lengths[i]=std::hypot(track[i+1].x-track[i].x,track[i+1].y-track[i].y);total+=lengths[i];
-        }
-        for(int pass=0;pass<2;++pass) for(std::size_t i=0;i<lengths.size();++i) {
-            const auto color=pass==0?sf::Color(105,121,130):sf::Color(39,49,56);
-            const float width=pass==0?44.f:35.f;
-            const auto a=track[i], b=track[i+1];
-            sf::RectangleShape segment({lengths[i],width});
-            segment.setOrigin({0.f,width/2});segment.setPosition(a);
-            segment.setRotation(sf::degrees(std::atan2(b.y-a.y,b.x-a.x)*180.f/PI));
-            segment.setFillColor(color);window_.draw(segment);
-            disc(a.x,a.y,width/2,color);
-        }
-        // Mapa real do GP como referencia visual; os deslocamentos abaixo nao sao telemetria.
-        drawCircuit(raceCircuit_,540,510,220,130);
-        label("REPLAY ESQUEMATICO  /  RESULTADO REAL",85,875,17,SOFT);
+        if (done && raceAudio_.getStatus()!=sf::SoundSource::Status::Stopped) raceAudio_.stop();
+        drawRaceVideo(seconds);
+        const auto rows=raceOrder(t);
+
+        // Placar lateral compacto: o centro permanece livre para o video.
+        raceGlass(28,28,354,804);
+        label("RACE CONTROL",48,43,25,WHITE,true);
+        label(shortText(raceCircuit_,20),48,81,21,TEAL,true);
         const int lap=done?raceLaps_:std::min(raceLaps_,1+static_cast<int>(t*raceLaps_));
-        label("VOLTA "+std::to_string(lap)+" / "+std::to_string(raceLaps_),900,205,24,WHITE,true);
-        struct Live {std::size_t index; float distance;};
-        std::vector<Live> live;
-        for(std::size_t i=0;i<raceEntries_.size();++i) {
-            const auto& entry=raceEntries_[i];
-            const float rank=(1.f-t)*entry.grid+t*static_cast<float>(i);
-            const float distance=t*total*2.5f-rank*39.f;
-            live.push_back({i,distance});
+        label("VOLTA "+std::to_string(lap)+" / "+std::to_string(raceLaps_),48,116,20,WHITE,true);
+        progress(48,151,314,t);
+        softText("POS       PILOTO",48,173,15);
+        softText(done?"PTS":"ORDEM",296,173,15);
+        for (std::size_t i=0;i<rows.size() && i<22;++i) {
+            const auto& entry=raceEntries_[rows[i].index];
+            const float y=205.f+i*27.5f;
+            if (entry.team=="Mercedes") rounded(39,y-2,332,26,6,sf::Color(0,181,164,65));
+            label(racePosition(entry,i,done),48,y,16,WHITE,true);
+            box(101,y+3,3,18,teamColor(entry.team));
+            badge(entry.team,113,y,21);
+            label(entry.code,147,y,17,WHITE,true);
+            if (done) label(std::to_string(entry.points),308,y,17,WHITE,true);
+            else if (i==0) label("LIDER",285,y,15,TEAL,true);
         }
-        std::stable_sort(live.begin(),live.end(),[](const Live& a,const Live& b){return a.distance>b.distance;});
-        for(const auto& item:live) {
-            const auto& entry=raceEntries_[item.index];
-            if(done && (!entry.finished||entry.disqualified)) continue;
-            float distance=std::fmod(item.distance,total);if(distance<0) distance+=total;
-            std::size_t segment=0;while(segment+1<lengths.size()&&distance>lengths[segment]) distance-=lengths[segment++];
-            const auto a=track[segment],b=track[segment+1];
-            const float dx=(b.x-a.x)/lengths[segment],dy=(b.y-a.y)/lengths[segment];
-            const float lane=(static_cast<int>(item.index%3)-1)*8.f;
-            sf::Vector2f p={a.x+dx*distance-dy*lane,a.y+dy*distance+dx*lane};
-            raceMarker(p,entry);
-        }
-        label("CLASSIFICACAO",1315,205,28,WHITE,true);
-        for(std::size_t i=0;i<live.size()&&i<22;++i) {
-            const auto& entry=raceEntries_[live[i].index];const float y=263.f+i*32.f;
-            if(entry.team=="Mercedes") rounded(1305,y,550,29,8,sf::Color(0,85,77,200));
-            box(1310,y+3,5,23,teamColor(entry.team));
-            const std::string pos=done?(entry.disqualified?"DSQ":!entry.finished?"DNF":std::to_string(entry.position)):std::to_string(i+1);
-            label(pos,1324,y+1,17,WHITE,true);
-            if(const auto it=emblems_.find(entry.team);it!=emblems_.end()) imageFit(*it->second,1380,y+2,28,25);
-            else badge(entry.team,1380,y+2,25);
-            label(entry.code,1420,y+1,17,WHITE,true);
-            label(shortText(entry.name,19),1490,y+1,17,WHITE);
-            if(done) label(std::to_string(entry.points)+" PTS",1765,y+1,16,SOFT);
-        }
-        progress(55,950,1210,t);
-        button(done?"VOLTAR AO GP":"PULAR ANIMACAO",55,975,390,60,[this,done]{if(done) closeRace();else raceSkipped_=true;},true);
-        button(muted_?"ATIVAR SOM":"MUTAR SOM",465,975,250,60,[this]{toggleRaceAudio();});
+
+        raceGlass(1520,28,372,238);
+        label("GRAND PRIX",1543,45,25,WHITE,true);
+        flag(raceCountry_,1831,42,36);
+        softText("CLIMA",1543,94,15);
+        label(raceWeather_,1543,117,22,WHITE,true);
+        softText(done?"RESULTADO OFICIAL":"REPLAY ILUSTRATIVO",1543,170,16);
+        progress(1543,208,326,t);
+        label(std::to_string(static_cast<int>(t*100.f))+"%",1543,222,15,SOFT);
+
+        // Tracado original do GP, sem marcadores ou trajetorias artificiais.
+        raceGlass(1520,284,372,270);
+        label("CIRCUITO",1543,301,21,WHITE,true);
+        drawCircuit(raceCircuit_,1550,350,310,178);
+
+        racePilotPanel("63",rows,28,false,seconds,done);
+        racePilotPanel("12",rows,1344,true,seconds,done);
+        raceGlass(720,944,480,106);
+        button(done?"VOLTAR AO GP":"PULAR REPLAY",738,970,262,55,
+               [this,done]{if(done) closeRace();else {raceSkipped_=true;raceAudio_.stop();}},true);
+        button(raceMuted_?"SOM OFF":"SOM ON",1012,970,170,55,[this]{toggleEngineAudio();});
     }
     void advance() {
         action([this] {
@@ -1353,14 +1454,10 @@ private:
     }
     void card(float x,float y,float w,float h,sf::Color fill=sf::Color(24,25,34,218)) {
         if(w<=4.f || h<=4.f) return;
-        const float r=std::min(22.f,std::min(w,h)/4.f);
-        rounded(x,y+4.f,w,h,r,sf::Color(0,0,0,48));
-        
-        // Borda fina e vidro escuro translucido, preservando o fundo da pagina.
-        // A borda e desenhada separadamente para nao clarear todo o painel.
-        rounded(x+1.f,y+1.f,w-2.f,h-2.f,std::max(0.f,r-1.f),
-            sf::Color(fill.r,fill.g,fill.b,static_cast<std::uint8_t>(190)),sf::Color(205,222,230,85));
-        rounded(x+12.f,y+3.f,w-24.f,2.f,1.f,sf::Color(255,255,255,35));
+        const float r=std::min(14.f,std::min(w,h)/4.f);
+        // Borda discreta e superficie escura para destacar o conteudo.
+        rounded(x,y,w,h,r,sf::Color(fill.r,fill.g,fill.b,std::max(fill.a,static_cast<std::uint8_t>(220))),
+                sf::Color(125,145,155,55));
     }
     void tinyLabel(const std::string& str,float x,float y) {label(str,x,y,13,SOFT,true);}
     void chrome() {
@@ -1527,18 +1624,20 @@ private:
         button("CLASSIFICACAO COMPLETA",50,910,535,38,[this]{changePage(Page::Standings);});
         card(625,520,630,440); label("PROXIMO GRANDE PREMIO",645,540,25,WHITE,true);
         if(const Corrida* gp=championship_.getCorridaAtual()){
-            auto c=gp->getCircuito();flag(c.getPais(),1160,590,65);
+            auto c=gp->getCircuito();circuitPhoto(c.getNome(),645,585,585,245);box(645,585,585,245,sf::Color(5,12,19,145));flag(c.getPais(),1160,590,65);
             label(shortText(c.getNome(),30),650,595,29,WHITE,true);
             softText(c.getPais()+" / "+gp->getData(),650,645,19);
             label(std::to_string(gp->getQtdVoltas())+" VOLTAS",650,720,33,TEAL,true);
-            drawCircuit(c.getNome(),960,670,265,200);
+            drawCircuit(c.getNome(),965,690,245,120);
             button("PREPARAR CORRIDA",650,895,580,48,[this]{changePage(Page::Race);},true);
         }else label("TEMPORADA ENCERRADA",650,640,26,WHITE,true);
         card(1275,100,615,500);label("PROXIMOS EVENTOS",1298,123,27,WHITE,true);
         for(std::size_t i=0;i<6&&championship_.getEtapaAtual()+i<championship_.quantidadeEtapas();++i){
             const auto& gp=championship_.getCorrida(championship_.getEtapaAtual()+i);auto c=gp.getCircuito();
-            const float y=179+i*65.f;flag(c.getPais(),1300,y+6,44);
-            label(shortText(c.getNome(),31),1360,y+3,20,WHITE,true);softText(gp.getData(),1360,y+29,15);
+            const float y=179+i*65.f;
+            circuitPhoto(c.getNome(),1300,y+3,94,52);
+            flag(c.getPais(),1405,y+10,35);
+            label(shortText(c.getNome(),28),1452,y+3,20,WHITE,true);softText(gp.getData(),1452,y+29,15);
             line(1298,y+59,1865,y+59,1,BORDER);
             actions_.push_back({sf::FloatRect({1298.f,y},{565.f,59.f}),[this]{changePage(Page::Calendar);}});
         }
@@ -1554,70 +1653,91 @@ private:
         try { return std::stoi(date.substr(offset,2)); }
         catch(const std::exception&) { return fallback; }
     }
+    // Fotografias locais: os nomes correspondem aos arquivos do pacote de assets.
+    void circuitPhoto(const std::string& name,float x,float y,float w,float h) {
+        static const std::map<std::string,std::string> files={
+            {"Albert Park","albert-park-circuit"},{"Shanghai","shanghai-international-circuit"},
+            {"Suzuka","suzuka-circuit"},{"Miami","miami-international-autodrome"},
+            {"Gilles Villeneuve","circuit-gilles-villeneuve"},{"Monaco","circuit-de-monaco"},
+            {"Barcelona","circuit-de-barcelona-catalunya"},{"Red Bull Ring","red-bull-ring"},
+            {"Silverstone","silverstone-circuit"},{"Spa-Francorchamps","spa-francorchamps"},
+            {"Hungaroring","hungaroring"},{"Zandvoort","zandvoort-circuit"},{"Monza","monza-circuit"},
+            {"Baku","baku-city-circuit"},{"Marina Bay","marina-bay-street-circuit"},
+            {"COTA","circuit-of-the-americas"},{"Hermanos Rodriguez","autodromo-hermanos-rodriguez"},
+            {"Interlagos","interlagos-circuit"},{"Las Vegas","las-vegas-street-circuit"},
+            {"Lusail","lusail-international-circuit"},{"Yas Marina","yas-marina-circuit"},
+            {"Madrid","madring"},{"Madring","madring"},{"Sepang","sepang-international-circuit"}
+        };
+        const auto it=files.find(name);
+        if(it!=files.end()) {
+            const auto path="circuit_photos/"+it->second+".jpg";
+            if(std::filesystem::is_regular_file("assets/"+path))
+                if(const auto* photo=assets_.carregar(path)) {imageCover(*photo,x,y,w,h);return;}
+        }
+        box(x,y,w,h,sf::Color(23,39,49));
+        drawCircuit(name,x+w*.18f,y+h*.12f,w*.64f,h*.76f);
+    }
     void calendar() {
-        pageHeading("TEMPORADA / CARREIRA", "CALENDARIO", "Agenda mensal de Grandes Premios");
+        pageHeading("TEMPORADA / CARREIRA", "RACE CALENDAR", "Explore os circuitos e acompanhe os proximos Grandes Premios.");
         const auto total=championship_.quantidadeEtapas();
         const auto current=championship_.getEtapaAtual();
         std::size_t completed=0;
         for(std::size_t i=0;i<total;++i)
             if(championship_.getCorrida(i).getEstado()==EstadoCorrida::FINALIZADA) ++completed;
-        const int year=championship_.getTemporada();
-        const auto* next=championship_.getCorridaAtual();
-        if(calendarPage_<0) calendarPage_=next?calendarPart(next->getData(),5,1)-1:11;
-        calendarPage_=std::clamp(calendarPage_,0,11);
-        const int month=calendarPage_+1;
-        const std::array<const char*,12> months={"JANEIRO","FEVEREIRO","MARCO","ABRIL","MAIO","JUNHO","JULHO","AGOSTO","SETEMBRO","OUTUBRO","NOVEMBRO","DEZEMBRO"};
-        const std::array<const char*,7> weekdays={"SEG","TER","QUA","QUI","SEX","SAB","DOM"};
-        const std::array<int,12> days={31,28,31,30,31,30,31,31,30,31,30,31};
-        const bool leap=year%4==0&&(year%100!=0||year%400==0);
-        const int count=days[calendarPage_]+(month==2&&leap?1:0);
-        // Zeller: converte o primeiro dia do mes para semana iniciada na segunda.
-        const int m=month<3?month+12:month, y=month<3?year-1:year;
-        const int offset=(1+13*(m+1)/5+y+y/4-y/100+y/400+5)%7;
-        card(320,275,1090,665,sf::Color(15,24,34,225));
-        button("<",340,291,70,48,[this]{--calendarPage_;},false,!seasonRunning_&&month>1);
-        label(std::string(months[calendarPage_])+" "+std::to_string(year),435,296,31,WHITE,true);
-        button(">",1320,291,70,48,[this]{++calendarPage_;},false,!seasonRunning_&&month<12);
-        for(int i=0;i<7;++i) label(weekdays[i],365+i*150.f,355,18,SOFT,true);
-        for(int day=1;day<=count;++day) {
-            const int cell=offset+day-1;
-            const float x=340.f+(cell%7)*150.f, yy=390.f+(cell/7)*88.f;
-            std::size_t gpIndex=total;
-            for(std::size_t i=0;i<total;++i) {
-                const auto date=championship_.getCorrida(i).getData();
-                if(calendarPart(date,5,0)==month&&calendarPart(date,8,0)==day) {gpIndex=i;break;}
-            }
-            const bool event=gpIndex<total;
-            const bool finished=event&&championship_.getCorrida(gpIndex).getEstado()==EstadoCorrida::FINALIZADA;
-            const bool active=event&&gpIndex==current&&!finished;
-            rounded(x,yy,142,80,9,active?sf::Color(0,105,95):event?sf::Color(38,61,70):sf::Color(34,42,53,190),active?TEAL:sf::Color(80,100,110,75));
-            label(std::to_string(day),x+9,yy+5,19,event?WHITE:SOFT,true);
-            if(event) {
-                auto circuit=championship_.getCorrida(gpIndex).getCircuito();
-                flag(circuit.getPais(),x+99,yy+5,34);
-                label(shortText(circuit.getNome(),12),x+9,yy+33,14,WHITE,true);
-                label(finished?"CONCLUIDO":active?"PROXIMO GP":"GP",x+9,yy+57,12,finished||active?TEAL:SOFT);
-            }
+        if(!total) {label("SEM EVENTOS",340,300,30,WHITE,true);return;}
+        if(calendarPage_<0) calendarPage_=static_cast<int>(std::min(current,total-1));
+        calendarPage_=std::clamp(calendarPage_,0,static_cast<int>(total-1));
+        const auto selected=static_cast<std::size_t>(calendarPage_);
+        const auto& gp=championship_.getCorrida(selected);
+        auto c=gp.getCircuito();
+        const bool finished=gp.getEstado()==EstadoCorrida::FINALIZADA;
+        const bool active=selected==current&&!finished;
+        card(320,275,1125,390,sf::Color(13,22,30));
+        circuitPhoto(c.getNome(),326,281,1113,378);
+        for(int i=0;i<48;++i) {
+            const float t=static_cast<float>(i)/47.f;
+            box(326,281+i*378.f/48.f,1113,378.f/48.f+1.f,sf::Color(5,12,19,static_cast<std::uint8_t>(55+185*t)));
         }
-        card(1430,275,445,665,sf::Color(15,24,34,230));
-        label("TEMPORADA",1452,300,27,WHITE,true);
-        label(std::to_string(completed)+" / "+std::to_string(total)+" GPs",1452,355,30,TEAL,true);
-        progress(1452,405,395,total?static_cast<float>(completed)/total:0.f);
-        label("PROXIMO EVENTO",1452,460,20,SOFT,true);
-        if(next) {
-            auto circuit=next->getCircuito();
-            flag(circuit.getPais(),1452,503,60);
-            label(shortText(circuit.getNome(),20),1525,510,23,WHITE,true);
-            label(next->getData(),1525,548,18,SOFT);
-            drawCircuit(circuit.getNome(),1480,590,345,170);
-        } else label("TEMPORADA ENCERRADA",1452,510,20,WHITE,true);
-        button(seasonRunning_?"PARAR SIMULACAO":"SIMULAR TEMPORADA",1452,805,400,58,[this]{
+        rounded(350,303,220,38,12,sf::Color(8,22,27,225));
+        label(active?"UP NEXT":finished?"GP CONCLUIDO":"ROUND "+std::to_string(selected+1),365,311,17,TEAL,true);
+        flag(c.getPais(),1340,301,65);
+        label(shortText(c.getNome(),35),352,470,45,WHITE,true);
+        label(c.getPais()+"  /  "+gp.getData(),355,536,23,WHITE);
+        label(std::to_string(gp.getQtdVoltas())+" VOLTAS",355,581,25,TEAL,true);
+        button(active?"PREPARAR GP":"IR PARA PROXIMO GP",1000,590,405,48,[this]{
+            if(static_cast<std::size_t>(calendarPage_)==championship_.getEtapaAtual()) changePage(Page::Race);
+            else calendarPage_=-1;
+        },true,!seasonRunning_&&!championship_.temporadaFinalizada());
+        card(1465,275,410,390,sf::Color(15,24,34,235));
+        label("TEMPORADA",1487,298,22,WHITE,true);
+        label(std::to_string(completed)+" / "+std::to_string(total),1487,337,36,TEAL,true);
+        progress(1487,395,365,static_cast<float>(completed)/total);
+        drawCircuit(c.getNome(),1490,420,360,145);
+        button(seasonRunning_?"PARAR SIMULACAO":"SIMULAR TEMPORADA",1485,590,370,48,[this]{
             seasonRunning_=!seasonRunning_;seasonDelay_=0.f;
             status_=seasonRunning_?"SIMULANDO TEMPORADA":"SIMULACAO PAUSADA";
         },true,seasonRunning_||!championship_.temporadaFinalizada());
-        button("CENTRAL DE CORRIDAS",320,960,330,47,[this]{changePage(Page::Race);},false,!seasonRunning_&&!championship_.temporadaFinalizada());
-        button("CLASSIFICACAO",665,960,270,47,[this]{changePage(Page::Standings);},false,!seasonRunning_);
-        button("MES DO PROXIMO GP",1430,960,445,47,[this]{calendarPage_=-1;},false,!seasonRunning_);
+        label("EVENTOS DA TEMPORADA",322,686,26,WHITE,true);
+        button("<",1660,680,95,44,[this]{calendarPage_=std::max(0,calendarPage_-4);},false,!seasonRunning_&&selected>0);
+        button(">",1770,680,105,44,[this,total]{calendarPage_=std::min(static_cast<int>(total-1),calendarPage_+4);},false,!seasonRunning_&&selected+1<total);
+        const auto start=std::min(selected,total>4?total-4:std::size_t(0));
+        for(std::size_t i=0;i<4&&start+i<total;++i) {
+            const auto idx=start+i;const auto& event=championship_.getCorrida(idx);auto circuit=event.getCircuito();
+            const float x=320+i*393.f;
+            const bool done=event.getEstado()==EstadoCorrida::FINALIZADA;
+            rounded(x,740,375,210,16,sf::Color(17,27,35),idx==selected?TEAL:sf::Color(90,105,115,90));
+            circuitPhoto(circuit.getNome(),x+7,747,361,100);
+            box(x+7,747,361,100,sf::Color(0,0,0,35));
+            flag(circuit.getPais(),x+316,756,38);
+            label("ROUND "+std::to_string(idx+1),x+14,857,14,TEAL,true);
+            label(shortText(circuit.getNome(),24),x+14,880,21,WHITE,true);
+            label(event.getData(),x+14,916,16,SOFT);
+            label(done?"FINALIZADO":idx==current?"UP NEXT":"GP",x+237,916,14,done||idx==current?TEAL:SOFT,true);
+            if(!seasonRunning_) actions_.push_back({sf::FloatRect({x,740.f},{375.f,210.f}),[this,idx]{calendarPage_=static_cast<int>(idx);}});
+        }
+        button("PROXIMO GP",320,964,260,42,[this]{calendarPage_=-1;},false,!seasonRunning_);
+        button("CENTRAL DE CORRIDAS",595,964,340,42,[this]{changePage(Page::Race);},false,!seasonRunning_&&!championship_.temporadaFinalizada());
+        button("CLASSIFICACAO",950,964,280,42,[this]{changePage(Page::Standings);},false,!seasonRunning_);
     }
     void race() {
         pageHeading("CENTRO ESPORTIVO / BOX", "CENTRAL DE CORRIDAS", "Prepare compostos, escolha a parada e simule o proximo GP.");
@@ -1763,29 +1883,7 @@ private:
     }
 
     void staffFlag(float x,float y,float size) {
-        const auto it = flags_.find("Brasil");
-        const sf::Texture* texture = it == flags_.end() ? nullptr : it->second.get();
-        if (!texture) texture = assets_.carregar("flags/round/BR.png");
-        if (!texture) texture = assets_.carregar("flags/round/br.png");
-        sf::CircleShape circle(size/2.f,64);
-        circle.setPosition({x,y});
-        circle.setOutlineColor(sf::Color(220,235,235,170));
-        circle.setOutlineThickness(1.f);
-        if (texture) {
-            flag("Brasil",x,y,size);
-        } else {
-            // Simbolo simplificado para quando o asset estiver ausente.
-            circle.setFillColor(sf::Color(0,151,57));
-            window_.draw(circle);
-            sf::ConvexShape diamond(4);
-            diamond.setPoint(0,{x+size*.1f,y+size*.5f});
-            diamond.setPoint(1,{x+size*.5f,y+size*.23f});
-            diamond.setPoint(2,{x+size*.9f,y+size*.5f});
-            diamond.setPoint(3,{x+size*.5f,y+size*.77f});
-            diamond.setFillColor(sf::Color(255,223,0));
-            window_.draw(diamond);
-            disc(x+size*.5f,y+size*.5f,size*.17f,sf::Color(0,39,118));
-        }
+        flag("Brasil",x,y,size);
     }
 
     void drawStaffCard(const Funcionario& person,float x,float y) {
@@ -2231,48 +2329,7 @@ private:
         button(loading?"CARREGAR":"SAIR",968,627,274,65,[this,loading]{
             dialog_=Dialog::None;if(loading)load();else window_.close();},true);
     }
-    void transitionStrip(float left, float right, float tilt, sf::Color color) {
-        sf::ConvexShape strip(4);
-        strip.setPoint(0, {left + tilt, 0.f});
-        strip.setPoint(1, {right + tilt, 0.f});
-        strip.setPoint(2, {right - tilt, H});
-        strip.setPoint(3, {left - tilt, H});
-        strip.setFillColor(color);
-        window_.draw(strip);
-    }
-
-    void drawTransition() {
-        if (phase_ == Phase::Idle) return;
-
-        const bool leaving = phase_ == Phase::Out;
-        const float duration = leaving ? TRANSITION_OUT : TRANSITION_IN;
-        const float t = std::clamp(transition_ / duration, 0.f, 1.f);
-        const float tilt = 150.f;
-        const float glow = 120.f;
-        const float margin = tilt + glow + 8.f;
-        // A cortina cobre a tela antes da troca de pagina e segue na mesma direcao.
-        const float edge = -margin + (W + 2.f * margin) * t;
-        const sf::Color curtain(9, 22, 28);
-        if (leaving) {
-            transitionStrip(-2.f * W, edge, tilt, curtain);
-        } else {
-            transitionStrip(edge, 3.f * W, tilt, curtain);
-        }
-
-        // Faixas translúcidas formam um brilho suave sem texturas externas.
-        constexpr int bands = 40;
-        const float width = 2.f * glow / bands;
-        for (int i = 0; i < bands; ++i) {
-            const float offset = -glow + (i + .5f) * width;
-            const float strength = std::max(0.f, 1.f - std::abs(offset) / glow);
-            const auto alpha = static_cast<std::uint8_t>(130.f * strength * strength);
-            transitionStrip(edge - glow + i * width,
-                            edge - glow + (i + 1) * width + .2f,
-                            tilt, sf::Color(0, 210, 190, alpha));
-        }
-        transitionStrip(edge - 5.f, edge + 5.f, tilt, sf::Color(0, 210, 190, 210));
-        transitionStrip(edge - 1.5f, edge + 1.5f, tilt, sf::Color(194, 255, 246, 235));
-    }
+    // Transicao cinematografica com paineis que fecham e abrem suavemente.
     void render() {
         actions_.clear();window_.clear(BLACK);
         if(raceOpen_ && dialog_==Dialog::None) { raceControl();window_.display();return; }
@@ -2306,6 +2363,14 @@ private:
             }
         }
         if(page_!=Page::Home){chrome();header();sidebar();}
+        const sf::View normalView=window_.getView();
+        if(phase_==Phase::In && page_!=Page::Home) {
+            const float t=std::clamp(transition_/TRANSITION_IN,0.f,1.f);
+            const float offset=20.f*std::pow(1.f-t,3.f);
+            sf::View moving=normalView;
+            moving.move({0.f,-offset});
+            window_.setView(moving);
+        }
         switch(page_){
             case Page::Home:home();break;
             case Page::Calendar:calendar();break;
@@ -2320,10 +2385,11 @@ private:
             case Page::Reports:reports();break;
             case Page::Count:break;
         }
+        window_.setView(normalView);
         if(page_!=Page::Home)footer();
         drawTeamDetails();
         if (dialog_ == Dialog::None && introElapsed_ >= 1.8f) drawMusicNotice();
-        drawDialog();drawTransition();
+        drawDialog();
         if (introElapsed_ < 1.8f) {
             const float opacity = std::clamp((1.8f-introElapsed_)/.55f,0.f,1.f);
             const auto alpha = static_cast<std::uint8_t>(255.f*opacity);

@@ -32,8 +32,8 @@ Nenhum GP foi concluido.
 
 ========== GARAGEM E EVOLUCAO DOS CARROS ==========
 George Russell - Mercedes 2026
-  Desempenho: 91.50 | Condicao: 100.00%
-  Motor: 93.00 | Freio: 91.00 | Suspensao: 91.00 | Chassi: 90.00
+  Desempenho: 91.93 | Condicao: 100.00%
+  Motor: 93.00 | Freio: 91.00 | Suspensao: 91.00 | Chassi: 92.16
 Kimi Antonelli - Mercedes 2026
   Desempenho: 91.50 | Condicao: 100.00%
   Motor: 93.00 | Freio: 91.00 | Suspensao: 91.00 | Chassi: 90.00
@@ -41,17 +41,17 @@ Indicadores de qualidade atuais; a variacao historica de cada componente exige s
 
 ========== FINANCEIRO ==========
 Orcamento inicial: R$ 100000000.00
-Saldo atual: R$ 99855000.00
+Saldo atual: R$ 99600000.00
 Receitas acumuladas: R$ 0.00
-Despesas acumuladas: R$ 145000.00
+Despesas acumuladas: R$ 400000.00
 Transacoes registradas: 1
-Gastos com melhorias: R$ 0.00
+Gastos com melhorias: R$ 400000.00
 Gastos com manutencao: R$ 0.00
-Folha salarial paga: R$ 145000.00
+Folha salarial paga: R$ 0.00
 Outras despesas: R$ 0.00
 
 ========== GASTOS POR DATA DE GP ==========
-GP 1 - Albert Park (2026-03-08): R$ 0.00
+GP 1 - Albert Park (2026-03-08): R$ 400000.00
 GP 2 - Shanghai (2026-03-22): R$ 0.00
 GP 3 - Suzuka (2026-04-05): R$ 0.00
 GP 4 - Sakhir (2026-04-19): R$ 0.00
@@ -75,7 +75,7 @@ GP 21 - Las Vegas (2026-11-08): R$ 0.00
 GP 22 - Lusail (2026-11-15): R$ 0.00
 GP 23 - Yas Marina (2026-11-22): R$ 0.00
 GP 24 - Portimao (2026-12-06): R$ 0.00
-Despesas sem data exata de GP: R$ 145000.00
+Despesas sem data exata de GP: R$ 0.00
 Observacao: esta secao relaciona transacoes pela data exata. Nao equivale ao custo total de participar de um GP.
 
 ========== PESSOAL E CONTRATOS ==========
@@ -87,6 +87,6 @@ Funcionarios: 4
   Piloto George Russell | Salario: R$ 10000.00 | Contrato: 12 ano(s)
   Piloto Kimi Antonelli | Salario: R$ 10000.00 | Contrato: 12 ano(s)
 Folha mensal: R$ 145000.00
-Saldo / folha mensal (sem outros custos e receitas): 688.66 meses
-Competencias de folha pagas: 1
+Saldo / folha mensal (sem outros custos e receitas): 686.90 meses
+Competencias de folha pagas: 0
 

@@ -1,0 +1,27 @@
+===== GARAGEM MERCEDES =====
+George Russell (#63)
+  Modelo: Mercedes 2026 | Desempenho: 91.50 | Condicao: 100.00%
+Kimi Antonelli (#12)
+  Modelo: Mercedes 2026 | Desempenho: 91.50 | Condicao: 100.00%
+
+===== GARAGEM MERCEDES =====
+George Russell (#63)
+  Modelo: Mercedes 2026 | Desempenho: 91.93 | Condicao: 100.00%
+Kimi Antonelli (#12)
+  Modelo: Mercedes 2026 | Desempenho: 91.50 | Condicao: 100.00%
+
+===== EVOLUCAO MERCEDES POR GP =====
+Nenhum snapshot registrado. Simule um GP para comecar.
+
+===== GARAGEM MERCEDES =====
+George Russell (#63)
+  Modelo: Mercedes 2026 | Desempenho: 89.89 | Condicao: 92.61%
+Kimi Antonelli (#12)
+  Modelo: Mercedes 2026 | Desempenho: 89.47 | Condicao: 92.61%
+
+===== GARAGEM MERCEDES =====
+George Russell (#63)
+  Modelo: Mercedes 2026 | Desempenho: 89.89 | Condicao: 92.61%
+Kimi Antonelli (#12)
+  Modelo: Mercedes 2026 | Desempenho: 89.89 | Condicao: 92.61%
+

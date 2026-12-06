@@ -1,0 +1,684 @@
+{
+  "drivers": {
+    "max-verstappen": {
+      "src": "images/drivers/max-verstappen.jpg",
+      "label": "Max Verstappen",
+      "title": "2024-08-25 Motorsport, Formel 1, Großer Preis der Niederlande 2024 STP 3973 by Stepro (medium crop).jpg",
+      "artist": "Steffen Prößdorf",
+      "license": "CC BY-SA 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:2024-08-25_Motorsport,_Formel_1,_Gro%C3%9Fer_Preis_der_Niederlande_2024_STP_3973_by_Stepro_(medium_crop).jpg"
+    },
+    "isack-hadjar": {
+      "src": "images/drivers/isack-hadjar.jpg",
+      "label": "Isack Hadjar",
+      "title": "Isack Hadjar at the Melbourne Walk during the 2026 Australian Grand Prix (028A8753) (cropped).jpg",
+      "artist": "Yu Chu Chin",
+      "license": "CC BY-SA 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Isack_Hadjar_at_the_Melbourne_Walk_during_the_2026_Australian_Grand_Prix_(028A8753)_(cropped).jpg"
+    },
+    "lewis-hamilton": {
+      "src": "images/drivers/lewis-hamilton.jpg",
+      "label": "Lewis Hamilton",
+      "title": "Prime Minister Keir Starmer meets Sir Lewis Hamilton (54566928382) (cropped).jpg",
+      "artist": "Picture by Lauren Hurley / No 10 Downing Street",
+      "license": "OGL 3",
+      "page": "https://commons.wikimedia.org/wiki/File:Prime_Minister_Keir_Starmer_meets_Sir_Lewis_Hamilton_(54566928382)_(cropped).jpg"
+    },
+    "charles-leclerc": {
+      "src": "images/drivers/charles-leclerc.jpg",
+      "label": "Charles Leclerc",
+      "title": "Charles Leclerc at the 2026 Cannes Film Festival (cropped).jpg",
+      "artist": "Gabriel Hutchinson",
+      "license": "CC BY-SA 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Charles_Leclerc_at_the_2026_Cannes_Film_Festival_(cropped).jpg"
+    },
+    "lando-norris": {
+      "src": "images/drivers/lando-norris.jpg",
+      "label": "Lando Norris",
+      "title": "2024-08-25 Motorsport, Formel 1, Großer Preis der Niederlande 2024 STP 3968 by Stepro (cropped2).jpg",
+      "artist": "Original: Steffen Prößdorf; Derivative work: Mb2437",
+      "license": "CC BY-SA 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:2024-08-25_Motorsport,_Formel_1,_Gro%C3%9Fer_Preis_der_Niederlande_2024_STP_3968_by_Stepro_(cropped2).jpg"
+    },
+    "oscar-piastri": {
+      "src": "images/drivers/oscar-piastri.jpg",
+      "label": "Oscar Piastri",
+      "title": "2026 Chinese GP - Oscar Piastri (cropped) (cropped).jpg",
+      "artist": "Liauzh",
+      "license": "CC BY 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:2026_Chinese_GP_-_Oscar_Piastri_(cropped)_(cropped).jpg"
+    },
+    "george-russell": {
+      "src": "images/drivers/george-russell.jpg",
+      "label": "George Russell",
+      "title": "KingsLeonSilverstne040724 (28 of 112) (53838006028) (cropped).jpg",
+      "artist": "Raph_PH",
+      "license": "CC BY 2.0",
+      "page": "https://commons.wikimedia.org/wiki/File:KingsLeonSilverstne040724_(28_of_112)_(53838006028)_(cropped).jpg"
+    },
+    "kimi-antonelli": {
+      "src": "images/drivers/kimi-antonelli.jpg",
+      "label": "Kimi Antonelli",
+      "title": "Kimi Antonelli at the 2025 US Grand Prix in Austin, TX (cropped).jpg",
+      "artist": "Kuyper",
+      "license": "CC BY-SA 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Kimi_Antonelli_at_the_2025_US_Grand_Prix_in_Austin,_TX_(cropped).jpg"
+    },
+    "fernando-alonso": {
+      "src": "images/drivers/fernando-alonso.jpg",
+      "label": "Fernando Alonso",
+      "title": "Alonso-68 (24710447098).jpg",
+      "artist": "United Autosports",
+      "license": "CC BY-SA 2.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Alonso-68_(24710447098).jpg"
+    },
+    "lance-stroll": {
+      "src": "images/drivers/lance-stroll.jpg",
+      "label": "Lance Stroll",
+      "title": "2025 Japan GP - Aston Martin - Lance Stroll - Fanzone Stage (cropped).jpg",
+      "artist": "Liauzh",
+      "license": "CC BY-SA 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:2025_Japan_GP_-_Aston_Martin_-_Lance_Stroll_-_Fanzone_Stage_(cropped).jpg"
+    },
+    "pierre-gasly": {
+      "src": "images/drivers/pierre-gasly.jpg",
+      "label": "Pierre Gasly",
+      "title": "Pierre Gasly 2017 Malaysia.jpg",
+      "artist": "Morio",
+      "license": "CC BY-SA 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Pierre_Gasly_2017_Malaysia.jpg"
+    },
+    "franco-colapinto": {
+      "src": "images/drivers/franco-colapinto.jpg",
+      "label": "Franco Colapinto",
+      "title": "Franco Colapinto at the Melbourne Walk during the 2026 Australian Grand Prix (028A8698) cropped.jpg",
+      "artist": "Yu Chu Chin",
+      "license": "CC BY-SA 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Franco_Colapinto_at_the_Melbourne_Walk_during_the_2026_Australian_Grand_Prix_(028A8698)_cropped.jpg"
+    },
+    "alexander-albon": {
+      "src": "images/drivers/alexander-albon.jpg",
+      "label": "Alexander Albon",
+      "title": "Alex Albon at the Melbourne Walk during the 2026 Australian Grand Prix (028A8626) (cropped).jpg",
+      "artist": "Yu Chu Chin",
+      "license": "CC BY-SA 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Alex_Albon_at_the_Melbourne_Walk_during_the_2026_Australian_Grand_Prix_(028A8626)_(cropped).jpg"
+    },
+    "carlos-sainz": {
+      "src": "images/drivers/carlos-sainz.jpg",
+      "label": "Carlos Sainz",
+      "title": "Carlos Sainz at the 83rd Venice FILM festival-9 (cropped).jpg",
+      "artist": "LucaFazPhoto",
+      "license": "CC BY-SA 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Carlos_Sainz_at_the_83rd_Venice_FILM_festival-9_(cropped).jpg"
+    },
+    "nico-hulkenberg": {
+      "src": "images/drivers/nico-hulkenberg.jpg",
+      "label": "Nico Hulkenberg",
+      "title": "2019 Formula One tests Barcelona, Hulkenberg (40287128313).jpg",
+      "artist": "Marc Alvarado",
+      "license": "CC BY-SA 2.0",
+      "page": "https://commons.wikimedia.org/wiki/File:2019_Formula_One_tests_Barcelona,_Hulkenberg_(40287128313).jpg"
+    },
+    "gabriel-bortoleto": {
+      "src": "images/drivers/gabriel-bortoleto.jpg",
+      "label": "Gabriel Bortoleto",
+      "title": "Gabriel Bortoleto at the Melbourne Walk during the 2026 Australian Grand Prix (028A8581) cropped.jpg",
+      "artist": "Yu Chu Chin",
+      "license": "CC BY-SA 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Gabriel_Bortoleto_at_the_Melbourne_Walk_during_the_2026_Australian_Grand_Prix_(028A8581)_cropped.jpg"
+    },
+    "liam-lawson": {
+      "src": "images/drivers/liam-lawson.jpg",
+      "label": "Liam Lawson",
+      "title": "Liam Lawson at the Red Bull Fan Zone – Crown Riverwalk, Melbourne (028A7795).jpg",
+      "artist": "Yu Chu Chin",
+      "license": "CC BY-SA 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Liam_Lawson_at_the_Red_Bull_Fan_Zone_%E2%80%93_Crown_Riverwalk,_Melbourne_(028A7795).jpg"
+    },
+    "arvid-lindblad": {
+      "src": "images/drivers/arvid-lindblad.jpg",
+      "label": "Arvid Lindblad",
+      "title": "Arvid Lindblad at the Red Bull Fan Zone – Crown Riverwalk, Melbourne (028A7869) (cropped).jpg",
+      "artist": "Yu Chu Chin",
+      "license": "CC BY-SA 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Arvid_Lindblad_at_the_Red_Bull_Fan_Zone_%E2%80%93_Crown_Riverwalk,_Melbourne_(028A7869)_(cropped).jpg"
+    },
+    "esteban-ocon": {
+      "src": "images/drivers/esteban-ocon.jpg",
+      "label": "Esteban Ocon",
+      "title": "Esteban Ocon 2024 Suzuka (cropped).jpg",
+      "artist": "Rrtb505050",
+      "license": "CC0",
+      "page": "https://commons.wikimedia.org/wiki/File:Esteban_Ocon_2024_Suzuka_(cropped).jpg"
+    },
+    "oliver-bearman": {
+      "src": "images/drivers/oliver-bearman.jpg",
+      "label": "Oliver Bearman",
+      "title": "2025 Japan GP - Haas - Oliver Bearman - Thursday (cropped).jpg",
+      "artist": "Liauzh",
+      "license": "CC BY-SA 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:2025_Japan_GP_-_Haas_-_Oliver_Bearman_-_Thursday_(cropped).jpg"
+    },
+    "sergio-perez": {
+      "src": "images/drivers/sergio-perez.jpg",
+      "label": "Sergio Perez",
+      "title": "Sergio Pérez 2019 (cropped).jpg",
+      "artist": "XaviYuahanda",
+      "license": "CC BY-SA 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Sergio_P%C3%A9rez_2019_(cropped).jpg"
+    },
+    "valtteri-bottas": {
+      "src": "images/drivers/valtteri-bottas.jpg",
+      "label": "Valtteri Bottas",
+      "title": "Valtteri Bottas at the 2026 Adelaide Motorsport Festival (028A7556).jpg",
+      "artist": "Yu Chu Chin",
+      "license": "CC BY-SA 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Valtteri_Bottas_at_the_2026_Adelaide_Motorsport_Festival_(028A7556).jpg"
+    }
+  },
+  "cars": {
+    "red-bull-racing": {
+      "src": "images/cars/red-bull-racing.jpg",
+      "label": "Red Bull RB22",
+      "title": "2026 Chinese GP - Red Bull - Max Verstappen - Qualifying.jpg",
+      "artist": "Liauzh",
+      "license": "CC BY 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:2026_Chinese_GP_-_Red_Bull_-_Max_Verstappen_-_Qualifying.jpg"
+    },
+    "ferrari": {
+      "src": "images/cars/ferrari.jpg",
+      "label": "Ferrari SF-26",
+      "title": "Ferrari SF-26.jpg",
+      "artist": "Rjcastillo",
+      "license": "CC BY-SA 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Ferrari_SF-26.jpg"
+    },
+    "mclaren": {
+      "src": "images/cars/mclaren.jpg",
+      "label": "McLaren MCL40",
+      "title": "2026 Chinese GP - McLaren - Lando Norris - FP1.jpg",
+      "artist": "Liauzh",
+      "license": "CC BY 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:2026_Chinese_GP_-_McLaren_-_Lando_Norris_-_FP1.jpg"
+    },
+    "mercedes": {
+      "src": "images/cars/mercedes.jpg",
+      "label": "Mercedes W17",
+      "title": "2026 Chinese GP - Mercedes - W17.jpg",
+      "artist": "Liauzh",
+      "license": "CC BY 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:2026_Chinese_GP_-_Mercedes_-_W17.jpg"
+    },
+    "aston-martin": {
+      "src": "images/cars/aston-martin.jpg",
+      "label": "Aston Martin AMR26",
+      "title": "2026 Chinese GP - Aston Martin - AMR26.jpg",
+      "artist": "Liauzh",
+      "license": "CC BY 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:2026_Chinese_GP_-_Aston_Martin_-_AMR26.jpg"
+    },
+    "alpine": {
+      "src": "images/cars/alpine.jpg",
+      "label": "Alpine A526",
+      "title": "2026 Chinese GP - Alpine - Franco Colapinto - Qualifying.jpg",
+      "artist": "Liauzh",
+      "license": "CC BY 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:2026_Chinese_GP_-_Alpine_-_Franco_Colapinto_-_Qualifying.jpg"
+    },
+    "williams": {
+      "src": "images/cars/williams.jpg",
+      "label": "Williams FW48",
+      "title": "2026 Chinese GP - Williams - Alex Albon - Qualifying.jpg",
+      "artist": "Liauzh",
+      "license": "CC BY 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:2026_Chinese_GP_-_Williams_-_Alex_Albon_-_Qualifying.jpg"
+    },
+    "haas": {
+      "src": "images/cars/haas.jpg",
+      "label": "Haas VF-26",
+      "title": "2026 Chinese GP - Haas - Oliver Bearman - Qualifying.jpg",
+      "artist": "Liauzh",
+      "license": "CC BY 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:2026_Chinese_GP_-_Haas_-_Oliver_Bearman_-_Qualifying.jpg"
+    },
+    "racing-bulls": {
+      "src": "images/cars/racing-bulls.jpg",
+      "label": "Racing Bulls VCARB 03",
+      "title": "2026 Chinese GP - Racing Bulls - Liam Lawson - Qualifying.jpg",
+      "artist": "Liauzh",
+      "license": "CC BY 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:2026_Chinese_GP_-_Racing_Bulls_-_Liam_Lawson_-_Qualifying.jpg"
+    },
+    "audi": {
+      "src": "images/cars/audi.jpg",
+      "label": "Audi R26",
+      "title": "2026 Chinese GP - Audi - R26.jpg",
+      "artist": "Liauzh",
+      "license": "CC BY 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:2026_Chinese_GP_-_Audi_-_R26.jpg"
+    },
+    "cadillac-f1": {
+      "src": "images/cars/cadillac-f1.jpg",
+      "label": "Cadillac MAC-26",
+      "title": "2026 Chinese GP - Cadillac - MAC-26.jpg",
+      "artist": "Liauzh",
+      "license": "CC BY 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:2026_Chinese_GP_-_Cadillac_-_MAC-26.jpg"
+    }
+  },
+  "circuits": {
+    "albert-park-circuit": {
+      "src": "images/circuits/albert-park-circuit.jpg",
+      "label": "Albert Park Circuit",
+      "title": "Melbourne Grand Prix Circuit, March 22, 2018 SkySat.jpg",
+      "artist": "Planet Labs, Inc.",
+      "license": "CC BY-SA 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Melbourne_Grand_Prix_Circuit,_March_22,_2018_SkySat.jpg"
+    },
+    "shanghai-international-circuit": {
+      "src": "images/circuits/shanghai-international-circuit.jpg",
+      "label": "Shanghai International Circuit",
+      "title": "Shanghai F1 Circui 01.jpg",
+      "artist": "Unknown",
+      "license": "CC BY-SA 2.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Shanghai_F1_Circui_01.jpg"
+    },
+    "suzuka-circuit": {
+      "src": "images/circuits/suzuka-circuit.jpg",
+      "label": "Suzuka Circuit",
+      "title": "Suzuka Circuit Aerial photograph 1987.jpg",
+      "artist": "国土交通省",
+      "license": "Attribution",
+      "page": "https://commons.wikimedia.org/wiki/File:Suzuka_Circuit_Aerial_photograph_1987.jpg"
+    },
+    "miami-international-autodrome": {
+      "src": "images/circuits/miami-international-autodrome.jpg",
+      "label": "Miami International Autodrome",
+      "title": "Start of the Porsche Sprint Challenge North America at the F1 Miami GP - 2022.jpg",
+      "artist": "USACJack",
+      "license": "CC BY-SA 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Start_of_the_Porsche_Sprint_Challenge_North_America_at_the_F1_Miami_GP_-_2022.jpg"
+    },
+    "circuit-gilles-villeneuve": {
+      "src": "images/circuits/circuit-gilles-villeneuve.jpg",
+      "label": "Circuit Gilles Villeneuve",
+      "title": "Circuit Gilles-Villeneuve, May 29, 2018 SkySat.jpg",
+      "artist": "Planet Labs, Inc.",
+      "license": "CC BY-SA 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Circuit_Gilles-Villeneuve,_May_29,_2018_SkySat.jpg"
+    },
+    "circuit-de-monaco": {
+      "src": "images/circuits/circuit-de-monaco.jpg",
+      "label": "Circuit de Monaco",
+      "title": "2005 Monaco GP2, Monaco Grand Prix Support Race, Monte Carlo, 21st May.jpg",
+      "artist": "Interceptor73",
+      "license": "CC BY 2.0",
+      "page": "https://commons.wikimedia.org/wiki/File:2005_Monaco_GP2,_Monaco_Grand_Prix_Support_Race,_Monte_Carlo,_21st_May.jpg"
+    },
+    "circuit-de-barcelona-catalunya": {
+      "src": "images/circuits/circuit-de-barcelona-catalunya.jpg",
+      "label": "Circuit de Barcelona-Catalunya",
+      "title": "Circuit de Barcelona-Catalunya, April 19, 2018 SkySat.jpg",
+      "artist": "Planet Labs, Inc.",
+      "license": "CC BY-SA 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Circuit_de_Barcelona-Catalunya,_April_19,_2018_SkySat.jpg"
+    },
+    "red-bull-ring": {
+      "src": "images/circuits/red-bull-ring.jpg",
+      "label": "Red Bull Ring",
+      "title": "Red Bull Ring, April 18, 2018 SkySat.jpg",
+      "artist": "Planet Labs, Inc.",
+      "license": "CC BY-SA 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Red_Bull_Ring,_April_18,_2018_SkySat.jpg"
+    },
+    "silverstone-circuit": {
+      "src": "images/circuits/silverstone-circuit.jpg",
+      "label": "Silverstone Circuit",
+      "title": "Silverstone Circuit, with Silverstone village behind, aerial 2017 - geograph.org.uk - 5436774.jpg",
+      "artist": "Chris",
+      "license": "CC BY-SA 2.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Silverstone_Circuit,_with_Silverstone_village_behind,_aerial_2017_-_geograph.org.uk_-_5436774.jpg"
+    },
+    "spa-francorchamps": {
+      "src": "images/circuits/spa-francorchamps.jpg",
+      "label": "Spa-Francorchamps",
+      "title": "2022 6 Hours of Spa-Francorchamps - Eau Rouge Corner stands.jpg",
+      "artist": "United Autosports",
+      "license": "CC BY-SA 2.0",
+      "page": "https://commons.wikimedia.org/wiki/File:2022_6_Hours_of_Spa-Francorchamps_-_Eau_Rouge_Corner_stands.jpg"
+    },
+    "hungaroring": {
+      "src": "images/circuits/hungaroring.jpg",
+      "label": "Hungaroring",
+      "title": "Hungaroring, April 28, 2018 SkySat.jpg",
+      "artist": "Planet Labs, Inc.",
+      "license": "CC BY-SA 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Hungaroring,_April_28,_2018_SkySat.jpg"
+    },
+    "zandvoort-circuit": {
+      "src": "images/circuits/zandvoort-circuit.jpg",
+      "label": "Zandvoort Circuit",
+      "title": "Circuit Park Zandvoort aerial photo.jpg",
+      "artist": "Quistnix",
+      "license": "CC BY-SA 3.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Circuit_Park_Zandvoort_aerial_photo.jpg"
+    },
+    "madring": {
+      "src": "images/circuits/madring.jpg",
+      "label": "Madring",
+      "title": "Circuito MADRING Sur.jpg",
+      "artist": "Fábio Alecrim",
+      "license": "CC BY 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Circuito_MADRING_Sur.jpg"
+    },
+    "baku-city-circuit": {
+      "src": "images/circuits/baku-city-circuit.jpg",
+      "label": "Baku City Circuit",
+      "title": "Baku City Circuit, April 9, 2018 SkySat.jpg",
+      "artist": "Planet Labs, Inc.",
+      "license": "CC BY-SA 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Baku_City_Circuit,_April_9,_2018_SkySat.jpg"
+    },
+    "marina-bay-street-circuit": {
+      "src": "images/circuits/marina-bay-street-circuit.jpg",
+      "label": "Marina Bay Street Circuit",
+      "title": "Marina Bay Street Circuit ^ Gardens by The Bay - panoramio.jpg",
+      "artist": "Ong Chi Hang",
+      "license": "CC BY-SA 3.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Marina_Bay_Street_Circuit_%5E_Gardens_by_The_Bay_-_panoramio.jpg"
+    },
+    "circuit-of-the-americas": {
+      "src": "images/circuits/circuit-of-the-americas.jpg",
+      "label": "Circuit of the Americas",
+      "title": "Circuit of the Americas aerial view from WN4430.jpg",
+      "artist": "Spheroidite",
+      "license": "CC0",
+      "page": "https://commons.wikimedia.org/wiki/File:Circuit_of_the_Americas_aerial_view_from_WN4430.jpg"
+    },
+    "interlagos-circuit": {
+      "src": "images/circuits/interlagos-circuit.jpg",
+      "label": "Interlagos Circuit",
+      "title": "Vista aérea del Autódromo José Carlos Pace 05.jpg",
+      "artist": "ProtoplasmaKid",
+      "license": "CC BY-SA 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Vista_a%C3%A9rea_del_Aut%C3%B3dromo_Jos%C3%A9_Carlos_Pace_05.jpg"
+    },
+    "yas-marina-circuit": {
+      "src": "images/circuits/yas-marina-circuit.jpg",
+      "label": "Yas Marina Circuit",
+      "title": "North Grandstand at the Yas Marina circuit in Abu Dhabi.jpg",
+      "artist": "TravelPhotosNL",
+      "license": "CC BY-SA 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:North_Grandstand_at_the_Yas_Marina_circuit_in_Abu_Dhabi.jpg"
+    },
+    "monza-circuit": {
+      "src": "images/circuits/monza-circuit.jpg",
+      "label": "Monza Circuit",
+      "title": "Fale F1 Monza 2004 161.jpg",
+      "artist": "Fabio Alessandro Locati",
+      "license": "CC BY-SA 3.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Fale_F1_Monza_2004_161.jpg"
+    },
+    "autodromo-hermanos-rodriguez": {
+      "src": "images/circuits/autodromo-hermanos-rodriguez.jpg",
+      "label": "Autódromo Hermanos Rodríguez",
+      "title": "Autódromo Hermanos Rodríguez, June 4, 2018 SkySat.jpg",
+      "artist": "Planet Labs, Inc.",
+      "license": "CC BY-SA 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Aut%C3%B3dromo_Hermanos_Rodr%C3%ADguez,_June_4,_2018_SkySat.jpg"
+    },
+    "las-vegas-street-circuit": {
+      "src": "images/circuits/las-vegas-street-circuit.jpg",
+      "label": "Las Vegas Street Circuit",
+      "title": "2024 Las Vegas Grand Prix at the Sphere - Friday, November 22, Orbi.jpg",
+      "artist": "Nascar9919",
+      "license": "CC BY 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:2024_Las_Vegas_Grand_Prix_at_the_Sphere_-_Friday,_November_22,_Orbi.jpg"
+    },
+    "lusail-international-circuit": {
+      "src": "images/circuits/lusail-international-circuit.jpg",
+      "label": "Lusail International Circuit",
+      "title": "Qatar GP 2021. Pol Espargaro y Stefan Bradl en carrera - 51079776027.jpg",
+      "artist": "Box Repsol",
+      "license": "CC BY 2.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Qatar_GP_2021._Pol_Espargaro_y_Stefan_Bradl_en_carrera_-_51079776027.jpg"
+    },
+    "sepang-international-circuit": {
+      "src": "images/circuits/sepang-international-circuit.jpg",
+      "label": "Sepang International Circuit",
+      "title": "Sepang International Circuit Grandstand Tower distance 2016 Malaysian GP.jpg",
+      "artist": "Morio",
+      "license": "CC BY-SA 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Sepang_International_Circuit_Grandstand_Tower_distance_2016_Malaysian_GP.jpg"
+    }
+  },
+  "history": {
+    "1950": {
+      "src": "images/history/1950.jpg",
+      "label": "Alfa Romeo 158",
+      "title": "Alfa-Romeo-159-(1951).jpg",
+      "artist": "Lennart Coopmans",
+      "license": "CC BY-SA 2.5",
+      "page": "https://commons.wikimedia.org/wiki/File:Alfa-Romeo-159-(1951).jpg"
+    },
+    "1951": {
+      "src": "images/history/1951.jpg",
+      "label": "Juan Manuel Fangio",
+      "title": "Fangio in 1955 (cropped).jpg",
+      "artist": "Bjørn Fjørtoft",
+      "license": "CC BY 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Fangio_in_1955_(cropped).jpg"
+    },
+    "1959": {
+      "src": "images/history/1959.jpg",
+      "label": "Cooper T51",
+      "title": "Cooper T51 Rob Walker Donington.jpg",
+      "artist": "John Chapman (Pyrope)",
+      "license": "CC BY-SA 3.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Cooper_T51_Rob_Walker_Donington.jpg"
+    },
+    "1962": {
+      "src": "images/history/1962.jpg",
+      "label": "Lotus 25",
+      "title": "1964 Lotus-Climax 25.jpg",
+      "artist": "Chris Peeters",
+      "license": "CC0",
+      "page": "https://commons.wikimedia.org/wiki/File:1964_Lotus-Climax_25.jpg"
+    },
+    "1967": {
+      "src": "images/history/1967.jpg",
+      "label": "Lotus 49",
+      "title": "HillGraham19690801Lotus-Nordkehre.jpg",
+      "artist": "Lothar Spurzem",
+      "license": "CC BY-SA 2.0 de",
+      "page": "https://commons.wikimedia.org/wiki/File:HillGraham19690801Lotus-Nordkehre.jpg"
+    },
+    "1977": {
+      "src": "images/history/1977.jpg",
+      "label": "Renault RS01",
+      "title": "Paris - Retromobile 2013 - Renault F1 RS01 - 1978 - 102.jpg",
+      "artist": "Thesupermat",
+      "license": "CC BY-SA 3.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Paris_-_Retromobile_2013_-_Renault_F1_RS01_-_1978_-_102.jpg"
+    },
+    "1978": {
+      "src": "images/history/1978.jpg",
+      "label": "Lotus 79",
+      "title": "Ronnie Peterson - Lotus 79 at Druids at the 1978 British Grand Prix (50050520537).jpg",
+      "artist": "Martin Lee from London, UK",
+      "license": "CC BY-SA 2.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Ronnie_Peterson_-_Lotus_79_at_Druids_at_the_1978_British_Grand_Prix_(50050520537).jpg"
+    },
+    "1988": {
+      "src": "images/history/1988.jpg",
+      "label": "McLaren MP4/4",
+      "title": "McLaren MP4-4 front-right Honda Collection Hall.jpg",
+      "artist": "Morio",
+      "license": "CC BY-SA 3.0",
+      "page": "https://commons.wikimedia.org/wiki/File:McLaren_MP4-4_front-right_Honda_Collection_Hall.jpg"
+    },
+    "1994": {
+      "src": "images/history/1994.jpg",
+      "label": "Ayrton Senna statue",
+      "title": "Estatua Ayrton Senna.jpg",
+      "artist": "Rjcastillo",
+      "license": "CC BY 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Estatua_Ayrton_Senna.jpg"
+    },
+    "2000": {
+      "src": "images/history/2000.jpg",
+      "label": "Ferrari F2004",
+      "title": "Michael Schumacher Ferrari 2004.jpg",
+      "artist": "Rick Dikeman",
+      "license": "CC BY-SA 3.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Michael_Schumacher_Ferrari_2004.jpg"
+    },
+    "2009": {
+      "src": "images/history/2009.jpg",
+      "label": "Brawn BGP 001",
+      "title": "Button Spain 2009.jpg",
+      "artist": "Jose Mª Izquierdo Galiot",
+      "license": "CC BY 2.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Button_Spain_2009.jpg"
+    },
+    "2010": {
+      "src": "images/history/2010.jpg",
+      "label": "Red Bull RB9",
+      "title": "Sebastian Vettel 2013 Malaysia FP2.jpg",
+      "artist": "Morio",
+      "license": "CC BY-SA 3.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Sebastian_Vettel_2013_Malaysia_FP2.jpg"
+    },
+    "2014": {
+      "src": "images/history/2014.jpg",
+      "label": "Mercedes F1 W05 Hybrid",
+      "title": "Mercedes F1 W05 Hybrid (Lewis Hamilton).jpg",
+      "artist": "nhayashida",
+      "license": "CC BY 2.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Mercedes_F1_W05_Hybrid_(Lewis_Hamilton).jpg"
+    },
+    "2018": {
+      "src": "images/history/2018.jpg",
+      "label": "Halo",
+      "title": "Räikkönen Ferrari SF71H Testing Barcelona (cropped).jpg",
+      "artist": "Original: Artes Max from Spain Derivative work: Danyele",
+      "license": "CC BY-SA 2.0",
+      "page": "https://commons.wikimedia.org/wiki/File:R%C3%A4ikk%C3%B6nen_Ferrari_SF71H_Testing_Barcelona_(cropped).jpg"
+    },
+    "2021": {
+      "src": "images/history/2021.jpg",
+      "label": "Red Bull RB16B",
+      "title": "Alexander Albon-Red Bull RB16 (4).jpg",
+      "artist": "Alberto-g-rovi",
+      "license": "CC BY 3.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Alexander_Albon-Red_Bull_RB16_(4).jpg"
+    },
+    "2022": {
+      "src": "images/history/2022.jpg",
+      "label": "Ferrari F1-75",
+      "title": "Charles Leclerc 2022.jpg",
+      "artist": "Wastrick",
+      "license": "CC BY-SA 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Charles_Leclerc_2022.jpg"
+    },
+    "2023": {
+      "src": "images/history/2023.jpg",
+      "label": "Red Bull RB19",
+      "title": "FIA F1 Austria 2023 Nr. 1 (1).jpg",
+      "artist": "Lukas Raich",
+      "license": "CC BY-SA 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:FIA_F1_Austria_2023_Nr._1_(1).jpg"
+    },
+    "2025": {
+      "src": "images/history/2025.jpg",
+      "label": "McLaren MCL39",
+      "title": "FIA F1 Austria 2025 Nr. 4 Norris.jpg",
+      "artist": "Lukas Raich",
+      "license": "CC BY-SA 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:FIA_F1_Austria_2025_Nr._4_Norris.jpg"
+    },
+    "2026": {
+      "src": "images/history/2026.jpg",
+      "label": "Audi R26",
+      "title": "2026 Chinese GP - Audi - R26.jpg",
+      "artist": "Liauzh",
+      "license": "CC BY 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:2026_Chinese_GP_-_Audi_-_R26.jpg"
+    }
+  },
+  "logos": {
+    "mclaren": {
+      "src": "images/logos/mclaren.svg",
+      "label": "McLaren",
+      "title": "McLaren 2018 logo.svg",
+      "artist": "McLaren",
+      "license": "Public domain",
+      "page": "https://commons.wikimedia.org/wiki/File:McLaren_2018_logo.svg"
+    },
+    "mercedes": {
+      "src": "images/logos/mercedes.svg",
+      "label": "Mercedes",
+      "title": "Mercedes-AMG Petronas F1 Team logo (2026).svg",
+      "artist": "Mercedes-AMG Petronas F1 Team",
+      "license": "Public domain",
+      "page": "https://commons.wikimedia.org/wiki/File:Mercedes-AMG_Petronas_F1_Team_logo_(2026).svg"
+    },
+    "alpine": {
+      "src": "images/logos/alpine.svg",
+      "label": "Alpine",
+      "title": "Alpine F1 Team Logo.svg",
+      "artist": "Alpine F1 Team",
+      "license": "Public domain",
+      "page": "https://commons.wikimedia.org/wiki/File:Alpine_F1_Team_Logo.svg"
+    },
+    "williams": {
+      "src": "images/logos/williams.svg",
+      "label": "Williams",
+      "title": "Williams Racing 2022 logo.svg",
+      "artist": "Williams Racing",
+      "license": "CC BY-SA 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Williams_Racing_2022_logo.svg"
+    },
+    "haas": {
+      "src": "images/logos/haas.svg",
+      "label": "Haas",
+      "title": "Haas F1 Team logo 2019.svg",
+      "artist": "Haas F1 Team",
+      "license": "Public domain",
+      "page": "https://commons.wikimedia.org/wiki/File:Haas_F1_Team_logo_2019.svg"
+    },
+    "audi": {
+      "src": "images/logos/audi.svg",
+      "label": "Audi",
+      "title": "Audif1.com logo17.svg",
+      "artist": "Audi Revolut F1 Team / Sauber Motorsports AG",
+      "license": "Public domain",
+      "page": "https://commons.wikimedia.org/wiki/File:Audif1.com_logo17.svg"
+    },
+    "cadillac-f1": {
+      "src": "images/logos/cadillac-f1.png",
+      "label": "Cadillac F1",
+      "title": "Cadillac Formula 1 Team logo.png",
+      "artist": "TedNauru",
+      "license": "CC0",
+      "page": "https://commons.wikimedia.org/wiki/File:Cadillac_Formula_1_Team_logo.png"
+    },
+    "red-bull-racing": {
+      "src": "images/logos/red-bull-racing.png",
+      "label": "Red Bull Racing",
+      "title": "Red Bull Racing - 2005 Logo.png",
+      "artist": "Unknown authorUnknown author",
+      "license": "Public domain",
+      "page": "https://commons.wikimedia.org/wiki/File:Red_Bull_Racing_-_2005_Logo.png"
+    },
+    "aston-martin": {
+      "src": "images/logos/aston-martin.svg",
+      "label": "Aston Martin",
+      "title": "Aston Martin wordmark.svg",
+      "artist": "Aston Martin",
+      "license": "Public domain",
+      "page": "https://commons.wikimedia.org/wiki/File:Aston_Martin_wordmark.svg"
+    }
+  }
+}

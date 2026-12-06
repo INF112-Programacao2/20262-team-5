@@ -27,46 +27,12 @@ Data: 2026-03-08 | Clima: Sol | Voltas: 20
 Selecione uma categoria: 
 
 +====================================================+
-| CAMPEONATO E CALENDARIO
+| GARAGEM E DESENVOLVIMENTO
 +----------------------------------------------------+
-| [1] Calendario completo
-| [2] Simular GP atual
-| [3] Avancar para a proxima etapa
-| [4] Resultado do ultimo GP
-| [5] Classificacao de pilotos
-| [6] Classificacao de construtores
-| [0] Voltar ao menu principal
-+====================================================+
-Escolha: 
-Nenhuma corrida disputada ate agora.
-
-+====================================================+
-|          MERCEDES-AMG PETRONAS F1 MANAGER          |
-|                 TEMPORADA 2026                 |
-+====================================================+
-| PROXIMO GP: Albert Park (etapa 1/24)
-| SALDO: R$ 100000000.00
-+----------------------------------------------------+
-Etapa 1/24: Albert Park (Australia)
-Data: 2026-03-08 | Clima: Sol | Voltas: 20
-+----------------------------------------------------+
-|                   MENU PRINCIPAL                   |
-+----------------------------------------------------+
-| [1] CAMPEONATO E CALENDARIO
-| [2] GARAGEM E DESENVOLVIMENTO
-| [3] PILOTOS, FUNCIONARIOS E MORAL
-| [4] FINANCEIRO E ORCAMENTO
-| [5] ESTRATEGIA E SIMULACAO
-| [6] RELATORIOS E ESTATISTICAS
-| [7] SALVAR E CARREGAR
-| [0] Sair
-+====================================================+
-Selecione uma categoria: 
-
-+====================================================+
-| FINANCEIRO E ORCAMENTO
-+----------------------------------------------------+
-| [1] Consultar financeiro e transacoes
+| [1] Consultar carros da Mercedes
+| [2] Melhorar componentes
+| [3] Realizar manutencao
+| [4] Consultar evolucao dos carros
 | [0] Voltar ao menu principal
 +====================================================+
 Escolha: 
@@ -95,151 +61,12 @@ Data: 2026-03-08 | Clima: Sol | Voltas: 20
 Selecione uma categoria: 
 
 +====================================================+
-| PILOTOS, FUNCIONARIOS E MORAL
+| GARAGEM E DESENVOLVIMENTO
 +----------------------------------------------------+
-| [1] Contratar funcionario
-| [2] Consultar funcionarios e salarios
-| [3] Pagar folha salarial
-| [4] Consultar moral da equipe
-| [5] Realizar reuniao de motivacao
-| [0] Voltar ao menu principal
-+====================================================+
-Escolha: 
-Competencia: 2026-03 | Folha: 145000.00
-Folha paga! Novo saldo: 99855000.00
-
-+====================================================+
-|          MERCEDES-AMG PETRONAS F1 MANAGER          |
-|                 TEMPORADA 2026                 |
-+====================================================+
-| PROXIMO GP: Albert Park (etapa 1/24)
-| SALDO: R$ 99855000.00
-+----------------------------------------------------+
-Etapa 1/24: Albert Park (Australia)
-Data: 2026-03-08 | Clima: Sol | Voltas: 20
-+----------------------------------------------------+
-|                   MENU PRINCIPAL                   |
-+----------------------------------------------------+
-| [1] CAMPEONATO E CALENDARIO
-| [2] GARAGEM E DESENVOLVIMENTO
-| [3] PILOTOS, FUNCIONARIOS E MORAL
-| [4] FINANCEIRO E ORCAMENTO
-| [5] ESTRATEGIA E SIMULACAO
-| [6] RELATORIOS E ESTATISTICAS
-| [7] SALVAR E CARREGAR
-| [0] Sair
-+====================================================+
-Selecione uma categoria: 
-
-+====================================================+
-| PILOTOS, FUNCIONARIOS E MORAL
-+----------------------------------------------------+
-| [1] Contratar funcionario
-| [2] Consultar funcionarios e salarios
-| [3] Pagar folha salarial
-| [4] Consultar moral da equipe
-| [5] Realizar reuniao de motivacao
-| [0] Voltar ao menu principal
-+====================================================+
-Escolha: 
-
-+====================================================+
-|          MERCEDES-AMG PETRONAS F1 MANAGER          |
-|                 TEMPORADA 2026                 |
-+====================================================+
-| PROXIMO GP: Albert Park (etapa 1/24)
-| SALDO: R$ 99855000.00
-+----------------------------------------------------+
-Etapa 1/24: Albert Park (Australia)
-Data: 2026-03-08 | Clima: Sol | Voltas: 20
-+----------------------------------------------------+
-|                   MENU PRINCIPAL                   |
-+----------------------------------------------------+
-| [1] CAMPEONATO E CALENDARIO
-| [2] GARAGEM E DESENVOLVIMENTO
-| [3] PILOTOS, FUNCIONARIOS E MORAL
-| [4] FINANCEIRO E ORCAMENTO
-| [5] ESTRATEGIA E SIMULACAO
-| [6] RELATORIOS E ESTATISTICAS
-| [7] SALVAR E CARREGAR
-| [0] Sair
-+====================================================+
-Selecione uma categoria: 
-
-+====================================================+
-| FINANCEIRO E ORCAMENTO
-+----------------------------------------------------+
-| [1] Consultar financeiro e transacoes
-| [0] Voltar ao menu principal
-+====================================================+
-Escolha: 
-
-+====================================================+
-|          MERCEDES-AMG PETRONAS F1 MANAGER          |
-|                 TEMPORADA 2026                 |
-+====================================================+
-| PROXIMO GP: Albert Park (etapa 1/24)
-| SALDO: R$ 99855000.00
-+----------------------------------------------------+
-Etapa 1/24: Albert Park (Australia)
-Data: 2026-03-08 | Clima: Sol | Voltas: 20
-+----------------------------------------------------+
-|                   MENU PRINCIPAL                   |
-+----------------------------------------------------+
-| [1] CAMPEONATO E CALENDARIO
-| [2] GARAGEM E DESENVOLVIMENTO
-| [3] PILOTOS, FUNCIONARIOS E MORAL
-| [4] FINANCEIRO E ORCAMENTO
-| [5] ESTRATEGIA E SIMULACAO
-| [6] RELATORIOS E ESTATISTICAS
-| [7] SALVAR E CARREGAR
-| [0] Sair
-+====================================================+
-Selecione uma categoria: 
-
-+====================================================+
-| CAMPEONATO E CALENDARIO
-+----------------------------------------------------+
-| [1] Calendario completo
-| [2] Simular GP atual
-| [3] Avancar para a proxima etapa
-| [4] Resultado do ultimo GP
-| [5] Classificacao de pilotos
-| [6] Classificacao de construtores
-| [0] Voltar ao menu principal
-+====================================================+
-Escolha: 
-Operacao nao realizada: Simule a etapa atual antes de avancar.
-
-+====================================================+
-|          MERCEDES-AMG PETRONAS F1 MANAGER          |
-|                 TEMPORADA 2026                 |
-+====================================================+
-| PROXIMO GP: Albert Park (etapa 1/24)
-| SALDO: R$ 99855000.00
-+----------------------------------------------------+
-Etapa 1/24: Albert Park (Australia)
-Data: 2026-03-08 | Clima: Sol | Voltas: 20
-+----------------------------------------------------+
-|                   MENU PRINCIPAL                   |
-+----------------------------------------------------+
-| [1] CAMPEONATO E CALENDARIO
-| [2] GARAGEM E DESENVOLVIMENTO
-| [3] PILOTOS, FUNCIONARIOS E MORAL
-| [4] FINANCEIRO E ORCAMENTO
-| [5] ESTRATEGIA E SIMULACAO
-| [6] RELATORIOS E ESTATISTICAS
-| [7] SALVAR E CARREGAR
-| [0] Sair
-+====================================================+
-Selecione uma categoria: 
-
-+====================================================+
-| ESTRATEGIA E SIMULACAO
-+----------------------------------------------------+
-| [1] Planejar pneus e pit stop
-| [2] Consultar inteligencia estrategica
-| [3] Aplicar investimento recomendado
+| [1] Consultar carros da Mercedes
+| [2] Melhorar componentes
+| [3] Realizar manutencao
+| [4] Consultar evolucao dos carros
 | [0] Voltar ao menu principal
 +====================================================+
 Escolha: 
@@ -247,258 +74,27 @@ Escolha:
 2. Kimi Antonelli
 Selecione o piloto: 
 
-===== PLANO DE PNEUS: Kimi Antonelli =====
-Clima previsto: Sol
-1. Macio
-2. Medio
-3. Duro
-4. Intermediario
-5. Chuva
-Pneu de largada: 
-Pneu apos a parada: 
-Em pista seca, escolha dois compostos secos diferentes.
+1. Motor      (+2 pontos, custo 500000)
+2. Freio      (+2 pontos, custo 250000)
+3. Suspensao  (+2 pontos, custo 300000)
+4. Chassi     (+2 pontos, custo 400000)
+0. Voltar
+Componente: 
+Melhoria concluida!
+
+1. Motor      (+2 pontos, custo 500000)
+2. Freio      (+2 pontos, custo 250000)
+3. Suspensao  (+2 pontos, custo 300000)
+4. Chassi     (+2 pontos, custo 400000)
+0. Voltar
+Componente: 
 
 +====================================================+
 |          MERCEDES-AMG PETRONAS F1 MANAGER          |
 |                 TEMPORADA 2026                 |
 +====================================================+
 | PROXIMO GP: Albert Park (etapa 1/24)
-| SALDO: R$ 99855000.00
-+----------------------------------------------------+
-Etapa 1/24: Albert Park (Australia)
-Data: 2026-03-08 | Clima: Sol | Voltas: 20
-+----------------------------------------------------+
-|                   MENU PRINCIPAL                   |
-+----------------------------------------------------+
-| [1] CAMPEONATO E CALENDARIO
-| [2] GARAGEM E DESENVOLVIMENTO
-| [3] PILOTOS, FUNCIONARIOS E MORAL
-| [4] FINANCEIRO E ORCAMENTO
-| [5] ESTRATEGIA E SIMULACAO
-| [6] RELATORIOS E ESTATISTICAS
-| [7] SALVAR E CARREGAR
-| [0] Sair
-+====================================================+
-Selecione uma categoria: 
-Digite um inteiro entre 0 e 7.
-Selecione uma categoria: 
-
-+====================================================+
-| RELATORIOS E ESTATISTICAS
-+----------------------------------------------------+
-| [1] Relatorio gerencial da temporada
-| [2] Exportar relatorio gerencial
-| [3] Exportar evolucao da Mercedes
-| [4] Exportar plano estrategico
-| [5] Consultar historico F1 (2022-2025)
-| [0] Voltar ao menu principal
-+====================================================+
-Escolha: 
-Plano estrategico exportado: data/relatorios/estrategia_2026.txt
-
-+====================================================+
-|          MERCEDES-AMG PETRONAS F1 MANAGER          |
-|                 TEMPORADA 2026                 |
-+====================================================+
-| PROXIMO GP: Albert Park (etapa 1/24)
-| SALDO: R$ 99855000.00
-+----------------------------------------------------+
-Etapa 1/24: Albert Park (Australia)
-Data: 2026-03-08 | Clima: Sol | Voltas: 20
-+----------------------------------------------------+
-|                   MENU PRINCIPAL                   |
-+----------------------------------------------------+
-| [1] CAMPEONATO E CALENDARIO
-| [2] GARAGEM E DESENVOLVIMENTO
-| [3] PILOTOS, FUNCIONARIOS E MORAL
-| [4] FINANCEIRO E ORCAMENTO
-| [5] ESTRATEGIA E SIMULACAO
-| [6] RELATORIOS E ESTATISTICAS
-| [7] SALVAR E CARREGAR
-| [0] Sair
-+====================================================+
-Selecione uma categoria: 
-
-+====================================================+
-| ESTRATEGIA E SIMULACAO
-+----------------------------------------------------+
-| [1] Planejar pneus e pit stop
-| [2] Consultar inteligencia estrategica
-| [3] Aplicar investimento recomendado
-| [0] Voltar ao menu principal
-+====================================================+
-Escolha: 
-1. George Russell
-2. Kimi Antonelli
-Selecione o piloto: 
-
-===== PLANO DE PNEUS: George Russell =====
-Clima previsto: Sol
-1. Macio
-2. Medio
-3. Duro
-4. Intermediario
-5. Chuva
-Pneu de largada: 
-Pneu apos a parada: 
-A parada ocorre depois da volta escolhida.
-Volta da parada: 
-Plano registrado para George Russell: Macio
- -> Medio depois da volta 8
-.
-O plano vale apenas para o proximo GP.
-
-+====================================================+
-|          MERCEDES-AMG PETRONAS F1 MANAGER          |
-|                 TEMPORADA 2026                 |
-+====================================================+
-| PROXIMO GP: Albert Park (etapa 1/24)
-| SALDO: R$ 99855000.00
-+----------------------------------------------------+
-Etapa 1/24: Albert Park (Australia)
-Data: 2026-03-08 | Clima: Sol | Voltas: 20
-+----------------------------------------------------+
-|                   MENU PRINCIPAL                   |
-+----------------------------------------------------+
-| [1] CAMPEONATO E CALENDARIO
-| [2] GARAGEM E DESENVOLVIMENTO
-| [3] PILOTOS, FUNCIONARIOS E MORAL
-| [4] FINANCEIRO E ORCAMENTO
-| [5] ESTRATEGIA E SIMULACAO
-| [6] RELATORIOS E ESTATISTICAS
-| [7] SALVAR E CARREGAR
-| [0] Sair
-+====================================================+
-Selecione uma categoria: 
-
-+====================================================+
-| PILOTOS, FUNCIONARIOS E MORAL
-+----------------------------------------------------+
-| [1] Contratar funcionario
-| [2] Consultar funcionarios e salarios
-| [3] Pagar folha salarial
-| [4] Consultar moral da equipe
-| [5] Realizar reuniao de motivacao
-| [0] Voltar ao menu principal
-+====================================================+
-Escolha: 
-Nenhum funcionario contratado.
-
-+====================================================+
-|          MERCEDES-AMG PETRONAS F1 MANAGER          |
-|                 TEMPORADA 2026                 |
-+====================================================+
-| PROXIMO GP: Albert Park (etapa 1/24)
-| SALDO: R$ 99855000.00
-+----------------------------------------------------+
-Etapa 1/24: Albert Park (Australia)
-Data: 2026-03-08 | Clima: Sol | Voltas: 20
-+----------------------------------------------------+
-|                   MENU PRINCIPAL                   |
-+----------------------------------------------------+
-| [1] CAMPEONATO E CALENDARIO
-| [2] GARAGEM E DESENVOLVIMENTO
-| [3] PILOTOS, FUNCIONARIOS E MORAL
-| [4] FINANCEIRO E ORCAMENTO
-| [5] ESTRATEGIA E SIMULACAO
-| [6] RELATORIOS E ESTATISTICAS
-| [7] SALVAR E CARREGAR
-| [0] Sair
-+====================================================+
-Selecione uma categoria: 
-
-+====================================================+
-| CAMPEONATO E CALENDARIO
-+----------------------------------------------------+
-| [1] Calendario completo
-| [2] Simular GP atual
-| [3] Avancar para a proxima etapa
-| [4] Resultado do ultimo GP
-| [5] Classificacao de pilotos
-| [6] Classificacao de construtores
-| [0] Voltar ao menu principal
-+====================================================+
-Escolha: 
-Operacao nao realizada: Simule a etapa atual antes de avancar.
-
-+====================================================+
-|          MERCEDES-AMG PETRONAS F1 MANAGER          |
-|                 TEMPORADA 2026                 |
-+====================================================+
-| PROXIMO GP: Albert Park (etapa 1/24)
-| SALDO: R$ 99855000.00
-+----------------------------------------------------+
-Etapa 1/24: Albert Park (Australia)
-Data: 2026-03-08 | Clima: Sol | Voltas: 20
-+----------------------------------------------------+
-|                   MENU PRINCIPAL                   |
-+----------------------------------------------------+
-| [1] CAMPEONATO E CALENDARIO
-| [2] GARAGEM E DESENVOLVIMENTO
-| [3] PILOTOS, FUNCIONARIOS E MORAL
-| [4] FINANCEIRO E ORCAMENTO
-| [5] ESTRATEGIA E SIMULACAO
-| [6] RELATORIOS E ESTATISTICAS
-| [7] SALVAR E CARREGAR
-| [0] Sair
-+====================================================+
-Selecione uma categoria: 
-
-+====================================================+
-| CAMPEONATO E CALENDARIO
-+----------------------------------------------------+
-| [1] Calendario completo
-| [2] Simular GP atual
-| [3] Avancar para a proxima etapa
-| [4] Resultado do ultimo GP
-| [5] Classificacao de pilotos
-| [6] Classificacao de construtores
-| [0] Voltar ao menu principal
-+====================================================+
-Escolha: 
-
-+====================================================+
-|          MERCEDES-AMG PETRONAS F1 MANAGER          |
-|                 TEMPORADA 2026                 |
-+====================================================+
-| PROXIMO GP: Albert Park (etapa 1/24)
-| SALDO: R$ 99855000.00
-+----------------------------------------------------+
-Etapa 1/24: Albert Park (Australia)
-Data: 2026-03-08 | Clima: Sol | Voltas: 20
-+----------------------------------------------------+
-|                   MENU PRINCIPAL                   |
-+----------------------------------------------------+
-| [1] CAMPEONATO E CALENDARIO
-| [2] GARAGEM E DESENVOLVIMENTO
-| [3] PILOTOS, FUNCIONARIOS E MORAL
-| [4] FINANCEIRO E ORCAMENTO
-| [5] ESTRATEGIA E SIMULACAO
-| [6] RELATORIOS E ESTATISTICAS
-| [7] SALVAR E CARREGAR
-| [0] Sair
-+====================================================+
-Selecione uma categoria: 
-
-+====================================================+
-| RELATORIOS E ESTATISTICAS
-+----------------------------------------------------+
-| [1] Relatorio gerencial da temporada
-| [2] Exportar relatorio gerencial
-| [3] Exportar evolucao da Mercedes
-| [4] Exportar plano estrategico
-| [5] Consultar historico F1 (2022-2025)
-| [0] Voltar ao menu principal
-+====================================================+
-Escolha: 
-Plano estrategico exportado: data/relatorios/estrategia_2026.txt
-
-+====================================================+
-|          MERCEDES-AMG PETRONAS F1 MANAGER          |
-|                 TEMPORADA 2026                 |
-+====================================================+
-| PROXIMO GP: Albert Park (etapa 1/24)
-| SALDO: R$ 99855000.00
+| SALDO: R$ 99600000.00
 +----------------------------------------------------+
 Etapa 1/24: Albert Park (Australia)
 Data: 2026-03-08 | Clima: Sol | Voltas: 20
@@ -534,38 +130,7 @@ Evolucao exportada: data/relatorios/evolucao_2026.txt
 |                 TEMPORADA 2026                 |
 +====================================================+
 | PROXIMO GP: Albert Park (etapa 1/24)
-| SALDO: R$ 99855000.00
-+----------------------------------------------------+
-Etapa 1/24: Albert Park (Australia)
-Data: 2026-03-08 | Clima: Sol | Voltas: 20
-+----------------------------------------------------+
-|                   MENU PRINCIPAL                   |
-+----------------------------------------------------+
-| [1] CAMPEONATO E CALENDARIO
-| [2] GARAGEM E DESENVOLVIMENTO
-| [3] PILOTOS, FUNCIONARIOS E MORAL
-| [4] FINANCEIRO E ORCAMENTO
-| [5] ESTRATEGIA E SIMULACAO
-| [6] RELATORIOS E ESTATISTICAS
-| [7] SALVAR E CARREGAR
-| [0] Sair
-+====================================================+
-Selecione uma categoria: 
-
-+====================================================+
-| FINANCEIRO E ORCAMENTO
-+----------------------------------------------------+
-| [1] Consultar financeiro e transacoes
-| [0] Voltar ao menu principal
-+====================================================+
-Escolha: 
-
-+====================================================+
-|          MERCEDES-AMG PETRONAS F1 MANAGER          |
-|                 TEMPORADA 2026                 |
-+====================================================+
-| PROXIMO GP: Albert Park (etapa 1/24)
-| SALDO: R$ 99855000.00
+| SALDO: R$ 99600000.00
 +----------------------------------------------------+
 Etapa 1/24: Albert Park (Australia)
 Data: 2026-03-08 | Clima: Sol | Voltas: 20
@@ -592,27 +157,13 @@ Selecione uma categoria:
 | [0] Voltar ao menu principal
 +====================================================+
 Escolha: 
-1. George Russell
-2. Kimi Antonelli
-Selecione o piloto: 
-
-===== PLANO DE PNEUS: Kimi Antonelli =====
-Clima previsto: Sol
-1. Macio
-2. Medio
-3. Duro
-4. Intermediario
-5. Chuva
-Pneu de largada: 
-Pneu apos a parada: 
-Em pista seca, escolha dois compostos secos diferentes.
 
 +====================================================+
 |          MERCEDES-AMG PETRONAS F1 MANAGER          |
 |                 TEMPORADA 2026                 |
 +====================================================+
 | PROXIMO GP: Albert Park (etapa 1/24)
-| SALDO: R$ 99855000.00
+| SALDO: R$ 99600000.00
 +----------------------------------------------------+
 Etapa 1/24: Albert Park (Australia)
 Data: 2026-03-08 | Clima: Sol | Voltas: 20
@@ -647,7 +198,7 @@ Escolha:
 |                 TEMPORADA 2026                 |
 +====================================================+
 | PROXIMO GP: Albert Park (etapa 1/24)
-| SALDO: R$ 99855000.00
+| SALDO: R$ 99600000.00
 +----------------------------------------------------+
 Etapa 1/24: Albert Park (Australia)
 Data: 2026-03-08 | Clima: Sol | Voltas: 20
@@ -676,17 +227,123 @@ Selecione uma categoria:
 | [0] Voltar ao menu principal
 +====================================================+
 Escolha: 
-Reuniao realizada; moral elevada e despesa registrada.
+Competencia: 2026-03 | Folha: 145000.00
+Folha paga! Novo saldo: 99455000.00
 
 +====================================================+
 |          MERCEDES-AMG PETRONAS F1 MANAGER          |
 |                 TEMPORADA 2026                 |
 +====================================================+
 | PROXIMO GP: Albert Park (etapa 1/24)
-| SALDO: R$ 99730000.00
+| SALDO: R$ 99455000.00
 +----------------------------------------------------+
 Etapa 1/24: Albert Park (Australia)
 Data: 2026-03-08 | Clima: Sol | Voltas: 20
++----------------------------------------------------+
+|                   MENU PRINCIPAL                   |
++----------------------------------------------------+
+| [1] CAMPEONATO E CALENDARIO
+| [2] GARAGEM E DESENVOLVIMENTO
+| [3] PILOTOS, FUNCIONARIOS E MORAL
+| [4] FINANCEIRO E ORCAMENTO
+| [5] ESTRATEGIA E SIMULACAO
+| [6] RELATORIOS E ESTATISTICAS
+| [7] SALVAR E CARREGAR
+| [0] Sair
++====================================================+
+Selecione uma categoria: 
+
++====================================================+
+| GARAGEM E DESENVOLVIMENTO
++----------------------------------------------------+
+| [1] Consultar carros da Mercedes
+| [2] Melhorar componentes
+| [3] Realizar manutencao
+| [4] Consultar evolucao dos carros
+| [0] Voltar ao menu principal
++====================================================+
+Escolha: 
+
++====================================================+
+|          MERCEDES-AMG PETRONAS F1 MANAGER          |
+|                 TEMPORADA 2026                 |
++====================================================+
+| PROXIMO GP: Albert Park (etapa 1/24)
+| SALDO: R$ 99455000.00
++----------------------------------------------------+
+Etapa 1/24: Albert Park (Australia)
+Data: 2026-03-08 | Clima: Sol | Voltas: 20
++----------------------------------------------------+
+|                   MENU PRINCIPAL                   |
++----------------------------------------------------+
+| [1] CAMPEONATO E CALENDARIO
+| [2] GARAGEM E DESENVOLVIMENTO
+| [3] PILOTOS, FUNCIONARIOS E MORAL
+| [4] FINANCEIRO E ORCAMENTO
+| [5] ESTRATEGIA E SIMULACAO
+| [6] RELATORIOS E ESTATISTICAS
+| [7] SALVAR E CARREGAR
+| [0] Sair
++====================================================+
+Selecione uma categoria: 
+
++====================================================+
+| ESTRATEGIA E SIMULACAO
++----------------------------------------------------+
+| [1] Planejar pneus e pit stop
+| [2] Consultar inteligencia estrategica
+| [3] Aplicar investimento recomendado
+| [0] Voltar ao menu principal
++====================================================+
+Escolha: 
+
++====================================================+
+|          MERCEDES-AMG PETRONAS F1 MANAGER          |
+|                 TEMPORADA 2026                 |
++====================================================+
+| PROXIMO GP: Albert Park (etapa 1/24)
+| SALDO: R$ 99455000.00
++----------------------------------------------------+
+Etapa 1/24: Albert Park (Australia)
+Data: 2026-03-08 | Clima: Sol | Voltas: 20
++----------------------------------------------------+
+|                   MENU PRINCIPAL                   |
++----------------------------------------------------+
+| [1] CAMPEONATO E CALENDARIO
+| [2] GARAGEM E DESENVOLVIMENTO
+| [3] PILOTOS, FUNCIONARIOS E MORAL
+| [4] FINANCEIRO E ORCAMENTO
+| [5] ESTRATEGIA E SIMULACAO
+| [6] RELATORIOS E ESTATISTICAS
+| [7] SALVAR E CARREGAR
+| [0] Sair
++====================================================+
+Selecione uma categoria: 
+
++====================================================+
+| CAMPEONATO E CALENDARIO
++----------------------------------------------------+
+| [1] Calendario completo
+| [2] Simular GP atual
+| [3] Avancar para a proxima etapa
+| [4] Resultado do ultimo GP
+| [5] Classificacao de pilotos
+| [6] Classificacao de construtores
+| [0] Voltar ao menu principal
++====================================================+
+Escolha: 
+Evolucao dos carros registrada.
+
++====================================================+
+|          MERCEDES-AMG PETRONAS F1 MANAGER          |
+|                 TEMPORADA 2026                 |
++====================================================+
+| PROXIMO GP: Albert Park (etapa 1/24)
+| SALDO: R$ 99455000.00
++----------------------------------------------------+
+Etapa 1/24: Albert Park (Australia)
+Data: 2026-03-08 | Clima: Sol | Voltas: 20
+GP concluido. Use a opcao de avancar etapa.
 +----------------------------------------------------+
 |                   MENU PRINCIPAL                   |
 +----------------------------------------------------+
@@ -719,10 +376,83 @@ Escolha:
 |                 TEMPORADA 2026                 |
 +====================================================+
 | PROXIMO GP: Albert Park (etapa 1/24)
-| SALDO: R$ 99730000.00
+| SALDO: R$ 99455000.00
 +----------------------------------------------------+
 Etapa 1/24: Albert Park (Australia)
 Data: 2026-03-08 | Clima: Sol | Voltas: 20
+GP concluido. Use a opcao de avancar etapa.
++----------------------------------------------------+
+|                   MENU PRINCIPAL                   |
++----------------------------------------------------+
+| [1] CAMPEONATO E CALENDARIO
+| [2] GARAGEM E DESENVOLVIMENTO
+| [3] PILOTOS, FUNCIONARIOS E MORAL
+| [4] FINANCEIRO E ORCAMENTO
+| [5] ESTRATEGIA E SIMULACAO
+| [6] RELATORIOS E ESTATISTICAS
+| [7] SALVAR E CARREGAR
+| [0] Sair
++====================================================+
+Selecione uma categoria: 
+
++====================================================+
+| PILOTOS, FUNCIONARIOS E MORAL
++----------------------------------------------------+
+| [1] Contratar funcionario
+| [2] Consultar funcionarios e salarios
+| [3] Pagar folha salarial
+| [4] Consultar moral da equipe
+| [5] Realizar reuniao de motivacao
+| [0] Voltar ao menu principal
++====================================================+
+Escolha: 
+Competencia: 2026-03 | Folha: 145000.00
+Esta competencia ja foi paga.
+
++====================================================+
+|          MERCEDES-AMG PETRONAS F1 MANAGER          |
+|                 TEMPORADA 2026                 |
++====================================================+
+| PROXIMO GP: Albert Park (etapa 1/24)
+| SALDO: R$ 99455000.00
++----------------------------------------------------+
+Etapa 1/24: Albert Park (Australia)
+Data: 2026-03-08 | Clima: Sol | Voltas: 20
+GP concluido. Use a opcao de avancar etapa.
++----------------------------------------------------+
+|                   MENU PRINCIPAL                   |
++----------------------------------------------------+
+| [1] CAMPEONATO E CALENDARIO
+| [2] GARAGEM E DESENVOLVIMENTO
+| [3] PILOTOS, FUNCIONARIOS E MORAL
+| [4] FINANCEIRO E ORCAMENTO
+| [5] ESTRATEGIA E SIMULACAO
+| [6] RELATORIOS E ESTATISTICAS
+| [7] SALVAR E CARREGAR
+| [0] Sair
++====================================================+
+Selecione uma categoria: 
+
++====================================================+
+| ESTRATEGIA E SIMULACAO
++----------------------------------------------------+
+| [1] Planejar pneus e pit stop
+| [2] Consultar inteligencia estrategica
+| [3] Aplicar investimento recomendado
+| [0] Voltar ao menu principal
++====================================================+
+Escolha: 
+
++====================================================+
+|          MERCEDES-AMG PETRONAS F1 MANAGER          |
+|                 TEMPORADA 2026                 |
++====================================================+
+| PROXIMO GP: Albert Park (etapa 1/24)
+| SALDO: R$ 99455000.00
++----------------------------------------------------+
+Etapa 1/24: Albert Park (Australia)
+Data: 2026-03-08 | Clima: Sol | Voltas: 20
+GP concluido. Use a opcao de avancar etapa.
 +----------------------------------------------------+
 |                   MENU PRINCIPAL                   |
 +----------------------------------------------------+
@@ -744,11 +474,41 @@ Selecione uma categoria:
 | [0] Voltar ao menu principal
 +====================================================+
 Escolha: 
-Digite um inteiro entre 0 e 1.
-Escolha: 
-Digite um inteiro entre 0 e 1.
-Escolha: 
-Digite um inteiro entre 0 e 1.
+
++====================================================+
+|          MERCEDES-AMG PETRONAS F1 MANAGER          |
+|                 TEMPORADA 2026                 |
++====================================================+
+| PROXIMO GP: Albert Park (etapa 1/24)
+| SALDO: R$ 99455000.00
++----------------------------------------------------+
+Etapa 1/24: Albert Park (Australia)
+Data: 2026-03-08 | Clima: Sol | Voltas: 20
+GP concluido. Use a opcao de avancar etapa.
++----------------------------------------------------+
+|                   MENU PRINCIPAL                   |
++----------------------------------------------------+
+| [1] CAMPEONATO E CALENDARIO
+| [2] GARAGEM E DESENVOLVIMENTO
+| [3] PILOTOS, FUNCIONARIOS E MORAL
+| [4] FINANCEIRO E ORCAMENTO
+| [5] ESTRATEGIA E SIMULACAO
+| [6] RELATORIOS E ESTATISTICAS
+| [7] SALVAR E CARREGAR
+| [0] Sair
++====================================================+
+Selecione uma categoria: 
+
++====================================================+
+| PILOTOS, FUNCIONARIOS E MORAL
++----------------------------------------------------+
+| [1] Contratar funcionario
+| [2] Consultar funcionarios e salarios
+| [3] Pagar folha salarial
+| [4] Consultar moral da equipe
+| [5] Realizar reuniao de motivacao
+| [0] Voltar ao menu principal
++====================================================+
 Escolha: 
 
 +====================================================+
@@ -756,10 +516,46 @@ Escolha:
 |                 TEMPORADA 2026                 |
 +====================================================+
 | PROXIMO GP: Albert Park (etapa 1/24)
-| SALDO: R$ 99730000.00
+| SALDO: R$ 99455000.00
 +----------------------------------------------------+
 Etapa 1/24: Albert Park (Australia)
 Data: 2026-03-08 | Clima: Sol | Voltas: 20
+GP concluido. Use a opcao de avancar etapa.
++----------------------------------------------------+
+|                   MENU PRINCIPAL                   |
++----------------------------------------------------+
+| [1] CAMPEONATO E CALENDARIO
+| [2] GARAGEM E DESENVOLVIMENTO
+| [3] PILOTOS, FUNCIONARIOS E MORAL
+| [4] FINANCEIRO E ORCAMENTO
+| [5] ESTRATEGIA E SIMULACAO
+| [6] RELATORIOS E ESTATISTICAS
+| [7] SALVAR E CARREGAR
+| [0] Sair
++====================================================+
+Selecione uma categoria: 
+
++====================================================+
+| GARAGEM E DESENVOLVIMENTO
++----------------------------------------------------+
+| [1] Consultar carros da Mercedes
+| [2] Melhorar componentes
+| [3] Realizar manutencao
+| [4] Consultar evolucao dos carros
+| [0] Voltar ao menu principal
++====================================================+
+Escolha: 
+
++====================================================+
+|          MERCEDES-AMG PETRONAS F1 MANAGER          |
+|                 TEMPORADA 2026                 |
++====================================================+
+| PROXIMO GP: Albert Park (etapa 1/24)
+| SALDO: R$ 99455000.00
++----------------------------------------------------+
+Etapa 1/24: Albert Park (Australia)
+Data: 2026-03-08 | Clima: Sol | Voltas: 20
+GP concluido. Use a opcao de avancar etapa.
 +----------------------------------------------------+
 |                   MENU PRINCIPAL                   |
 +----------------------------------------------------+
@@ -786,17 +582,181 @@ Selecione uma categoria:
 | [0] Voltar ao menu principal
 +====================================================+
 Escolha: 
-Operacao nao realizada: Simule a etapa atual antes de avancar.
 
 +====================================================+
 |          MERCEDES-AMG PETRONAS F1 MANAGER          |
 |                 TEMPORADA 2026                 |
 +====================================================+
 | PROXIMO GP: Albert Park (etapa 1/24)
-| SALDO: R$ 99730000.00
+| SALDO: R$ 99455000.00
 +----------------------------------------------------+
 Etapa 1/24: Albert Park (Australia)
 Data: 2026-03-08 | Clima: Sol | Voltas: 20
+GP concluido. Use a opcao de avancar etapa.
++----------------------------------------------------+
+|                   MENU PRINCIPAL                   |
++----------------------------------------------------+
+| [1] CAMPEONATO E CALENDARIO
+| [2] GARAGEM E DESENVOLVIMENTO
+| [3] PILOTOS, FUNCIONARIOS E MORAL
+| [4] FINANCEIRO E ORCAMENTO
+| [5] ESTRATEGIA E SIMULACAO
+| [6] RELATORIOS E ESTATISTICAS
+| [7] SALVAR E CARREGAR
+| [0] Sair
++====================================================+
+Selecione uma categoria: 
+
++====================================================+
+| PILOTOS, FUNCIONARIOS E MORAL
++----------------------------------------------------+
+| [1] Contratar funcionario
+| [2] Consultar funcionarios e salarios
+| [3] Pagar folha salarial
+| [4] Consultar moral da equipe
+| [5] Realizar reuniao de motivacao
+| [0] Voltar ao menu principal
++====================================================+
+Escolha: 
+Reuniao indisponivel (ja realizada, sem saldo ou GP nao pendente).
+
++====================================================+
+|          MERCEDES-AMG PETRONAS F1 MANAGER          |
+|                 TEMPORADA 2026                 |
++====================================================+
+| PROXIMO GP: Albert Park (etapa 1/24)
+| SALDO: R$ 99455000.00
++----------------------------------------------------+
+Etapa 1/24: Albert Park (Australia)
+Data: 2026-03-08 | Clima: Sol | Voltas: 20
+GP concluido. Use a opcao de avancar etapa.
++----------------------------------------------------+
+|                   MENU PRINCIPAL                   |
++----------------------------------------------------+
+| [1] CAMPEONATO E CALENDARIO
+| [2] GARAGEM E DESENVOLVIMENTO
+| [3] PILOTOS, FUNCIONARIOS E MORAL
+| [4] FINANCEIRO E ORCAMENTO
+| [5] ESTRATEGIA E SIMULACAO
+| [6] RELATORIOS E ESTATISTICAS
+| [7] SALVAR E CARREGAR
+| [0] Sair
++====================================================+
+Selecione uma categoria: 
+
++====================================================+
+| CAMPEONATO E CALENDARIO
++----------------------------------------------------+
+| [1] Calendario completo
+| [2] Simular GP atual
+| [3] Avancar para a proxima etapa
+| [4] Resultado do ultimo GP
+| [5] Classificacao de pilotos
+| [6] Classificacao de construtores
+| [0] Voltar ao menu principal
++====================================================+
+Escolha: 
+
++====================================================+
+|          MERCEDES-AMG PETRONAS F1 MANAGER          |
+|                 TEMPORADA 2026                 |
++====================================================+
+| PROXIMO GP: Albert Park (etapa 1/24)
+| SALDO: R$ 99455000.00
++----------------------------------------------------+
+Etapa 1/24: Albert Park (Australia)
+Data: 2026-03-08 | Clima: Sol | Voltas: 20
+GP concluido. Use a opcao de avancar etapa.
++----------------------------------------------------+
+|                   MENU PRINCIPAL                   |
++----------------------------------------------------+
+| [1] CAMPEONATO E CALENDARIO
+| [2] GARAGEM E DESENVOLVIMENTO
+| [3] PILOTOS, FUNCIONARIOS E MORAL
+| [4] FINANCEIRO E ORCAMENTO
+| [5] ESTRATEGIA E SIMULACAO
+| [6] RELATORIOS E ESTATISTICAS
+| [7] SALVAR E CARREGAR
+| [0] Sair
++====================================================+
+Selecione uma categoria: 
+
++====================================================+
+| RELATORIOS E ESTATISTICAS
++----------------------------------------------------+
+| [1] Relatorio gerencial da temporada
+| [2] Exportar relatorio gerencial
+| [3] Exportar evolucao da Mercedes
+| [4] Exportar plano estrategico
+| [5] Consultar historico F1 (2022-2025)
+| [0] Voltar ao menu principal
++====================================================+
+Escolha: 
+Plano estrategico exportado: data/relatorios/estrategia_2026.txt
+
++====================================================+
+|          MERCEDES-AMG PETRONAS F1 MANAGER          |
+|                 TEMPORADA 2026                 |
++====================================================+
+| PROXIMO GP: Albert Park (etapa 1/24)
+| SALDO: R$ 99455000.00
++----------------------------------------------------+
+Etapa 1/24: Albert Park (Australia)
+Data: 2026-03-08 | Clima: Sol | Voltas: 20
+GP concluido. Use a opcao de avancar etapa.
++----------------------------------------------------+
+|                   MENU PRINCIPAL                   |
++----------------------------------------------------+
+| [1] CAMPEONATO E CALENDARIO
+| [2] GARAGEM E DESENVOLVIMENTO
+| [3] PILOTOS, FUNCIONARIOS E MORAL
+| [4] FINANCEIRO E ORCAMENTO
+| [5] ESTRATEGIA E SIMULACAO
+| [6] RELATORIOS E ESTATISTICAS
+| [7] SALVAR E CARREGAR
+| [0] Sair
++====================================================+
+Selecione uma categoria: 
+
++====================================================+
+| GARAGEM E DESENVOLVIMENTO
++----------------------------------------------------+
+| [1] Consultar carros da Mercedes
+| [2] Melhorar componentes
+| [3] Realizar manutencao
+| [4] Consultar evolucao dos carros
+| [0] Voltar ao menu principal
++====================================================+
+Escolha: 
+1. George Russell
+2. Kimi Antonelli
+Selecione o piloto: 
+
+1. Motor      (+2 pontos, custo 500000)
+2. Freio      (+2 pontos, custo 250000)
+3. Suspensao  (+2 pontos, custo 300000)
+4. Chassi     (+2 pontos, custo 400000)
+0. Voltar
+Componente: 
+Melhoria concluida!
+
+1. Motor      (+2 pontos, custo 500000)
+2. Freio      (+2 pontos, custo 250000)
+3. Suspensao  (+2 pontos, custo 300000)
+4. Chassi     (+2 pontos, custo 400000)
+0. Voltar
+Componente: 
+
++====================================================+
+|          MERCEDES-AMG PETRONAS F1 MANAGER          |
+|                 TEMPORADA 2026                 |
++====================================================+
+| PROXIMO GP: Albert Park (etapa 1/24)
+| SALDO: R$ 99155000.00
++----------------------------------------------------+
+Etapa 1/24: Albert Park (Australia)
+Data: 2026-03-08 | Clima: Sol | Voltas: 20
+GP concluido. Use a opcao de avancar etapa.
 +----------------------------------------------------+
 |                   MENU PRINCIPAL                   |
 +----------------------------------------------------+
