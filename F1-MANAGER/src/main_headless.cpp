@@ -2048,8 +2048,14 @@ int executarHeadless(const ConfiguracaoHeadless& config) {
             }
         }
 
-        if (config.modo == ModoHeadless::Temporada && !campeonato.temporadaFinalizada()) {
-            throw std::runtime_error("A temporada nao foi concluida.");
+        if (config.modo == ModoHeadless::Temporada) {
+            if (!campeonato.temporadaFinalizada()) {
+                throw std::runtime_error("A temporada nao foi concluida.");
+            }
+
+            // Registra o estado final do calendario.
+            calendario << "\n===== CALENDARIO FINAL DA TEMPORADA =====\n";
+            exibirCalendario(campeonato, calendario);
         }
         feedback
             << "Programa encerrado. "
