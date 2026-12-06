@@ -15,3 +15,17 @@ imgui-sfml/
 F1-MANAGER/data/imgui.ini
 
 F1-MANAGER/data/imgui.ini
+
+# Dependencias externas
+F1-MANAGER/external/
+
+# Arquivos gerados
+F1-MANAGER/in-out/output/*
+!F1-MANAGER/in-out/output/.gitkeep
+F1-MANAGER/in-out/input/gerado.txt
+
+# Arquivos temporarios
+*.d
+*.tmp
+*.log
+*.save

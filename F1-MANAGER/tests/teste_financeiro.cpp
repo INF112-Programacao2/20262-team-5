@@ -1,9 +1,12 @@
-
-#include "financeiro.hpp"
+#include "Financeiro.hpp"
 
 #include <cassert>
+#include <filesystem>
+#include <fstream>
 #include <iostream>
+#include <iterator>
 #include <stdexcept>
+#include <string>
 
 int main() {
     Financeiro mercedes(1000000.0);
@@ -61,7 +64,38 @@ int main() {
 
     assert(bloqueou);
 
-    mercedes.exibirHistoricoDeTransacoes();
+    // Verifica a geracao do historico financeiro.
+    const auto caminho =
+        std::filesystem::temp_directory_path() /
+        "mercedes_teste_financeiro.txt";
+
+    std::ofstream output(caminho);
+
+    assert(output.is_open());
+
+    mercedes.exibirHistoricoDeTransacoes(output);
+
+    output.close();
+    assert(output.good());
+
+    std::ifstream entrada(caminho);
+
+    assert(entrada.is_open());
+
+    const std::string conteudo{
+        std::istreambuf_iterator<char>(entrada),
+        std::istreambuf_iterator<char>()
+    };
+
+    assert(conteudo.find("Melhoria do motor") !=
+           std::string::npos);
+
+    assert(conteudo.find("Patrocinio") !=
+           std::string::npos);
+
+    entrada.close();
+
+    std::filesystem::remove(caminho);
 
     std::cout << "TESTE FINANCEIRO: OK\n";
 
