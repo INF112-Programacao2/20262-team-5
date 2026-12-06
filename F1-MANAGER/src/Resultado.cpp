@@ -1,6 +1,5 @@
-
-#include "resultado.hpp"
-#include "piloto.hpp"
+#include "Resultado.hpp"
+#include "Piloto.hpp"
 
 #include <cmath>
 #include <stdexcept>

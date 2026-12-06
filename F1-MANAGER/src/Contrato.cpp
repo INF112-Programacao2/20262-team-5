@@ -1,5 +1,5 @@
 
-#include "../include/contrato.hpp"
+#include "../include/Contrato.hpp"
 #include <stdexcept>
 
 // Construtor

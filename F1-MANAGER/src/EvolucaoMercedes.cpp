@@ -1,9 +1,7 @@
-
 #include "EvolucaoMercedes.hpp"
-
 #include "Campeonato.hpp"
-#include "piloto.hpp"
-#include "resultado.hpp"
+#include "Piloto.hpp"
+#include "Resultado.hpp"
 
 #include <algorithm>
 #include <cmath>

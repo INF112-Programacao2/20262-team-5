@@ -1,4 +1,3 @@
-
 #include "GestorEtapa.hpp"
 #include "EquipeAdversaria.hpp"
 #include "EquipeControlavel.hpp"

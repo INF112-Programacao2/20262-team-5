@@ -8,7 +8,7 @@
 #include "Persistencia.hpp"
 #include "RelatorioGerencial.hpp"
 #include "SimuladorDesempenho.hpp"
-#include "funcionario.hpp"
+#include "Funcionario.hpp"
 
 #include <SFML/Graphics.hpp>
 #include <SFML/Audio.hpp>

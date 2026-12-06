@@ -3,10 +3,10 @@
 
 #include <fstream>
 
-#include "financeiro.hpp"
-//#include "equipe.hpp"
-//#include "desempenho.hpp"
-#include "corrida.hpp"
+#include "Financeiro.hpp"
+//#include "Equipe.hpp"
+//#include "Desempenho.hpp"
+#include "Corrida.hpp"
 
 class Relatorio {
     public:

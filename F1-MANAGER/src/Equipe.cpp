@@ -1,5 +1,4 @@
-
-#include "equipe.hpp"
+#include "Equipe.hpp"
 
 #include <algorithm>
 #include <stdexcept>

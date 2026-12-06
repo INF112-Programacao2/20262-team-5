@@ -1,6 +1,5 @@
-
 #include "SimuladorDesempenho.hpp"
-#include "resultado.hpp"
+#include "Resultado.hpp"
 
 #include <algorithm>
 #include <cmath>

@@ -2,8 +2,8 @@
 #ifndef EQUIPE_HPP
 #define EQUIPE_HPP
 
-#include "piloto.hpp"
-#include "funcionario.hpp"
+#include "Piloto.hpp"
+#include "Funcionario.hpp"
 
 #include <cstddef>
 #include <memory>

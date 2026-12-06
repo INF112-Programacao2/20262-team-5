@@ -5,8 +5,8 @@
 #include <string>
 #include <vector>
 
-#include "resultado.hpp"
-#include "circuito.hpp"
+#include "Resultado.hpp"
+#include "Circuito.hpp"
 
 class Piloto;
 

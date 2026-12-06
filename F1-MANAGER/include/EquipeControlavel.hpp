@@ -2,8 +2,8 @@
 #ifndef EQUIPE_CONTROLAVEL_HPP
 #define EQUIPE_CONTROLAVEL_HPP
 
-#include "equipe.hpp"
-#include "financeiro.hpp"
+#include "Equipe.hpp"
+#include "Financeiro.hpp"
 
 #include <set>
 #include <string>

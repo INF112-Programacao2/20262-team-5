@@ -1,10 +1,8 @@
-
 #include "MoralEquipe.hpp"
-
 #include "Campeonato.hpp"
-#include "funcionario.hpp"
-#include "piloto.hpp"
-#include "resultado.hpp"
+#include "Funcionario.hpp"
+#include "Piloto.hpp"
+#include "Resultado.hpp"
 
 #include <algorithm>
 #include <filesystem>
