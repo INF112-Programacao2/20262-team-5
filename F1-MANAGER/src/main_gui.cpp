@@ -320,6 +320,50 @@ private:
     int tireEnd_ = 2;
     int pitLap_ = 10;
     std::string status_ = "SISTEMA PRONTO  /  MERCEDES COMMAND CENTER ONLINE";
+    std::string observedStatus_ = status_;
+    std::string notificationText_;
+    float notificationTime_ = 0.f;
+    // A notificacao acompanha o retorno das operacoes, sem alterar o nucleo.
+    void updateNotification(float delta) {
+        notificationTime_ = std::max(0.f, notificationTime_ - delta);
+        if (status_ == observedStatus_) return;
+        observedStatus_ = status_;
+        if (status_.rfind("SIMULANDO TEMPORADA",0)==0) return;
+        notificationText_ = status_;
+        notificationTime_ = 4.f;
+    }
+    void drawNotification() {
+        if (notificationTime_ <= 0.f || raceOpen_ || dialog_ != Dialog::None || seasonRunning_) return;
+        const float enter = std::clamp((4.f-notificationTime_)/.3f,0.f,1.f);
+        const float exit = std::clamp(notificationTime_/.3f,0.f,1.f);
+        const float visibility = std::min(enter,exit);
+        const float x = 1390.f + 550.f*std::pow(1.f-visibility,3.f);
+        const float y = 100.f;
+        const bool error = notificationText_.rfind("ERRO:",0)==0;
+        const bool warning = error || notificationText_.find("RECUSADA")!=std::string::npos ||
+            notificationText_.find("INDISPONIVEL")!=std::string::npos ||
+            notificationText_.find("INSUFICIENTE")!=std::string::npos ||
+            notificationText_.rfind("NAO ",0)==0 || notificationText_.rfind("EM PISTA SECA",0)==0 ||
+            notificationText_.rfind("DIGITE",0)==0 || notificationText_.rfind("IDADE",0)==0 ||
+            notificationText_.find("NAO REALIZADO")!=std::string::npos;
+        const auto accent = error ? sf::Color(245,115,125) : warning ? GOLD : TEAL;
+        rounded(x,y,496,122,18,sf::Color(14,23,31,248),sf::Color(255,255,255,45));
+        label(error?"ERRO":warning?"ATENCAO":"COMMAND CENTER",x+20,y+12,17,accent,true);
+        // Quebra por palavras para manter a mensagem dentro do painel.
+        std::istringstream words(notificationText_);
+        std::string word, row;
+        float textY=y+43.f;
+        while(words>>word) {
+            if(!row.empty() && row.size()+word.size()+1>43) {
+                label(row,x+20,textY,16,WHITE); textY+=23.f; row.clear();
+                if(textY>y+89.f) break;
+            }
+            if(!row.empty()) row+=' ';
+            row+=word;
+        }
+        if(!row.empty() && textY<=y+89.f) label(shortText(row,43),x+20,textY,16,WHITE);
+        box(x+20,y+112,456*notificationTime_/4.f,3,accent);
+    }
 
     std::string driverCode(const std::string& id) const {
         static const std::map<std::string, std::string> codes = {
@@ -619,6 +663,7 @@ private:
                 simulateSeasonStep();
             }
         }
+        if (!raceOpen_) updateNotification(delta);
         transition_ += delta;
         if (phase_ == Phase::Out && transition_ >= TRANSITION_OUT) {
             page_ = next_; phase_ = Phase::In; transition_ = 0.f;
@@ -821,6 +866,7 @@ private:
         return "2026-01-01";
     }
     void action(const std::function<void()>& work) {
+        observedStatus_.clear();
         try {work();} catch(const std::exception& e) {status_=std::string("ERRO: ")+e.what();}
     }
     void simulate() {
@@ -1740,39 +1786,69 @@ private:
         button("CLASSIFICACAO",950,964,280,42,[this]{changePage(Page::Standings);},false,!seasonRunning_);
     }
     void race() {
-        pageHeading("CENTRO ESPORTIVO / BOX", "CENTRAL DE CORRIDAS", "Prepare compostos, escolha a parada e simule o proximo GP.");
+        pageHeading("CENTRO ESPORTIVO / BOX", "CENTRAL DE CORRIDAS", "Prepare a estrategia e acompanhe o proximo Grande Premio.");
         const Corrida* gp=championship_.getCorridaAtual();
         if(!gp){card(319,287,1558,664);label("TEMPORADA ENCERRADA",360,329,39,WHITE,true);return;}
         auto c=gp->getCircuito();
-        card(319,286,947,667,sf::Color(14,34,41));
-        tinyLabel("GRANDE PREMIO / ETAPA "+std::to_string(championship_.getEtapaAtual()+1),352,314);
-        flag(c.getPais(),1163,310,64);
-        label(shortText(c.getNome(),35),346,356,42,WHITE,true);
-        softText(c.getPais()+"  /  "+gp->getData()+"  /  "+climate(gp->getClima()),351,423,19);
-        line(349,470,1213,470,1.f,BORDER);
-        drawCircuit(c.getNome(),520,484,560,289);
-        label(std::to_string(gp->getQtdVoltas())+" VOLTAS",358,796,26,WHITE,true);
-        button("SIMULAR ESTE GP",355,868,425,58,[this]{simulate();},true);
-        button("AVANCAR ETAPA",800,868,421,58,[this]{advance();});
-        card(1286,286,591,667,sf::Color(14,30,38));
-        label("PLANO ESTRATEGICO",1312,314,25,TEAL,true);
+        const bool pending=gp->getEstado()==EstadoCorrida::NAO_INICIADA;
         const auto pilots=championship_.getMercedes().listarPilotos();
-        for(std::size_t i=0;i<2&&i<pilots.size();++i)
-            button(shortText(pilots[i]->getNome(),20),1310+static_cast<float>(i)*276.f,372,260,50,
-                   [this,i]{driverIndex_=i;},driverIndex_==i);
+        if(!pilots.empty()) driverIndex_=std::min(driverIndex_,pilots.size()-1);
+        pitLap_=std::clamp(pitLap_,1,std::max(1,gp->getQtdVoltas()-1));
+        // Hero fotografico do circuito e dados reais da etapa.
+        card(319,278,947,490,sf::Color(14,28,36));
+        circuitPhoto(c.getNome(),331,290,923,310);
+        for(int i=0;i<30;++i) {
+            const float t=static_cast<float>(i)/29.f;
+            box(331,290+i*310.f/30.f,923,310.f/30.f+1.f,sf::Color(7,13,20,static_cast<std::uint8_t>(35+185*t)));
+        }
+        label("ROUND "+std::to_string(championship_.getEtapaAtual()+1)+"  /  "+(pending?"PROXIMO GP":"GP CONCLUIDO"),353,310,17,TEAL,true);
+        flag(c.getPais(),1165,310,60);
+        label(shortText(c.getNome(),31),350,435,43,WHITE,true);
+        label(c.getPais()+"  /  "+gp->getData(),353,492,21,WHITE);
+        label("VOLTA(S)",355,628,16,SOFT,true);
+        label(std::to_string(gp->getQtdVoltas()),355,653,40,WHITE,true);
+        label("CLIMA",570,628,16,SOFT,true);
+        label(climate(gp->getClima()),570,660,25,WHITE,true);
+        drawCircuit(c.getNome(),925,615,290,135);
+        card(319,784,947,214,sf::Color(14,28,36));
+        label("PILOTOS MERCEDES",340,802,21,WHITE,true);
+        for(std::size_t i=0;i<2 && i<pilots.size();++i) {
+            const float x=337+i*456.f;
+            rounded(x,843,442,140,14,driverIndex_==i?sf::Color(18,65,62):sf::Color(25,36,46),sf::Color(255,255,255,35));
+            const auto code=driverCode(pilots[i]->getId());
+            const sf::Texture* portrait=code.empty()?nullptr:assets_.piloto(code);
+            if(!portrait && pilots[i]->getId()=="63" && portraitsOk_[0]) portrait=&portraits_[0];
+            if(!portrait && pilots[i]->getId()=="12" && portraitsOk_[1]) portrait=&portraits_[1];
+            if(portrait) imageFit(*portrait,x+8,847,125,132);
+            label(shortText(pilots[i]->getNome(),23),x+140,861,23,WHITE,true);
+            label("#"+pilots[i]->getId()+"  /  MERCEDES",x+140,900,16,TEAL,true);
+            button(driverIndex_==i?"SELECIONADO":"SELECIONAR",x+140,934,280,36,[this,i]{driverIndex_=i;},driverIndex_==i);
+        }
+        // Estrategia separada da fotografia para reduzir a densidade de informacoes.
+        card(1282,278,595,720,sf::Color(14,28,36));
+        label("ESTRATEGIA DE CORRIDA",1305,300,26,WHITE,true);
+        if(!pilots.empty()) softText(shortText(pilots[driverIndex_]->getNome(),30),1307,345,19);
         const std::array<const char*,5> tireNames={"MACIO","MEDIO","DURO","INTERM.","CHUVA"};
-        tinyLabel("COMPOSTO DE LARGADA",1312,462);
-        for(int i=0;i<5;++i)button(tireNames[i],1311+static_cast<float>(i%3)*183.f,492+static_cast<float>(i/3)*52.f,
-            173,42,[this,i]{tireStart_=i+1;},tireStart_==i+1);
-        tinyLabel("COMPOSTO APOS O PIT STOP",1312,616);
-        for(int i=0;i<5;++i)button(tireNames[i],1311+static_cast<float>(i%3)*183.f,644+static_cast<float>(i/3)*52.f,
-            173,42,[this,i]{tireEnd_=i+1;},tireEnd_==i+1);
-        tinyLabel("VOLTA DA PARADA",1312,758);
-        button("-",1312,792,66,43,[this]{pitLap_=std::max(1,pitLap_-1);});
-        label(std::to_string(pitLap_),1412,801,24,WHITE,true);
-        button("+",1463,792,66,43,[this,gp]{pitLap_=std::min(gp->getQtdVoltas()-1,pitLap_+1);});
-        button("APLICAR ESTRATEGIA",1312,875,535,48,[this]{tires();},true,
-               gp->getEstado()==EstadoCorrida::NAO_INICIADA);
+        const std::array<sf::Color,5> tireColors={sf::Color(231,62,68),GOLD,WHITE,TEAL,sf::Color(75,137,235)};
+        auto compounds=[&](float y,int selected,bool start) {
+            for(int i=0;i<5;++i) {
+                const float x=1306.f+(i%3)*180.f, yy=y+(i/3)*49.f;
+                button(tireNames[i],x,yy,169,42,[this,i,start]{if(start)tireStart_=i+1;else tireEnd_=i+1;},selected==i+1,pending);
+                box(x+10,yy+9,3,24,tireColors[i]);
+            }
+        };
+        tinyLabel("01  /  COMPOSTO DE LARGADA",1306,388);
+        compounds(415,tireStart_,true);
+        tinyLabel("02  /  COMPOSTO APOS A PARADA",1306,524);
+        compounds(551,tireEnd_,false);
+        tinyLabel("03  /  VOLTA DA PARADA",1306,660);
+        button("-",1306,689,74,46,[this]{pitLap_=std::max(1,pitLap_-1);},false,pending);
+        label(std::to_string(pitLap_),1410,697,27,WHITE,true);
+        button("+",1490,689,74,46,[this,gp]{pitLap_=std::min(std::max(1,gp->getQtdVoltas()-1),pitLap_+1);},false,pending);
+        button("APLICAR ESTRATEGIA",1306,755,546,52,[this]{tires();},false,pending&&!pilots.empty());
+        line(1306,828,1852,828,1.f,BORDER);
+        button("SIMULAR ESTE GP",1306,849,546,62,[this]{simulate();},true,pending);
+        button("AVANCAR ETAPA",1306,924,546,48,[this]{advance();},false,!pending);
     }
     void garage() {
         pageHeading("FABRICA / DESENVOLVIMENTO", "GARAGEM MERCEDES", "Componentes, conservacao e investimento da equipe.");
@@ -2329,7 +2405,7 @@ private:
         button(loading?"CARREGAR":"SAIR",968,627,274,65,[this,loading]{
             dialog_=Dialog::None;if(loading)load();else window_.close();},true);
     }
-    // Transicao cinematografica com paineis que fecham e abrem suavemente.
+    // Renderiza a pagina com movimento ascendente suave na entrada.
     void render() {
         actions_.clear();window_.clear(BLACK);
         if(raceOpen_ && dialog_==Dialog::None) { raceControl();window_.display();return; }
@@ -2390,6 +2466,7 @@ private:
         drawTeamDetails();
         if (dialog_ == Dialog::None && introElapsed_ >= 1.8f) drawMusicNotice();
         drawDialog();
+        if (introElapsed_ >= 1.8f) drawNotification();
         if (introElapsed_ < 1.8f) {
             const float opacity = std::clamp((1.8f-introElapsed_)/.55f,0.f,1.f);
             const auto alpha = static_cast<std::uint8_t>(255.f*opacity);
