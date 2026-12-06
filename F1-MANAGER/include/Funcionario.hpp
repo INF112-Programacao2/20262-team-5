@@ -2,8 +2,8 @@
 #ifndef FUNCIONARIO_HPP
 #define FUNCIONARIO_HPP
 
-#include "pessoa.hpp"
-#include "contrato.hpp"
+#include "Pessoa.hpp"
+#include "Contrato.hpp"
 
 #include <string>
 

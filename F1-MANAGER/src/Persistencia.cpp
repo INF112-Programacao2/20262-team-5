@@ -1,10 +1,8 @@
-
 #include "Persistencia.hpp"
-
 #include "Campeonato.hpp"
 #include "RegraPontuacao.hpp"
 #include "SimuladorDesempenho.hpp"
-#include "funcionario.hpp"
+#include "Funcionario.hpp"
 
 #include <algorithm>
 #include <cmath>

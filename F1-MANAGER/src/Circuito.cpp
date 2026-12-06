@@ -1,4 +1,4 @@
-#include "circuito.hpp"
+#include "Circuito.hpp"
 
 Circuito::Circuito(std::string nome, std::string pais, double extensao, int qtdCurvas):
     _nome(nome), _pais(pais), _extensao(extensao), _qtdCurvas(qtdCurvas) {};

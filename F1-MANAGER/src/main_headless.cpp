@@ -1,6 +1,6 @@
 
 #include "Campeonato.hpp"
-#include "funcionario.hpp"
+#include "Funcionario.hpp"
 #include "HistoricoF1.hpp"
 #include "Persistencia.hpp"
 #include "RelatorioGerencial.hpp"

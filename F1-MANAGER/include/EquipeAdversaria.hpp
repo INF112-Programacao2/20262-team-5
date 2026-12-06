@@ -2,7 +2,7 @@
 #ifndef EQUIPE_ADVERSARIA_HPP
 #define EQUIPE_ADVERSARIA_HPP
 
-#include "equipe.hpp"
+#include "Equipe.hpp"
 
 #include <string>
 

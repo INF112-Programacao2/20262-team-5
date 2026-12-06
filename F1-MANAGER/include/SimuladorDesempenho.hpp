@@ -2,10 +2,10 @@
 #ifndef SIMULADOR_DESEMPENHO_HPP
 #define SIMULADOR_DESEMPENHO_HPP
 
-#include "clima.hpp"
-#include "corrida.hpp"
-#include "carro.hpp"
-#include "piloto.hpp"
+#include "Clima.hpp"
+#include "Corrida.hpp"
+#include "Carro.hpp"
+#include "Piloto.hpp"
 #include "HistoricoF1.hpp"
 
 #include <cstdint>

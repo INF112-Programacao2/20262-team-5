@@ -1,7 +1,5 @@
-
 #pragma once
-
-#include "pecas.hpp"
+#include "Pecas.hpp"
 
 #include <string>
 

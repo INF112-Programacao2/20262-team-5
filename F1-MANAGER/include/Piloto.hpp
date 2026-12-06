@@ -3,9 +3,9 @@
 
 #include <string>
 
-#include "pessoa.hpp"
-#include "contrato.hpp"
-#include "carro.hpp"
+#include "Pessoa.hpp"
+#include "Contrato.hpp"
+#include "Carro.hpp"
 
 class Piloto : public Pessoa {
 private:

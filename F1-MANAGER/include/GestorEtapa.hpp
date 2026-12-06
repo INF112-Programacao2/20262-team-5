@@ -3,7 +3,7 @@
 #define GESTOR_ETAPA_HPP
 
 #include "SimuladorDesempenho.hpp"
-#include "equipe.hpp"
+#include "Equipe.hpp"
 
 #include <vector>
 

@@ -1,4 +1,3 @@
-
 #include "EquipeAdversaria.hpp"
 
 #include <algorithm>

@@ -1,6 +1,5 @@
-
-#include "corrida.hpp"
-#include "piloto.hpp"
+#include "Corrida.hpp"
+#include "Piloto.hpp"
 #include "RegraPontuacao.hpp"
 
 #include <algorithm>

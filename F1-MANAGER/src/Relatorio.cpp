@@ -2,7 +2,7 @@
 #include <iomanip>
 #include <string>
 #include <fstream>
-#include "../include/relatorio.hpp"
+#include "../include/Relatorio.hpp"
 
 void Relatorio::exibirRelatorioFinanceiro(Financeiro financeiro, std::ofstream& output){
     std::cout << std::fixed << std::setprecision(2) << "Saldo atual: R$" << financeiro.getSaldo() << ".\n";

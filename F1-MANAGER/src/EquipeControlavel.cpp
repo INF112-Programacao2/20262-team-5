@@ -1,4 +1,3 @@
-
 #include "EquipeControlavel.hpp"
 
 #include <algorithm>

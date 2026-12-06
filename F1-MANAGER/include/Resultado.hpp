@@ -4,7 +4,7 @@
 
 #include <string>
 
-// A classe Piloto real fica em piloto.hpp.
+// A classe Piloto real fica em Piloto.hpp.
 // Declaracao antecipada evita inclusoes circulares.
 class Piloto;
 

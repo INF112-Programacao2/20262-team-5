@@ -1,11 +1,9 @@
-
 #include "RelatorioGerencial.hpp"
-
 #include "Campeonato.hpp"
-#include "financeiro.hpp"
-#include "funcionario.hpp"
-#include "piloto.hpp"
-#include "transacao.hpp"
+#include "Financeiro.hpp"
+#include "Funcionario.hpp"
+#include "Piloto.hpp"
+#include "Transacao.hpp"
 
 #include <algorithm>
 #include <filesystem>
