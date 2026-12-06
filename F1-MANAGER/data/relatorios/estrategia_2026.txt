@@ -1,22 +1,22 @@
 
 ===== INTELIGENCIA ESTRATEGICA - MERCEDES =====
-Saldo: R$ 98110218.00 | Reserva recomendada: R$ 10000000.00
-Orcamento livre para investimentos: R$ 88110218.00
+Saldo: R$ 99750000.00 | Reserva recomendada: R$ 10000000.00
+Orcamento livre para investimentos: R$ 89750000.00
 
 --- PROXIMOS GPs E PROJECOES ---
 GP 1 - Albert Park | 2026-03-08 | Sol
-  George Russell: ranking teorico P6/22 (indice 92.48)
-  Kimi Antonelli: ranking teorico P7/22 (indice 90.95)
+  George Russell: ranking teorico P6/22 (indice 92.78)
+  Kimi Antonelli: ranking teorico P8/22 (indice 90.52)
   Rival de maior indice: Max Verstappen - Red Bull (95.32)
   Pneus sugeridos: Macio -> Medio, parada por volta de 40% da prova (opcao 15).
 GP 2 - Shanghai | 2026-03-22 | Nublado
-  George Russell: ranking teorico P6/22 (indice 92.48)
-  Kimi Antonelli: ranking teorico P7/22 (indice 90.95)
+  George Russell: ranking teorico P6/22 (indice 92.78)
+  Kimi Antonelli: ranking teorico P8/22 (indice 90.52)
   Rival de maior indice: Max Verstappen - Red Bull (95.32)
   Pneus sugeridos: Macio -> Medio, parada por volta de 40% da prova (opcao 15).
 GP 3 - Suzuka | 2026-04-05 | Sol
-  George Russell: ranking teorico P6/22 (indice 92.48)
-  Kimi Antonelli: ranking teorico P7/22 (indice 90.95)
+  George Russell: ranking teorico P6/22 (indice 92.78)
+  Kimi Antonelli: ranking teorico P8/22 (indice 90.52)
   Rival de maior indice: Max Verstappen - Red Bull (95.32)
   Pneus sugeridos: Macio -> Medio, parada por volta de 40% da prova (opcao 15).
 

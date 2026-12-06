@@ -1,61 +1,57 @@
 RELATORIO GERENCIAL - MERCEDES F1 MANAGER
 Temporada: 2026
-GPs disputados: 1 de 24
+GPs disputados: 0 de 24
 Etapa atual: 1
 
 ========== CAMPEONATO E RIVAIS ==========
-1. Mercedes - 31 pts, 1 vitorias
-2. Red Bull - 30 pts, 0 vitorias
-3. McLaren - 23 pts, 0 vitorias
-4. Ferrari - 12 pts, 0 vitorias
-5. Williams - 4 pts, 0 vitorias
-6. Audi - 1 pts, 0 vitorias
-7. Alpine - 0 pts, 0 vitorias
-8. Aston Martin - 0 pts, 0 vitorias
-9. Cadillac - 0 pts, 0 vitorias
-10. Haas - 0 pts, 0 vitorias
-11. Racing Bulls - 0 pts, 0 vitorias
-Mercedes na classificacao: 1a posicao
-Melhor rival: Red Bull (30 pts)
-Diferenca Mercedes - melhor rival: 1 pts
+1. Alpine - 0 pts, 0 vitorias
+2. Aston Martin - 0 pts, 0 vitorias
+3. Audi - 0 pts, 0 vitorias
+4. Cadillac - 0 pts, 0 vitorias
+5. Ferrari - 0 pts, 0 vitorias
+6. Haas - 0 pts, 0 vitorias
+7. McLaren - 0 pts, 0 vitorias
+8. Mercedes - 0 pts, 0 vitorias
+9. Racing Bulls - 0 pts, 0 vitorias
+10. Red Bull - 0 pts, 0 vitorias
+11. Williams - 0 pts, 0 vitorias
+Mercedes na classificacao: 8a posicao
+Melhor rival: Alpine (0 pts)
+Diferenca Mercedes - melhor rival: 0 pts
 
 ========== PILOTOS E DESEMPENHO ==========
 George Russell (#63)
-  Campeonato: 6 pts; 0 vitorias
-  Nesta temporada registrada: 1 GPs, 0 podios, 0 DNF, 0 DSQ; 6 pontos nos resultados
+  Campeonato: 0 pts; 0 vitorias
+  Nesta temporada registrada: 0 GPs, 0 podios, 0 DNF, 0 DSQ; 0 pontos nos resultados
 Kimi Antonelli (#12)
-  Campeonato: 25 pts; 1 vitorias
-  Nesta temporada registrada: 1 GPs, 1 podios, 0 DNF, 0 DSQ; 25 pontos nos resultados
+  Campeonato: 0 pts; 0 vitorias
+  Nesta temporada registrada: 0 GPs, 0 podios, 0 DNF, 0 DSQ; 0 pontos nos resultados
 
 ========== RESULTADOS POR GP ==========
-GP 1: Albert Park (2026-03-08)
-  Kimi Antonelli: P1, 25 pts, Finalizou
-  George Russell: P7, 6 pts, Finalizou
-  Pontos Mercedes no GP: 31
-  Melhor rival no GP: Red Bull (30 pts), diferenca: 1 pts
+Nenhum GP foi concluido.
 
 ========== GARAGEM E EVOLUCAO DOS CARROS ==========
 George Russell - Mercedes 2026
-  Desempenho: 89.47 | Condicao: 92.61%
+  Desempenho: 91.50 | Condicao: 100.00%
   Motor: 93.00 | Freio: 91.00 | Suspensao: 91.00 | Chassi: 90.00
 Kimi Antonelli - Mercedes 2026
-  Desempenho: 90.17 | Condicao: 92.61%
-  Motor: 95.04 | Freio: 91.00 | Suspensao: 91.00 | Chassi: 90.00
+  Desempenho: 91.50 | Condicao: 100.00%
+  Motor: 93.00 | Freio: 91.00 | Suspensao: 91.00 | Chassi: 90.00
 Indicadores de qualidade atuais; a variacao historica de cada componente exige snapshots que ainda nao sao armazenados.
 
 ========== FINANCEIRO ==========
 Orcamento inicial: R$ 100000000.00
-Saldo atual: R$ 98110218.00
+Saldo atual: R$ 100000000.00
 Receitas acumuladas: R$ 0.00
-Despesas acumuladas: R$ 1889782.00
-Transacoes registradas: 2
-Gastos com melhorias: R$ 500000.00
+Despesas acumuladas: R$ 0.00
+Transacoes registradas: 0
+Gastos com melhorias: R$ 0.00
 Gastos com manutencao: R$ 0.00
-Folha salarial paga: R$ 1389782.00
+Folha salarial paga: R$ 0.00
 Outras despesas: R$ 0.00
 
 ========== GASTOS POR DATA DE GP ==========
-GP 1 - Albert Park (2026-03-08): R$ 500000.00
+GP 1 - Albert Park (2026-03-08): R$ 0.00
 GP 2 - Shanghai (2026-03-22): R$ 0.00
 GP 3 - Suzuka (2026-04-05): R$ 0.00
 GP 4 - Sakhir (2026-04-19): R$ 0.00
@@ -79,16 +75,13 @@ GP 21 - Las Vegas (2026-11-08): R$ 0.00
 GP 22 - Lusail (2026-11-15): R$ 0.00
 GP 23 - Yas Marina (2026-11-22): R$ 0.00
 GP 24 - Portimao (2026-12-06): R$ 0.00
-Despesas sem data exata de GP: R$ 1389782.00
+Despesas sem data exata de GP: R$ 0.00
 Observacao: esta secao relaciona transacoes pela data exata. Nao equivale ao custo total de participar de um GP.
 
 ========== PESSOAL E CONTRATOS ==========
-Funcionarios: 3
-  Henrique - ChefeEquipe | Salario: R$ 182931.00 | Contrato: 12 ano(s)
-  Pedro - Engenheiro | Salario: R$ 983951.00 | Contrato: 12 ano(s)
-  Frederico - ChefeEquipe | Salario: R$ 202900.00 | Contrato: 12 ano(s)
+Funcionarios: 0
   Piloto George Russell | Salario: R$ 10000.00 | Contrato: 12 ano(s)
   Piloto Kimi Antonelli | Salario: R$ 10000.00 | Contrato: 12 ano(s)
-Folha mensal: R$ 1389782.00
-Saldo / folha mensal (sem outros custos e receitas): 70.59 meses
-Competencias de folha pagas: 1
+Folha mensal: R$ 20000.00
+Saldo / folha mensal (sem outros custos e receitas): 5000.00 meses
+Competencias de folha pagas: 0

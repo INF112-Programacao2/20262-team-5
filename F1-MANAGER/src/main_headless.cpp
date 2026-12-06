@@ -1398,7 +1398,16 @@ int main() {
     std::ofstream descricaoInput;
     if(!abrirArquivoSaida(descricaoInput, "src/output/descricaoInput.txt")) return 1;
 
-    gerar.gerarSequencia(criarInput, descricaoInput);
+    int resposta;
+    std::cout << "Digite:\n1. Simular um campeonato de 24 corridas\n2. Simular 20 acoes aleatorias.\n";
+    std::cin >> resposta;
+
+    if(resposta==1){
+        gerar.gerarSequencia(criarInput, descricaoInput);
+    }else{
+        gerar.gerarSequenciaAleatoria(criarInput, descricaoInput);
+    }
+    
 
     if(!fecharArquivoSaida(criarInput, "src/input/input.txt")) return 1;
     if(!fecharArquivoSaida(descricaoInput, "src/descricaoInput/descricaoInput.txt")) return 1;
