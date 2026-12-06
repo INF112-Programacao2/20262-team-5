@@ -2081,12 +2081,52 @@ int executarHeadless(const ConfiguracaoHeadless& config) {
 
 int main(int argc, char* argv[]) {
     try {
-        const auto config = ConfiguracaoHeadless::lerArgumentos(argc, argv);
+        const auto config =
+            ConfiguracaoHeadless::lerArgumentos(argc, argv);
+
         if (config.exibirAjuda) {
             ConfiguracaoHeadless::mostrarAjuda();
             return 0;
         }
-        return executarHeadless(config);
+
+        const int resultado = executarHeadless(config);
+
+        if (resultado != 0) {
+            return resultado;
+        }
+
+        std::cout
+            << "===== MERCEDES F1 MANAGER | HEADLESS =====\n";
+
+        switch (config.modo) {
+            case ModoHeadless::Temporada:
+                std::cout
+                    << "Modo: Temporada completa\n"
+                    << "[OK] Temporada concluida\n";
+                break;
+
+            case ModoHeadless::Aleatorio:
+                std::cout
+                    << "Modo: Acoes aleatorias\n";
+                break;
+
+            case ModoHeadless::Arquivo:
+                std::cout
+                    << "Modo: Arquivo de entrada\n"
+                    << "Entrada: "
+                    << config.arquivoEntrada << '\n';
+                break;
+        }
+
+        std::cout
+            << "Seed: " << config.semente << '\n'
+            << "[OK] Arquivos de saida gravados\n"
+            << "Saida: in-out/output/\n"
+            << "Consulte feedback.txt para detalhes das operacoes.\n"
+            << "EXECUCAO CONCLUIDA.\n";
+
+        return resultado;
+
     } catch (const std::exception& erro) {
         std::cerr << "Erro: " << erro.what() << '\n';
         return 1;
