@@ -1,448 +1,270 @@
+# Mercedes-AMG F1 Manager
 
 <div align="center">
 
-# 🏎️ F1 MANAGER
+### GERENCIE. DESENVOLVA. COMPITA.
 
-### MERCEDES-AMG PETRONAS
-**SISTEMA DE GERENCIAMENTO E SIMULAÇÃO DE FÓRMULA 1**
+![C++](https://img.shields.io/badge/C++-17-00599C?style=for-the-badge&logo=cplusplus&logoColor=white)
+![SFML](https://img.shields.io/badge/SFML-3-8CC445?style=for-the-badge&logo=sfml&logoColor=white)
+![Linux](https://img.shields.io/badge/Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black)
+![Git](https://img.shields.io/badge/Git-F05032?style=for-the-badge&logo=git&logoColor=white)
+![Build](https://img.shields.io/badge/Build-Makefile-00B5A4?style=for-the-badge)
 
-**Engenharia • Estratégia • Gestão • Desempenho**
+**Universidade Federal de Viçosa — INF112 — Programação II**
 
-*Gerencie a equipe. Desenvolva o carro. Simule a temporada. Analise cada decisão.*
+**Grupo 5 | 2026/2**
 
-<p>
-  <img alt="C++17" src="https://img.shields.io/badge/C%2B%2B-17-00D2BE?style=for-the-badge&logo=cplusplus&logoColor=white">
-  <img alt="GNU Make" src="https://img.shields.io/badge/Build-GNU%20Make-151D21?style=for-the-badge">
-  <img alt="Ubuntu / WSL" src="https://img.shields.io/badge/Ambiente-Ubuntu%20%2F%20WSL-00D2BE?style=for-the-badge&logo=ubuntu&logoColor=white">
-  <img alt="Status" src="https://img.shields.io/badge/Status-Em%20desenvolvimento-252F35?style=for-the-badge">
-</p>
-
-**[Visão geral](#-visão-geral) · [Interface](#-interface-visual) · [Funcionalidades](#-funcionalidades) · [Simulação](#-simulador-de-desempenho) · [Instalação](#-como-executar) · [Arquitetura](#-arquitetura-e-diagrama-de-classes) · [Equipe](#-equipe-de-desenvolvimento)**
-
----
+[Apresentação](#apresentação) • [Interface](#interface-gráfica) • [Funcionalidades](#funcionalidades) • [Execução](#instalação-e-execução) • [Documentação](#documentação)
 
 </div>
 
-## ✨ Visão geral
+---
 
-O **F1 Manager** é um sistema acadêmico desenvolvido em **C++17**, voltado ao gerenciamento da **Mercedes-AMG PETRONAS Formula One Team**, com um simulador de desempenho integrado às decisões administrativas, técnicas e estratégicas da equipe.
+## Sobre o projeto
 
-O projeto foi desenvolvido para a disciplina de **Programação II**, do curso de **Ciência da Computação da Universidade Federal de Viçosa (UFV)**.
+O **Mercedes-AMG F1 Manager** é um sistema de gerenciamento e simulação de Fórmula 1 desenvolvido em C++ para a disciplina INF112 — Programação II, da Universidade Federal de Viçosa.
 
-A proposta combina três elementos principais:
+O usuário assume o comando da Mercedes-AMG PETRONAS Formula One Team, sendo responsável pelas decisões esportivas, administrativas, financeiras e estratégicas da equipe durante uma temporada.
 
-- 🏢 **Gerenciamento:** administração financeira, pilotos, funcionários, contratos e desenvolvimento dos carros.
-- 📅 **Calendário:** organização e acompanhamento das etapas de uma temporada de Fórmula 1.
-- 🏁 **Simulação:** realização de corridas com resultados influenciados pelas características dos pilotos, carros, circuitos e decisões da equipe.
+As demais equipes participam como adversárias controladas pelo simulador.
 
-> [!IMPORTANT]
-> A **Mercedes é a única equipe controlável**. As demais equipes participam do campeonato como adversárias gerenciadas automaticamente.
-
-<div align="center">
-
-| 🏎️ Equipes | 👤 Pilotos | 🏁 Grandes Prêmios | 📅 Temporada |
-|:---:|:---:|:---:|:---:|
-| **11** | **22** | **24** | **2026** |
-
-</div>
-
-> O calendário e os parâmetros atuais incluem valores fictícios para fins de simulação acadêmica. Nesta versão, os GPs utilizam 20 voltas, não reproduzindo integralmente o regulamento oficial da Fórmula 1.
+O projeto combina programação orientada a objetos, gerenciamento de recursos, simulação probabilística e uma interface gráfica inspirada em jogos de gerenciamento esportivo.
 
 ---
 
-## 📸 Interface visual
+## Apresentação
 
-O projeto também possui um protótipo de interface gráfica inspirado na identidade visual da Mercedes-AMG PETRONAS, utilizando **tons escuros, verde-petróleo e elementos modernos de visualização**.
+Confira a introdução audiovisual desenvolvida para o sistema.
 
-<div align="center">
-
-### 🖥️ Painel de controle
-
-<img src="F1-MANAGER/assets/images/dashboard.png" alt="Dashboard do F1 Manager Mercedes" width="100%">
-
-*Visão geral do sistema, apresentando a equipe, os pilotos e indicadores de gerenciamento.*
-
-<br>
-
-### 🏎️ Sala dos Pilotos
-
-<img src="F1-MANAGER/assets/images/sala-dos-pilotos.png" alt="Sala dos Pilotos do F1 Manager" width="100%">
-
-*Apresentação dos pilotos da Mercedes, George Russell e Kimi Antonelli.*
-
-<br>
-
-### 🏆 Classificação do Campeonato
-
-<img src="F1-MANAGER/assets/images/classificacao.png" alt="Classificação do Campeonato no F1 Manager" width="100%">
-
-*Visualização da classificação de construtores e informações dos pilotos.*
-
-</div>
-
-> [!NOTE]
-> Essas capturas representam o **protótipo gráfico**, ainda separado do motor funcional de gerenciamento e simulação. Os dados exibidos na interface são demonstrativos. A versão funcional do sistema é executada pelo terminal.
+[▶ Assistir ao vídeo de introdução](./F1-MANAGER/assets/videos/intro/intro.mp4)
 
 ---
 
-## ⚙️ Funcionalidades
+## Interface gráfica
 
-O sistema está estruturado em diferentes módulos que trabalham de maneira integrada.
+A interface gráfica foi desenvolvida utilizando SFML 3, com identidade visual inspirada na Mercedes-AMG PETRONAS, utilizando elementos gráficos, animações, fotografias e recursos audiovisuais.
 
-### 🏢 Gerenciamento da Mercedes
+### 01 — Dashboard
 
-Permite administrar os principais recursos e elementos relacionados à equipe.
+Centro de comando da equipe, reunindo informações financeiras, esportivas e administrativas, além dos próximos eventos da temporada.
 
-| Funcionalidade | Descrição |
+![Dashboard](./F1-MANAGER/docs/images/dashboard.png)
+
+### 02 — Race Calendar
+
+Calendário de competições com informações sobre os Grandes Prêmios e circuitos da temporada.
+
+![Race Calendar](./F1-MANAGER/docs/images/calendar.png)
+
+### 03 — Race Control
+
+Central de gerenciamento das corridas, permitindo acompanhar as etapas, definir estratégias e consultar os resultados do simulador.
+
+A apresentação audiovisual complementa a experiência de simulação.
+
+![Race Control](./F1-MANAGER/docs/images/race.png)
+
+### 04 — Driver Management
+
+Departamento responsável pelo gerenciamento dos pilotos, acompanhamento de atributos, desempenho e contratos.
+
+![Driver Management](./F1-MANAGER/docs/images/drivers.png)
+
+### 05 — Staff Management
+
+Departamento responsável pelo gerenciamento dos funcionários, seus cargos, salários e responsabilidades dentro da equipe.
+
+![Staff Management](./F1-MANAGER/docs/images/staff.png)
+
+### 06 — Financial Center
+
+Centro financeiro responsável pelo acompanhamento do orçamento, receitas, despesas e movimentações financeiras da Mercedes.
+
+![Financial Center](./F1-MANAGER/docs/images/finance.png)
+
+---
+
+## Funcionalidades
+
+### Gerenciamento esportivo
+
+- Administração da equipe Mercedes.
+- Gerenciamento de pilotos.
+- Gerenciamento de contratos.
+- Consulta das equipes adversárias.
+- Classificação de pilotos e construtores.
+- Calendário de Grandes Prêmios.
+- Histórico de resultados.
+- Progressão da temporada.
+
+### Engenharia e desenvolvimento
+
+- Desenvolvimento dos carros.
+- Manutenção dos componentes.
+- Acompanhamento do desempenho.
+- Gerenciamento do desgaste.
+- Planejamento de estratégias de pneus.
+- Estratégias de corrida.
+
+### Gerenciamento administrativo
+
+- Cadastro e gerenciamento de funcionários.
+- Controle de cargos e responsabilidades.
+- Controle de salários.
+- Gerenciamento da moral da equipe.
+- Administração do orçamento.
+- Registro de receitas e despesas.
+
+### Inteligência estratégica
+
+- Análise de desempenho.
+- Recomendações estratégicas.
+- Acompanhamento da evolução da equipe.
+- Relatórios gerenciais.
+- Estatísticas individuais e coletivas.
+- Consulta de informações históricas.
+
+### Simulação de corridas
+
+O simulador considera diferentes fatores que influenciam o desempenho dos competidores.
+
+| Fator | Descrição |
 |---|---|
-| 👤 **Pilotos** | Consulta e gerenciamento dos pilotos da equipe |
-| 📑 **Contratos** | Controle de informações contratuais |
-| 👥 **Funcionários** | Gerenciamento de engenheiros, mecânicos e outros profissionais |
-| 💰 **Finanças** | Controle de orçamento, despesas e transações |
-| 🔧 **Manutenção** | Recuperação das condições dos componentes |
-| ⚙️ **Desenvolvimento** | Melhorias técnicas nos carros |
-| 📊 **Planejamento** | Preparação e acompanhamento da equipe ao longo do campeonato |
+| Pilotos | Atributos e desempenho individual. |
+| Carros | Capacidade competitiva e condições dos componentes. |
+| Clima | Influência das condições ambientais. |
+| Pneus | Estratégias e desgaste. |
+| Moral | Influência do ambiente interno da equipe. |
+| Aleatoriedade | Variabilidade dos resultados esportivos. |
 
-### 🏁 Campeonato de Fórmula 1
-
-O sistema permite acompanhar uma temporada simulada com 11 equipes e 22 pilotos.
-
-Entre suas funcionalidades estão:
-
-- Calendário de 24 Grandes Prêmios.
-- Consulta à próxima corrida.
-- Simulação das etapas.
-- Registro e consulta dos resultados.
-- Pontuação de pilotos e construtores.
-- Atualização da classificação.
-- Avanço progressivo da temporada.
-
-### 📊 Análise de desempenho
-
-As decisões realizadas no gerenciamento influenciam o funcionamento do simulador.
-
-A proposta é relacionar investimentos, melhorias, características dos pilotos e condições dos carros aos resultados obtidos nas corridas.
+Os resultados são produzidos pelo núcleo de simulação. Os recursos audiovisuais possuem finalidade ilustrativa.
 
 ---
 
-## 🧠 Simulador de desempenho
+## Modos de execução
 
-O **Simulador de Desempenho** é o componente central do F1 Manager.
+O sistema disponibiliza dois modos principais de execução.
 
-Seu objetivo é representar o desempenho competitivo dos pilotos e das equipes por meio de cálculos e eventos probabilísticos, considerando as características de cada corrida.
-
-### ⚡ Fatores considerados
-
-| Fator | Influência no simulador |
+| Modo | Descrição |
 |---|---|
-| 👤 **Piloto** | Habilidade e consistência |
-| 🏎️ **Carro** | Desempenho e condição dos componentes |
-| ⚙️ **Engenharia** | Melhorias técnicas realizadas |
-| 🌦️ **Clima** | Condições que afetam o desempenho |
-| 🏁 **Circuito** | Características técnicas da pista |
-| 👥 **Equipe** | Funcionários e decisões estratégicas |
-| ⛽ **Combustível** | Consumo durante a corrida |
-| ⚠️ **Eventos** | Falhas, acidentes e variações de desempenho |
+| GUI | Interface gráfica interativa desenvolvida utilizando SFML 3. |
+| Headless | Execução automatizada pelo terminal, com processamento de arquivos e argumentos de linha de comando. |
 
-### 🔄 Funcionamento geral
+O modo headless não necessita da interface gráfica nem de interação manual durante a execução.
 
 ```mermaid
 flowchart TD
-    A[Gerenciamento da Mercedes] --> B[Preparação do GP]
-    C[Calendário do Campeonato] --> B
-    B --> D[Simulador de Desempenho]
-    E[Pilotos e Carros] --> D
-    F[Equipes Adversárias] --> D
-    D --> G[Resultados da Corrida]
-    G --> H[Classificação do Campeonato]
-    H --> I[Próxima Etapa]
-    I --> A
+    A[Mercedes F1 Manager]
+
+    A --> B[GUI - SFML 3]
+    A --> C[Headless - Terminal]
+
+    B --> D[Nucleo do sistema]
+    C --> D
+
+    D --> E[Gerenciamento]
+    D --> F[Simulacao]
+    D --> G[Financeiro]
+    D --> H[Relatorios]
+    D --> I[Dados e persistencia]
 ```
-
-A lógica atual constitui uma aproximação didática, que será aprimorada conforme o desenvolvimento do projeto.
-
-### 📅 Calendário de corridas
-
-O calendário organiza as etapas do campeonato e permite acompanhar a progressão da temporada.
-
-Cada corrida está associada a informações como circuito, condições de disputa e posição no calendário.
-
-O sistema relaciona o avanço do campeonato às atividades de gerenciamento, permitindo que a Mercedes realize decisões entre as corridas.
 
 ---
 
-## 🚀 Como executar
+## Tecnologias utilizadas
 
-O sistema funcional pode ser compilado e executado no **Ubuntu ou WSL**, utilizando GNU Make e g++.
+| Tecnologia | Finalidade |
+|---|---|
+| C++17 | Desenvolvimento das funcionalidades e regras de negócio. |
+| SFML 3 | Interface gráfica e recursos audiovisuais. |
+| GNU Make | Automatização da compilação. |
+| Git | Controle de versões. |
+| GitHub | Desenvolvimento colaborativo. |
+| FFmpeg | Preparação de recursos audiovisuais. |
+| UML | Modelagem da arquitetura orientada a objetos. |
+| Valgrind | Ferramenta de análise de memória. |
 
-### 1. Pré-requisitos
+---
 
-Instale as ferramentas necessárias:
+## Instalação e execução
+
+Clone o repositório:
 
 ```bash
-sudo apt update
-sudo apt install build-essential make
+git clone https://github.com/INF112-Programacao2/20262-team-5.git
+cd 20262-team-5/F1-MANAGER
 ```
 
-### 2. Acesse a pasta do projeto
-
-A partir da raiz do repositório:
-
-```bash
-cd F1-MANAGER
-```
-
-### 3. Compile o sistema
+### Modo headless
 
 ```bash
 make
+make run-headless
 ```
 
-### 4. Execute o programa
+### Interface gráfica
 
 ```bash
-make run
+make gui
+make run-gui
 ```
 
-### 5. Execute os testes
+### Testes automatizados
 
 ```bash
 make test
 ```
 
-### 🛠️ Comandos do Makefile
-
-| Comando | Descrição |
-|---|---|
-| `make` | Compila o sistema Mercedes |
-| `make run` | Executa a aplicação |
-| `make test` | Compila e executa os testes automatizados |
-| `make tools` | Compila ferramentas auxiliares, quando disponíveis |
-| `make clean` | Remove arquivos gerados pela compilação |
-| `make STRICT=1` | Ativa `-Werror` para tratar avisos como erros |
-| `make -j4` | Utiliza até quatro tarefas simultâneas de compilação |
-
-O executável principal é gerado em:
-
-```text
-F1-MANAGER/bin/f1_manager
-```
-
-> [!NOTE]
-> A versão funcional em terminal não depende de SFML ou Dear ImGui. Essas bibliotecas são utilizadas no protótipo visual, desenvolvido separadamente.
-
----
-
-## 🧩 Arquitetura e diagrama de classes
-
-O projeto foi organizado seguindo os conceitos de **Programação Orientada a Objetos (POO)**, buscando modularização, reutilização de código, encapsulamento e separação de responsabilidades.
-
-Entre os principais conceitos utilizados estão:
-
-- **Encapsulamento:** proteção e organização dos atributos e métodos.
-- **Herança:** especialização das classes de equipes e funcionários.
-- **Polimorfismo:** utilização de comportamentos específicos a partir de interfaces compartilhadas.
-- **Composição:** relacionamento entre entidades, como pilotos, carros e equipes.
-- **Modularização:** separação das implementações em arquivos `.hpp` e `.cpp`.
-
-### 📐 Diagrama de classes UML
-
-<div align="center">
-
-<a href="F1-MANAGER/docs/Diagrama_De_Classes-F1.svg">
-  <img src="F1-MANAGER/docs/diagrama-de-classes.png" alt="Diagrama de classes UML do F1 Manager" width="100%">
-</a>
-
-**Diagrama de classes do sistema F1 Manager**
-
-<sub>Clique na imagem para abrir o diagrama original em formato vetorial.</sub>
-
-</div>
-
-> O diagrama representa uma versão de referência da arquitetura. Alguns módulos desenvolvidos posteriormente poderão ser incorporados à versão final do UML.
-
-### 🔗 Organização dos módulos
-
-```mermaid
-flowchart TD
-    A[Usuário] --> B[EquipeControlavel]
-    B --> C[Pilotos e Carros]
-    B --> D[Financeiro e Funcionários]
-
-    E[Campeonato e Calendário] --> F[GestorEtapa]
-    C --> F
-
-    G[Equipes Adversárias] --> F
-    F --> H[SimuladorDesempenho]
-
-    H --> I[Resultados]
-    I --> J[Classificação]
-    J --> E
-```
-
-### 📂 Estrutura do repositório
-
-```text
-20262-team-5/
-├── README.md
-│
-└── F1-MANAGER/
-    ├── Makefile
-    ├── README.md
-    │
-    ├── assets/
-    │   └── images/
-    │       ├── dashboard.png
-    │       ├── sala-dos-pilotos.png
-    │       └── classificacao.png
-    │
-    ├── docs/
-    │   ├── Diagrama_De_Classes-F1.svg
-    │   └── diagrama-de-classes.png
-    │
-    ├── data/
-    │
-    ├── include/
-    │   ├── Campeonato.hpp
-    │   ├── GestorEtapa.hpp
-    │   ├── SimuladorDesempenho.hpp
-    │   ├── EquipeControlavel.hpp
-    │   ├── EquipeAdversaria.hpp
-    │   └── ...
-    │
-    ├── src/
-    │   ├── main_headless.cpp
-    │   ├── Campeonato.cpp
-    │   ├── GestorEtapa.cpp
-    │   ├── SimuladorDesempenho.cpp
-    │   ├── ui/
-    │   └── ...
-    │
-    ├── tests/
-    │   └── teste_*.cpp
-    │
-    ├── build/
-    └── bin/
-```
-
-| Diretório | Finalidade |
-|---|---|
-| `assets/` | Recursos visuais utilizados pelo projeto |
-| `docs/` | Diagramas e documentação técnica |
-| `data/` | Arquivos de dados locais |
-| `include/` | Declarações das classes |
-| `src/` | Implementações do sistema |
-| `src/ui/` | Protótipo da interface gráfica |
-| `tests/` | Testes automatizados |
-| `build/` | Arquivos intermediários de compilação |
-| `bin/` | Executáveis gerados |
-
----
-
-## 💻 Tecnologias utilizadas
-
-| Tecnologia | Aplicação |
-|---|---|
-| **C++17** | Linguagem principal |
-| **GNU Make** | Automação da compilação |
-| **g++** | Compilador C++ |
-| **SFML 3** | Recursos gráficos do protótipo |
-| **Dear ImGui** | Componentes da interface |
-| **ImGui-SFML** | Integração entre ImGui e SFML |
-| **Git** | Controle de versão |
-| **GitHub** | Hospedagem e colaboração |
-| **Ubuntu / WSL** | Ambiente de desenvolvimento e testes |
-
----
-
-## 🧪 Testes automatizados
-
-O projeto possui testes para verificar as principais funcionalidades do sistema.
-
-As áreas contempladas incluem:
-
-- Campeonato e progressão de etapas.
-- Simulação de corridas.
-- Gerenciamento da Mercedes.
-- Equipes e funcionários.
-- Financeiro e transações.
-- Manutenção e desgaste.
-- Resultados e pontuação.
-
-Para executar os testes:
+### Comandos disponíveis
 
 ```bash
-cd F1-MANAGER
-make test
+make help
 ```
 
-O Makefile separa o ponto de entrada da aplicação dos executáveis de teste, evitando conflitos entre diferentes funções `main()`.
+Para informações sobre dependências e configuração do ambiente, consulte o [Manual de instalação](./F1-MANAGER/README_INSTALACAO.md).
 
 ---
 
-## 📈 Status do desenvolvimento
+## Documentação
 
-| Módulo | Situação |
+| Documento | Descrição |
 |---|---|
-| Gerenciamento da Mercedes | ✅ Funcional no terminal |
-| Gerenciamento financeiro | ✅ Implementado |
-| Funcionários e contratos | ✅ Implementados |
-| Desenvolvimento e manutenção | ✅ Implementados |
-| Campeonato e calendário | ✅ Implementados |
-| Simulador de desempenho | ✅ Funcional, com simplificações |
-| Makefile | ✅ Implementado |
-| Testes automatizados | ✅ Disponíveis |
-| Interface SFML / ImGui | 🟡 Protótipo demonstrativo |
-| Estatísticas históricas de 2022–2025 | 🛠️ Planejadas para integração |
-| Integração da interface gráfica | ⏳ Pendente |
-| Salvamento completo de partidas | ⏳ Pendente |
-
-### 🔮 Próximas melhorias
-
-O desenvolvimento seguirá concentrado na evolução do simulador e em sua integração com o gerenciamento da Mercedes.
-
-As próximas etapas previstas incluem:
-
-1. Utilização de dados históricos de Fórmula 1 armazenados localmente.
-2. Calibração estatística dos pilotos e equipes.
-3. Aprimoramento do desempenho por circuito.
-4. Evolução das estratégias e eventos de corrida.
-5. Geração de relatórios para apoiar decisões.
-6. Integração futura da interface gráfica ao motor funcional.
-
-O sistema foi planejado para funcionar **sem necessidade de APIs externas durante sua execução**.
+| [Manual de instalação](./F1-MANAGER/README_INSTALACAO.md) | Dependências, compilação e execução. |
+| [Documentação técnica](./F1-MANAGER/README_TECNICO.md) | Arquitetura, conceitos de POO e implementação. |
+| [Diagrama de classes](./F1-MANAGER/docs/Diagrama_De_Classes-F1.svg) | Modelagem UML do sistema. |
+| [Documento do projeto](./F1-MANAGER/docs/SISTEMA_DE_GERENCIAMENTO_DE%20FORMULA_1.pdf) | Documentação complementar do sistema. |
 
 ---
 
-## 👥 Equipe de desenvolvimento
+## Contexto acadêmico
 
-| Integrante | Matrícula |
+| Informação | Descrição |
 |---|---|
-| **Kelvyn Caetano** | 124691 |
-| **Pedro** | 124670 |
-| **Pedro Henrique** | 124667 |
-| **Gabriel** | 124671 |
+| Instituição | Universidade Federal de Viçosa |
+| Disciplina | INF112 — Programação II |
+| Período | 2026/2 |
+| Grupo | 5 |
+| Projeto | Mercedes-AMG F1 Manager |
+| Linguagem | C++17 |
+
+---
+
+## Créditos e direitos autorais
+
+Este projeto foi desenvolvido exclusivamente para fins acadêmicos e educacionais.
+
+As marcas, logotipos, fotografias e demais recursos relacionados à Fórmula 1 pertencem aos seus respectivos titulares.
+
+O projeto não possui associação, patrocínio ou vínculo oficial com a Fórmula 1, a FIA ou a Mercedes-AMG PETRONAS Formula One Team.
+
+---
 
 <div align="center">
 
-**Universidade Federal de Viçosa — UFV**
+### MERCEDES COMMAND CENTER
 
-**Curso:** Ciência da Computação
+**Engineering performance. Managing excellence.**
 
-**Disciplina:** Programação II
+Universidade Federal de Viçosa — 2026
 
 </div>
-
----
-
-## 📚 Referências
-
-- [Fórmula 1 — Site oficial](https://www.formula1.com/)
-- [Mercedes-AMG PETRONAS Formula One Team](https://www.mercedesamgf1.com/)
-- [SFML — Documentação oficial](https://www.sfml-dev.org/)
-- [Dear ImGui — Repositório oficial](https://github.com/ocornut/imgui)
-- [ImGui-SFML — Repositório oficial](https://github.com/SFML/imgui-sfml)
-
----
-
-cacionais.*
