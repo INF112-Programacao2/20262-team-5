@@ -1,22 +1,28 @@
-.vscode/
-build-imgui-sfml/
+# Arquivos de compilacao
 build/
+bin/
+build-imgui-sfml/
 *.o
 *.obj
 *.exe
 *.dll
 *.a
 *.lib
-bin/
+*.d
 
+# Configuracoes locais
+.vscode/
+imgui.ini
+compile_commands.json
+
+# Backups e versoes antigas
 F1-MANAGER-backup/
-imgui/
-imgui-sfml/
-F1-MANAGER/data/imgui.ini
-
-F1-MANAGER/data/imgui.ini
+backup-simulador-*/
+f1-simulador/
 
 # Dependencias externas
+imgui/
+imgui-sfml/
 F1-MANAGER/external/
 
 # Arquivos gerados
@@ -25,7 +31,13 @@ F1-MANAGER/in-out/output/*
 F1-MANAGER/in-out/input/gerado.txt
 
 # Arquivos temporarios
-*.d
 *.tmp
 *.log
 *.save
+*.bak
+*.swp
+
+# Arquivos do sistema operacional
+.DS_Store
+Thumbs.db
+desktop.ini
