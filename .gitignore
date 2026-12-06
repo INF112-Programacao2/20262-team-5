@@ -41,3 +41,8 @@ F1-MANAGER/in-out/input/gerado.txt
 .DS_Store
 Thumbs.db
 desktop.ini
+# Arquivos auxiliares antigos
+/F1-MANAGER/CMakeLists.txt
+/F1-MANAGER/teste_audio
+/F1-MANAGER/teste_audio.cpp
+/F1-MANAGER/README
