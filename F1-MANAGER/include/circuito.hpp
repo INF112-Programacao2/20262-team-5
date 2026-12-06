@@ -1,5 +1,5 @@
-#ifndef CIRCUITO_H
-#define CIRCUITO_H
+#ifndef CIRCUITO_HPP
+#define CIRCUITO_HPP
 
 #include <string>
 

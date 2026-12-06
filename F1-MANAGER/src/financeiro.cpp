@@ -160,7 +160,7 @@ bool Financeiro::removerFundos(
 // HISTORICO
 // ==========================================
 
-void Financeiro::exibirHistoricoDeTransacoes() const {
+void Financeiro::exibirHistoricoDeTransacoes(std::ofstream& output) const {
     for (
         auto it = _transacoes.rbegin();
         it != _transacoes.rend();
@@ -169,21 +169,23 @@ void Financeiro::exibirHistoricoDeTransacoes() const {
         // Os getters originais de Transacao nao sao const.
         Transacao transacao = *it;
 
-        std::cout
+        output
             << std::fixed
             << std::setprecision(2)
             << "Valor: R$ "
             << transacao.getValor()
             << '\n';
 
-        std::cout
+        output
             << "Data: "
             << transacao.getData()
             << '\n';
 
-        std::cout
+        output
             << "Descricao: "
             << transacao.getDescricao()
-            << "\n\n";
+            << "\n";
+
+        output << std::endl;
     }
 }

@@ -7,6 +7,7 @@
 #include "EvolucaoMercedes.hpp"
 #include "InteligenciaEstrategica.hpp"
 #include "MoralEquipe.hpp"
+#include "Gerador.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -23,16 +24,70 @@
 namespace {
 
 // ==========================================
+// ABERTURA DE ARQUIVOS
+// ==========================================
+
+bool abrirArquivoSaida(std::ofstream& output, std::string path){
+    
+    output.exceptions(std::ios_base::failbit | std::ios_base::badbit);
+
+    try{
+        output.open(path);
+    }catch(std::ios_base::failure &e){
+        std::cerr << "Falha em abrir o arquivo em" << path << " | Erro: " << e.what() << std::endl;
+        return false;
+    }
+    return true;
+}
+
+bool abrirArquivoEntrada(std::ifstream& input, std::string path){
+    
+    input.exceptions(std::ios_base::failbit | std::ios_base::badbit);
+
+    try{
+        input.open(path);
+    }catch(std::ios_base::failure &e){
+        std::cerr << "Falha em abrir o arquivo em " << path << " | Erro: " << e.what() << std::endl;
+        return false;
+    }
+    return true;
+}
+
+// ==========================================
+// FECHAMENTO DE ARQUIVOS
+// ==========================================
+
+bool fecharArquivoSaida(std::ofstream& output, std::string path){
+    try{
+        output.close();
+    }catch(std::ios_base::failure &e){
+        std::cerr << "Falha em fechar o arquivo em " << path << " | Erro: " << e.what() << std::endl;
+        return false;
+    }
+    return true;
+}
+
+bool fecharArquivoEntrada(std::ifstream& input, std::string path){
+    try{
+        input.close();
+    }catch(std::ios_base::failure &e){
+        std::cerr << "Falha em fechar o arquivo em " << path << " | Erro: " << e.what() << std::endl;
+        return false;
+    }
+    return true;
+}
+
+// ==========================================
 // LEITURA E VALIDACAO DE ENTRADAS
 // ==========================================
 
-std::string lerTexto(const std::string& mensagem) {
+std::string lerTexto(const std::string& mensagem, std::ofstream& feedback, std::ifstream& input) {
     while (true) {
-        std::cout << mensagem;
+        feedback << mensagem << std::endl;
 
         std::string texto;
 
-        if (!std::getline(std::cin, texto)) {
+        if (!std::getline(input, texto)) {
             throw std::runtime_error("Entrada encerrada.");
         }
 
@@ -41,17 +96,19 @@ std::string lerTexto(const std::string& mensagem) {
             return texto;
         }
 
-        std::cout << "O campo nao pode ficar vazio.\n";
+        feedback << "O campo nao pode ficar vazio." << std::endl;
     }
 }
 
 int lerInteiro(
     const std::string& mensagem,
     int minimo,
-    int maximo
+    int maximo,
+    std::ofstream& feedback,
+     std::ifstream& input
 ) {
     while (true) {
-        const std::string entrada = lerTexto(mensagem);
+        const std::string entrada = lerTexto(mensagem, feedback, input);
         std::istringstream fluxo(entrada);
 
         int valor = 0;
@@ -64,19 +121,21 @@ int lerInteiro(
             return valor;
         }
 
-        std::cout
+        feedback
             << "Digite um inteiro entre "
-            << minimo << " e " << maximo << ".\n";
+            << minimo << " e " << maximo << "." << std::endl;
     }
 }
 
 double lerValor(
     const std::string& mensagem,
     double minimo,
-    double maximo
+    double maximo,
+    std::ofstream& feedback,
+    std::ifstream& input
 ) {
     while (true) {
-        const std::string entrada = lerTexto(mensagem);
+        const std::string entrada = lerTexto(mensagem, feedback, input);
         std::istringstream fluxo(entrada);
 
         double valor = 0.0;
@@ -90,9 +149,9 @@ double lerValor(
             return valor;
         }
 
-        std::cout
+        feedback
             << "Valor invalido. Intervalo permitido: "
-            << minimo << " a " << maximo << ".\n";
+            << minimo << " a " << maximo << "." << std::endl;
     }
 }
 
@@ -133,10 +192,11 @@ std::string dataReferencia(
 // ==========================================
 
 void exibirCalendario(
-    const Campeonato& campeonato
+    const Campeonato& campeonato,
+    std::ofstream& output
 ) {
-    std::cout
-        << "\n========== CALENDARIO ==========\n";
+    output
+        << "========== CALENDARIO ==========\n";
 
     for (
         std::size_t i = 0;
@@ -155,7 +215,7 @@ void exibirCalendario(
                     ? "ATUAL"
                     : "PENDENTE");
 
-        std::cout
+        output
             << std::setw(2) << (i + 1) << ". "
             << std::left
             << std::setw(23) << pista.getNome()
@@ -164,22 +224,24 @@ void exibirCalendario(
             << " | " << nomeClima(gp.getClima())
             << " | " << estado << '\n';
     }
+    output << std::endl;
 }
 
 void exibirProximaEtapa(
-    const Campeonato& campeonato
+    const Campeonato& campeonato,
+    std::ofstream& feedback
 ) {
     const Corrida* gp =
         campeonato.getCorridaAtual();
 
     if (!gp) {
-        std::cout << "Temporada encerrada.\n";
+        feedback << "Temporada encerrada." << std::endl;
         return;
     }
 
     Circuito pista = gp->getCircuito();
 
-    std::cout
+    feedback
         << "Etapa "
         << (campeonato.getEtapaAtual() + 1)
         << "/" << campeonato.quantidadeEtapas()
@@ -192,8 +254,8 @@ void exibirProximaEtapa(
 
     if (gp->getEstado() ==
         EstadoCorrida::FINALIZADA) {
-        std::cout
-            << "GP concluido. Use a opcao de avancar etapa.\n";
+        feedback
+            << "GP concluido. Use a opcao de avancar etapa." << std::endl;
     }
 }
 
@@ -201,15 +263,15 @@ void exibirProximaEtapa(
 // RESULTADOS DE CORRIDA
 // ==========================================
 
-void exibirResultado(const Corrida& gp) {
+void exibirResultado(const Corrida& gp, std::ofstream& output) {
     if (gp.getEstado() != EstadoCorrida::FINALIZADA) {
-        std::cout
+        output
             << "Este GP ainda nao foi disputado.\n";
         return;
     }
 
-    std::cout
-        << "\n===== RESULTADO: "
+    output
+        << "===== RESULTADO: "
         << gp.getCircuito().getNome()
         << " =====\n";
 
@@ -218,7 +280,7 @@ void exibirResultado(const Corrida& gp) {
             r.getDesclassificado() ? "DSQ" :
             (r.getCompletouCorrida() ? "OK" : "DNF");
 
-        std::cout
+        output
             << std::setw(2) << r.getColocacao()
             << "  "
             << std::left << std::setw(23)
@@ -233,10 +295,13 @@ void exibirResultado(const Corrida& gp) {
             << " | " << situacao
             << " | " << r.getOcorrencia() << '\n';
     }
+    output << std::endl;
 }
 
 void exibirUltimoResultado(
-    const Campeonato& campeonato
+    const Campeonato& campeonato,
+    std::ofstream& output,
+    std::ofstream& feedback
 ) {
     if (campeonato.quantidadeEtapas() == 0) {
         return;
@@ -253,8 +318,8 @@ void exibirUltimoResultado(
         EstadoCorrida::FINALIZADA
     ) {
         if (indice == 0) {
-            std::cout
-                << "Nenhuma corrida disputada ate agora.\n";
+            feedback
+                << "Nenhuma corrida disputada ate agora." << std::endl;
             return;
         }
 
@@ -262,7 +327,8 @@ void exibirUltimoResultado(
     }
 
     exibirResultado(
-        campeonato.getCorrida(indice)
+        campeonato.getCorrida(indice),
+        output
     );
 }
 
@@ -272,20 +338,21 @@ void exibirUltimoResultado(
 
 void exibirClassificacao(
     const Campeonato& campeonato,
-    bool construtores
+    bool construtores,
+    std::ofstream& output
 ) {
     const ClassificacaoCampeonato tabela =
         campeonato.calcularClassificacao();
 
     if (construtores) {
-        std::cout
-            << "\n===== CONSTRUTORES =====\n";
+        output
+            << "===== CONSTRUTORES =====\n";
 
         int posicao = 1;
 
         for (const PosicaoEquipe& item :
              tabela.equipes) {
-            std::cout
+            output
                 << std::setw(2) << posicao++ << ". "
                 << std::left << std::setw(18)
                 << item.equipe << std::right
@@ -296,14 +363,14 @@ void exibirClassificacao(
         }
     }
     else {
-        std::cout
-            << "\n===== PILOTOS =====\n";
+        output
+            << "===== PILOTOS =====\n";
 
         int posicao = 1;
 
         for (const PosicaoPiloto& item :
              tabela.pilotos) {
-            std::cout
+            output
                 << std::setw(2) << posicao++ << ". "
                 << std::left << std::setw(23)
                 << item.piloto
@@ -315,6 +382,7 @@ void exibirClassificacao(
                 << " vitorias\n";
         }
     }
+    output << std::endl;
 }
 
 // ==========================================
@@ -322,10 +390,11 @@ void exibirClassificacao(
 // ==========================================
 
 void exibirCarros(
-    EquipeControlavel& mercedes
+    EquipeControlavel& mercedes,
+    std::ofstream& output
 ) {
-    std::cout
-        << "\n===== GARAGEM MERCEDES =====\n";
+    output
+        << "===== GARAGEM MERCEDES =====\n";
 
     for (
         const Piloto* piloto :
@@ -334,7 +403,7 @@ void exibirCarros(
         const Carro& carro =
             piloto->getCarro();
 
-        std::cout
+        output
             << piloto->getNome()
             << " (#" << piloto->getId() << ")\n"
             << "  Modelo: " << carro.getModelo()
@@ -345,10 +414,13 @@ void exibirCarros(
             << carro.getCondicao()
             << "%\n";
     }
+    output << std::endl;
 }
 
 Piloto& escolherPiloto(
-    EquipeControlavel& mercedes
+    EquipeControlavel& mercedes,
+    std::ofstream& feedback,
+    std::ifstream& input
 ) {
     const auto pilotos =
         mercedes.listarPilotos();
@@ -364,15 +436,17 @@ Piloto& escolherPiloto(
         i < pilotos.size();
         ++i
     ) {
-        std::cout
+        feedback
             << (i + 1) << ". "
-            << pilotos[i]->getNome() << '\n';
+            << pilotos[i]->getNome() << std::endl;
     }
 
     const int opcao = lerInteiro(
         "Selecione o piloto: ",
         1,
-        static_cast<int>(pilotos.size())
+        static_cast<int>(pilotos.size()),
+        feedback,
+        input
     );
 
     return *pilotos[
@@ -386,13 +460,16 @@ Piloto& escolherPiloto(
 
 void melhorarCarro(
     Campeonato& campeonato,
-    MoralEquipe& moral
+    MoralEquipe& moral,
+    std::ofstream& output,
+    std::ofstream& feedback,
+    std::ifstream& input
 ) {
     EquipeControlavel& mercedes =
         campeonato.getMercedes();
 
     Piloto& piloto =
-        escolherPiloto(mercedes);
+        escolherPiloto(mercedes, feedback, input);
 
     const std::string componentes[] = {
         "motor",
@@ -409,15 +486,15 @@ void melhorarCarro(
     };
 
     while (true) {
-        std::cout
+        feedback
             << "\n1. Motor      (+2 pontos, custo 500000)\n"
             << "2. Freio      (+2 pontos, custo 250000)\n"
             << "3. Suspensao  (+2 pontos, custo 300000)\n"
             << "4. Chassi     (+2 pontos, custo 400000)\n"
-            << "0. Voltar\n";
+            << "0. Voltar" << std::endl;
 
         const int opcao = lerInteiro(
-            "Componente: ", 0, 4
+            "Componente: ", 0, 4, feedback, input
         );
 
         if (opcao == 0) {
@@ -440,12 +517,13 @@ void melhorarCarro(
             moral.registrarMelhoria(piloto.getId());
         }
 
-        std::cout
-            << (realizada
-                ? "Melhoria concluida!\n"
-                : "Compra recusada: saldo insuficiente ou peca no limite.\n");
+        if(realizada){
+            feedback << "Melhoria concluida!" << std::endl;
+        }else{
+            feedback << "Compra recusada: saldo insuficiente ou peca no limite." << std::endl;
+        }
 
-        exibirCarros(mercedes);
+        exibirCarros(mercedes, output);
     }
 }
 
@@ -455,24 +533,27 @@ void melhorarCarro(
 
 void realizarManutencao(
     Campeonato& campeonato,
-    MoralEquipe& moral
+    MoralEquipe& moral,
+    std::ofstream& output,
+    std::ofstream& feedback,
+    std::ifstream& input
 ) {
     EquipeControlavel& mercedes =
         campeonato.getMercedes();
 
     Piloto& piloto =
-        escolherPiloto(mercedes);
+        escolherPiloto(mercedes, feedback, input);
 
-    std::cout
+    feedback
         << "Condicao atual: "
         << piloto.getCarro().getCondicao()
         << "%\n"
         << "1. Revisao leve  (+10 pontos, custo 100000)\n"
         << "2. Revisao media (+25 pontos, custo 250000)\n"
-        << "3. Revisao total (+50 pontos, custo 500000)\n";
+        << "3. Revisao total (+50 pontos, custo 500000)" << std::endl;
 
     const int opcao = lerInteiro(
-        "Manutencao: ", 1, 3
+        "Manutencao: ", 1, 3, feedback, input
     );
 
     const double pontos[] = {
@@ -502,12 +583,13 @@ void realizarManutencao(
         moral.registrarMelhoria(piloto.getId());
     }
 
-    std::cout
-        << (realizada
-            ? "Manutencao concluida!\n"
-            : "Manutencao recusada: saldo insuficiente ou carro conservado.\n");
+    if(realizada){
+        feedback << "Manutencao concluida!" << std::endl;
+    }else{
+        feedback << "Manutencao recusada: saldo insuficiente ou carro conservado." << std::endl;
+    }
 
-    exibirCarros(mercedes);
+    exibirCarros(mercedes, output);
 }
 
 // ==========================================
@@ -518,21 +600,23 @@ void contratarFuncionario(
     Campeonato& campeonato,
     MoralEquipe& moral,
     std::vector<std::string>& contratados,
-    int& proximoId
+    int& proximoId,
+    std::ofstream& feedback,
+    std::ifstream& input
 ) {
     EquipeControlavel& mercedes =
         campeonato.getMercedes();
 
     while (true) {
-        std::cout
+        feedback
             << "\n1. Engenheiro\n"
             << "2. Mecanico\n"
             << "3. Estrategista\n"
             << "4. Chefe de equipe\n"
-            << "0. Voltar\n";
+            << "0. Voltar" << std::endl;
 
         const int cargo = lerInteiro(
-            "Cargo: ", 0, 4
+            "Cargo: ", 0, 4, feedback, input
         );
 
         if (cargo == 0) {
@@ -540,16 +624,18 @@ void contratarFuncionario(
         }
 
         const std::string nome =
-            lerTexto("Nome: ");
+            lerTexto("Nome: ", feedback, input);
 
         const int idade = lerInteiro(
-            "Idade (18 a 100): ", 18, 100
+            "Idade (18 a 100): ", 18, 100, feedback, input
         );
 
         const double salario = lerValor(
             "Salario mensal (1000 a 1000000): ",
             1000.0,
-            1000000.0
+            1000000.0,
+            feedback,
+            input
         );
 
         // Todo funcionario contratado comeca sem tempo de servico.
@@ -566,7 +652,7 @@ void contratarFuncionario(
 
         if (cargo == 1) {
             const std::string especialidade =
-                lerTexto("Especialidade: ");
+                lerTexto("Especialidade: ", feedback, input);
 
             funcionario =
                 std::make_unique<Engenheiro>(
@@ -581,7 +667,9 @@ void contratarFuncionario(
         else if (cargo == 2) {
             const int habilidade = lerInteiro(
                 "Habilidade (0 a 100): ",
-                0, 100
+                0, 100,
+                feedback,
+                input
             );
 
             funcionario =
@@ -597,7 +685,9 @@ void contratarFuncionario(
         else if (cargo == 3) {
             const int experiencia = lerInteiro(
                 "Experiencia (0 a 50): ",
-                0, 50
+                0, 50,
+                feedback,
+                input
             );
 
             funcionario =
@@ -613,7 +703,9 @@ void contratarFuncionario(
         else {
             const int experiencia = lerInteiro(
                 "Experiencia (0 a 50): ",
-                0, 50
+                0, 50,
+                feedback,
+                input
             );
 
             funcionario =
@@ -637,10 +729,10 @@ void contratarFuncionario(
 
         moral.registrarContratacao(campeonato);
 
-        std::cout
+        feedback
             << "Funcionario contratado! ID: "
             << id
-            << ". O salario entrara na folha mensal.\n";
+            << ". O salario entrara na folha mensal." << std::endl;
     }
 }
 
@@ -650,14 +742,16 @@ void contratarFuncionario(
 
 void exibirFuncionarios(
     const EquipeControlavel& mercedes,
-    const std::vector<std::string>& contratados
+    const std::vector<std::string>& contratados,
+    std::ofstream& output,
+    std::ofstream& feedback
 ) {
-    std::cout
-        << "\n===== FUNCIONARIOS MERCEDES =====\n";
+    output
+        << "===== FUNCIONARIOS MERCEDES =====\n";
 
     if (contratados.empty()) {
-        std::cout
-            << "Nenhum funcionario contratado.\n";
+        feedback
+            << "Nenhum funcionario contratado." << std::endl;
     }
 
     for (const std::string& id : contratados) {
@@ -665,7 +759,7 @@ void exibirFuncionarios(
             mercedes.buscarFuncionario(id);
 
         if (funcionario != nullptr) {
-            std::cout
+            output
                 << funcionario->getNome()
                 << " (" << funcionario->getCargo()
                 << ") | ID " << id
@@ -677,7 +771,7 @@ void exibirFuncionarios(
         }
     }
 
-    std::cout
+    output
         << "Total de funcionarios: "
         << mercedes.quantidadeFuncionarios()
         << '\n'
@@ -687,6 +781,8 @@ void exibirFuncionarios(
         << "Bonus estrategico: "
         << mercedes.calcularBonusEstrategia()
         << '\n';
+
+    output << std::endl;
 }
 
 // ==========================================
@@ -695,7 +791,8 @@ void exibirFuncionarios(
 
 void pagarSalarios(
     Campeonato& campeonato,
-    MoralEquipe& moral
+    MoralEquipe& moral,
+    std::ofstream& feedback
 ) {
     EquipeControlavel& mercedes =
         campeonato.getMercedes();
@@ -703,29 +800,29 @@ void pagarSalarios(
     const std::string competencia =
         dataReferencia(campeonato).substr(0, 7);
 
-    std::cout
+    feedback
         << "Competencia: " << competencia
         << " | Folha: "
         << mercedes.folhaSalarialMensal()
-        << '\n';
+        << std::endl;
 
     if (mercedes.folhaJaPaga(competencia)) {
-        std::cout
-            << "Esta competencia ja foi paga.\n";
+        feedback
+            << "Esta competencia ja foi paga." << std::endl;
         return;
     }
 
     if (mercedes.pagarFolhaMensal(competencia)) {
         moral.registrarPagamentoSalarios();
 
-        std::cout
+        feedback
             << "Folha paga! Novo saldo: "
             << mercedes.getFinanceiro().getSaldo()
-            << '\n';
+            << std::endl;
     }
     else {
-        std::cout
-            << "Pagamento nao realizado: saldo insuficiente ou folha vazia.\n";
+        feedback
+            << "Pagamento nao realizado: saldo insuficiente ou folha vazia." << std::endl;
     }
 }
 
@@ -734,13 +831,14 @@ void pagarSalarios(
 // ==========================================
 
 void exibirFinanceiro(
-    const EquipeControlavel& mercedes
+    const EquipeControlavel& mercedes,
+    std::ofstream& output
 ) {
     const Financeiro& financeiro =
         mercedes.getFinanceiro();
 
-    std::cout
-        << "\n===== FINANCEIRO MERCEDES =====\n"
+    output
+        << "===== FINANCEIRO MERCEDES =====\n"
         << "Orcamento inicial: "
         << financeiro.getOrcamento() << '\n'
         << "Saldo atual: "
@@ -748,36 +846,40 @@ void exibirFinanceiro(
         << "Receitas: "
         << financeiro.getReceitasTotais() << '\n'
         << "Despesas: "
-        << financeiro.getDespesasTotais() << '\n';
+        << financeiro.getDespesasTotais() << '\n'
+        << std::endl
+        << std::endl
+        << "===== HISTORICO DE TRANSACOES =====" << std::endl;
 
     if (financeiro.quantidadeTransacoes() == 0) {
-        std::cout
+        output
             << "Sem transacoes registradas.\n";
     }
     else {
-        mercedes.gerenciarFinanceiro();
+        mercedes.gerenciarFinanceiro(output);
     }
+    output << std::endl;
 }
 
 // ==========================================
 // HISTORICO REAL DE CORRIDAS
 // ==========================================
 
-void exibirHistoricoF1() {
+void exibirHistoricoF1(std::ofstream& output, std::ofstream&feedback, std::ifstream& input) {
     BancoHistoricoF1 historico;
 
     try {
         historico.carregar();
     }
     catch (const std::exception& erro) {
-        std::cout
+        feedback
             << "Historico indisponivel: " << erro.what() << '\n'
-            << "Execute make importar-historico para preparar os dados.\n";
+            << "Execute make importar-historico para preparar os dados." << std::endl;
         return;
     }
 
-    std::cout
-        << "\n===== HISTORICO F1: 2022-2025 =====\n"
+    output
+        << "===== HISTORICO F1: 2022-2025 =====\n"
         << "GPs registrados: "
         << historico.quantidadeGps() << '\n'
         << "Resultados individuais: "
@@ -786,27 +888,27 @@ void exibirHistoricoF1() {
     const ResumoHistorico mercedes =
         historico.resumirEquipe("mercedes");
 
-    std::cout
+    output
         << "Pontos da Mercedes em GPs: "
         << mercedes.pontos << '\n';
 
-    std::cout
+    output
         << "Alguns IDs: 63 Russell, 12 Antonelli, "
         << "3 Verstappen, 1 Norris, 81 Piastri.\n";
 
     const std::string id =
-        lerTexto("ID do piloto: ");
+        lerTexto("ID do piloto: ", feedback, input);
 
     const ResumoHistorico resumo =
         historico.resumirPiloto(id);
 
     if (resumo.gps == 0) {
-        std::cout
+        output
             << "Nenhum resultado encontrado para esse piloto.\n";
         return;
     }
 
-    std::cout
+    output
         << "\nCorridas registradas: "
         << resumo.gps << '\n'
         << "Largadas: " << resumo.largadas << '\n'
@@ -822,6 +924,8 @@ void exibirHistoricoF1() {
         << resumo.mediaChegada << '\n'
         << "Taxa de classificacao: "
         << resumo.taxaClassificacao * 100.0 << "%\n";
+
+        output << std::endl;
 }
 
 // ==========================================
@@ -830,22 +934,24 @@ void exibirHistoricoF1() {
 
 void planejarPneusMercedes(
     Campeonato& campeonato,
-    SimuladorDesempenho& simulador
+    SimuladorDesempenho& simulador,
+    std::ofstream& feedback,
+    std::ifstream& input
 ) {
     const Corrida* corrida =
         campeonato.getCorridaAtual();
 
     if (corrida == nullptr ||
         corrida->getEstado() != EstadoCorrida::NAO_INICIADA) {
-        std::cout
-            << "Nao ha GP pendente para planejar.\n";
+        feedback
+            << "Nao ha GP pendente para planejar." << std::endl;
         return;
     }
 
     Piloto& piloto =
-        escolherPiloto(campeonato.getMercedes());
+        escolherPiloto(campeonato.getMercedes(), feedback, input);
 
-    std::cout
+    feedback
         << "\n===== PLANO DE PNEUS: "
         << piloto.getNome() << " =====\n"
         << "Clima previsto: "
@@ -854,19 +960,19 @@ void planejarPneusMercedes(
         << "2. Medio\n"
         << "3. Duro\n"
         << "4. Intermediario\n"
-        << "5. Chuva\n";
+        << "5. Chuva" << std::endl;
 
     const auto inicial =
         static_cast<CompostoPneu>(
             lerInteiro(
-                "Pneu de largada: ", 1, 5
+                "Pneu de largada: ", 1, 5, feedback, input
             )
         );
 
     const auto depois =
         static_cast<CompostoPneu>(
             lerInteiro(
-                "Pneu apos a parada: ", 1, 5
+                "Pneu apos a parada: ", 1, 5, feedback, input
             )
         );
 
@@ -880,9 +986,9 @@ void planejarPneusMercedes(
         (static_cast<int>(inicial) > 3 ||
          static_cast<int>(depois) > 3 ||
          inicial == depois)) {
-        std::cout
+        feedback
             << "Em pista seca, escolha dois compostos "
-            << "secos diferentes.\n";
+            << "secos diferentes." << std::endl;
         return;
     }
 
@@ -892,18 +998,20 @@ void planejarPneusMercedes(
     const int maximo =
         voltas >= 2 ? voltas - 1 : 0;
 
-    std::cout
-        << "A parada ocorre depois da volta escolhida.\n";
+    feedback
+        << "A parada ocorre depois da volta escolhida." << std::endl;
 
     if (minimo == 0) {
-        std::cout
-            << "Use zero para nao programar uma parada.\n";
+        feedback
+            << "Use zero para nao programar uma parada." << std::endl;
     }
 
     const int voltaParada = lerInteiro(
         "Volta da parada: ",
         minimo,
-        maximo
+        maximo,
+        feedback,
+        input
     );
 
     const EstrategiaPneus plano{
@@ -917,26 +1025,28 @@ void planejarPneusMercedes(
         plano
     );
 
-    std::cout
+    feedback
         << "Plano registrado para "
         << piloto.getNome() << ": "
-        << nomeCompostoPneu(inicial);
+        << nomeCompostoPneu(inicial)
+        << std::endl;
 
     if (voltaParada > 0) {
-        std::cout
+        feedback
             << " -> "
             << nomeCompostoPneu(depois)
             << " depois da volta "
-            << voltaParada;
+            << voltaParada
+            << std::endl;
     }
     else {
-        std::cout
-            << " sem parada programada";
+        feedback
+            << " sem parada programada" << std::endl;
     }
 
-    std::cout
+    feedback
         << ".\n"
-        << "O plano vale apenas para o proximo GP.\n";
+        << "O plano vale apenas para o proximo GP." << std::endl;
 }
 
 // ==========================================
@@ -1119,35 +1229,36 @@ constexpr GrupoMenu GRUPOS[] = {
 // ==========================================
 
 void exibirPainelPrincipal(
-    const Campeonato& campeonato
+    const Campeonato& campeonato,
+    std::ofstream& feedback
 ) {
-    std::cout
+    feedback
         << "\n+====================================================+\n"
         << "|          MERCEDES-AMG PETRONAS F1 MANAGER          |\n"
         << "|                 TEMPORADA "
         << campeonato.getTemporada()
         << "                 |\n"
-        << "+====================================================+\n";
+        << "+====================================================+" << std::endl;
 
     const Corrida* gp =
         campeonato.getCorridaAtual();
 
     if (gp != nullptr) {
-        std::cout
+        feedback
             << "| PROXIMO GP: "
             << gp->getCircuito().getNome()
             << " (etapa "
             << (campeonato.getEtapaAtual() + 1)
             << '/'
             << campeonato.quantidadeEtapas()
-            << ")\n";
+            << ")" << std::endl;
     }
     else {
-        std::cout
-            << "| TEMPORADA FINALIZADA\n";
+        feedback
+            << "| TEMPORADA FINALIZADA" << std::endl;
     }
 
-    std::cout
+    feedback
         << "| SALDO: R$ "
         << std::fixed
         << std::setprecision(2)
@@ -1155,25 +1266,25 @@ void exibirPainelPrincipal(
                .getFinanceiro()
                .getSaldo()
         << "\n"
-        << "+----------------------------------------------------+\n";
+        << "+----------------------------------------------------+" << std::endl;
 
-    exibirProximaEtapa(campeonato);
+    exibirProximaEtapa(campeonato, feedback);
 
-    std::cout
+    feedback
         << "+----------------------------------------------------+\n"
         << "|                   MENU PRINCIPAL                   |\n"
         << "+----------------------------------------------------+\n";
 
     for (std::size_t i = 0; i < 7; ++i) {
-        std::cout
+        feedback
             << "| [" << (i + 1) << "] "
             << GRUPOS[i].nome
-            << '\n';
+            << std::endl;
     }
 
-    std::cout
+    feedback
         << "| [0] Sair\n"
-        << "+====================================================+\n";
+        << "+====================================================+" << std::endl;
 }
 
 // ==========================================
@@ -1183,33 +1294,37 @@ void exibirPainelPrincipal(
 // Retorna o ID do comando escolhido.
 // Retorna -1 quando o usuario deseja voltar.
 int abrirSubmenu(
-    const GrupoMenu& grupo
+    const GrupoMenu& grupo,
+    std::ofstream& feedback,
+    std::ifstream& input
 ) {
     while (true) {
-        std::cout
+        feedback
             << "\n+====================================================+\n"
             << "| " << grupo.nome << '\n'
-            << "+----------------------------------------------------+\n";
+            << "+----------------------------------------------------+" << std::endl;
 
         for (
             std::size_t i = 0;
             i < grupo.quantidade;
             ++i
         ) {
-            std::cout
+            feedback
                 << "| [" << (i + 1) << "] "
                 << grupo.opcoes[i].nome
-                << '\n';
+                << std::endl;
         }
 
-        std::cout
+        feedback
             << "| [0] Voltar ao menu principal\n"
-            << "+====================================================+\n";
+            << "+====================================================+" << std::endl;
 
         const int escolha = lerInteiro(
             "Escolha: ",
             0,
-            static_cast<int>(grupo.quantidade)
+            static_cast<int>(grupo.quantidade),
+            feedback,
+            input
         );
 
         if (escolha == 0) {
@@ -1230,15 +1345,19 @@ int abrirSubmenu(
 // O switch principal recebe os mesmos IDs
 // utilizados antes da reorganizacao.
 int selecionarComando(
-    const Campeonato& campeonato
+    const Campeonato& campeonato,
+    std::ofstream&feedback,
+    std::ifstream& input
 ) {
     while (true) {
-        exibirPainelPrincipal(campeonato);
+        exibirPainelPrincipal(campeonato, feedback);
 
         const int categoria = lerInteiro(
             "Selecione uma categoria: ",
             0,
-            7
+            7,
+            feedback,
+            input
         );
 
         if (categoria == 0) {
@@ -1248,7 +1367,9 @@ int selecionarComando(
         const int comando = abrirSubmenu(
             GRUPOS[
                 static_cast<std::size_t>(categoria - 1)
-            ]
+            ],
+            feedback,
+            input
         );
 
         if (comando >= 0) {
@@ -1264,6 +1385,71 @@ int selecionarComando(
 // ==========================================
 
 int main() {
+
+    //=======================================
+    // CONSTRUCAO DO INPUT
+    //=======================================
+
+    Gerador gerar;
+
+    std::ofstream criarInput;
+    if(!abrirArquivoSaida(criarInput, "src/input/input.txt")) return 1;
+
+    std::ofstream descricaoInput;
+    if(!abrirArquivoSaida(descricaoInput, "src/output/descricaoInput.txt")) return 1;
+
+    int resposta;
+    std::cout << "Digite:\n1. Simular um campeonato de 24 corridas\n2. Simular 20 acoes aleatorias.\n";
+    std::cin >> resposta;
+
+    if(resposta==1){
+        gerar.gerarSequencia(criarInput, descricaoInput);
+    }else{
+        gerar.gerarSequenciaAleatoria(criarInput, descricaoInput);
+    }
+    
+
+    if(!fecharArquivoSaida(criarInput, "src/input/input.txt")) return 1;
+    if(!fecharArquivoSaida(descricaoInput, "src/descricaoInput/descricaoInput.txt")) return 1;
+
+    //=======================================
+    // FIM DA CONSTRUCAO DO INPUT
+    //=======================================
+
+    //Abertura de arquivos
+    std::ifstream input;
+    if(!abrirArquivoEntrada(input, "src/input/input.txt")) return 1;
+
+    std::ofstream feedback;
+    if(!abrirArquivoSaida(feedback, "src/output/feedback.txt")) return 1;
+
+    std::ofstream calendario;
+    if(!abrirArquivoSaida(calendario, "src/output/calendario.txt")) return 1;
+
+    std::ofstream resultado;
+    if(!abrirArquivoSaida(resultado, "src/output/resultado.txt")) return 1;
+
+    std::ofstream classificacao;
+    if(!abrirArquivoSaida(classificacao, "src/output/classificacao.txt")) return 1;
+
+    std::ofstream carros;
+    if(!abrirArquivoSaida(carros, "src/output/carros.txt")) return 1;
+
+    std::ofstream funcionarios;
+    if(!abrirArquivoSaida(funcionarios, "src/output/funcionarios.txt")) return 1;
+
+    std::ofstream financeiro;
+    if(!abrirArquivoSaida(financeiro, "src/output/financeiro.txt")) return 1;
+
+    std::ofstream historico;
+    if(!abrirArquivoSaida(historico, "src/output/historico.txt")) return 1;
+
+    std::ofstream inteligencia;
+    if(!abrirArquivoSaida(inteligencia, "src/output/inteligencia.txt")) return 1;
+
+    std::ofstream relatorio;
+    if(!abrirArquivoSaida(relatorio, "src/output/relatorio.txt")) return 1;
+
     try {
         Campeonato campeonato(2026);
 
@@ -1280,14 +1466,14 @@ int main() {
             historico.carregar();
             simulador.configurarHistorico(historico);
 
-            std::cout
-                << "Calibracao historica de 2022-2025 ativada.\n";
+            feedback
+                << "Calibracao historica de 2022-2025 ativada." << std::endl;
         }
         catch (const std::exception& erro) {
-            std::cout
+            feedback
                 << "Historico nao aplicado: "
                 << erro.what() << '\n'
-                << "O campeonato usara os atributos originais.\n";
+                << "O campeonato usara os atributos originais." << std::endl;
         }
 
         // IDs dos funcionarios contratados pelo menu.
@@ -1295,15 +1481,15 @@ int main() {
 
         int proximoIdFuncionario = 1;
 
-        std::cout
+        feedback
             << "Bem-vindo ao F1 Manager!\n"
             << "Mercedes e a unica equipe controlavel.\n"
-            << "Os atributos e os resultados do campeonato sao ficticios.\n";
+            << "Os atributos e os resultados do campeonato sao ficticios." << std::endl;
 
         while (true) {
             // A navegacao retorna o comando original.
             const int opcao =
-                selecionarComando(campeonato);
+                selecionarComando(campeonato, feedback, input);
 
             if (opcao == 0) {
                 break;
@@ -1317,7 +1503,7 @@ int main() {
                     // ==================================
 
                     case 1:
-                        exibirCalendario(campeonato);
+                        exibirCalendario(campeonato, calendario);
                         break;
 
                     case 2: {
@@ -1325,16 +1511,16 @@ int main() {
                             campeonato.getCorridaAtual();
 
                         if (atual == nullptr) {
-                            std::cout
-                                << "A temporada ja terminou.\n";
+                            feedback
+                                << "A temporada ja terminou." << std::endl;
                         }
                         else if (
                             atual->getEstado() ==
                             EstadoCorrida::FINALIZADA
                         ) {
-                            std::cout
+                            feedback
                                 << "GP ja disputado. "
-                                << "Avance para a proxima etapa.\n";
+                                << "Avance para a proxima etapa." << std::endl;
                         }
                         else {
                             moral.sincronizar(campeonato);
@@ -1354,14 +1540,15 @@ int main() {
                             if (
                                 evolucao.registrar(campeonato)
                             ) {
-                                std::cout
-                                    << "Evolucao dos carros registrada.\n";
+                                feedback
+                                    << "Evolucao dos carros registrada." << std::endl;
                             }
 
                             exibirResultado(
                                 campeonato.getCorrida(
                                     campeonato.getEtapaAtual()
-                                )
+                                ),
+                                resultado
                             );
                         }
 
@@ -1374,41 +1561,45 @@ int main() {
                         if (
                             campeonato.temporadaFinalizada()
                         ) {
-                            std::cout
-                                << "\nTEMPORADA ENCERRADA!\n";
+                            feedback
+                                << "\nTEMPORADA ENCERRADA!" << std::endl;
 
                             exibirClassificacao(
                                 campeonato,
-                                false
+                                false,
+                                classificacao
                             );
 
                             exibirClassificacao(
                                 campeonato,
-                                true
+                                true,
+                                classificacao
                             );
                         }
                         else {
-                            std::cout
-                                << "Etapa avancada com sucesso.\n";
+                            feedback
+                                << "Etapa avancada com sucesso." << std::endl;
                         }
 
                         break;
 
                     case 4:
-                        exibirUltimoResultado(campeonato);
+                        exibirUltimoResultado(campeonato, resultado, feedback);
                         break;
 
                     case 5:
                         exibirClassificacao(
                             campeonato,
-                            false
+                            false,
+                            classificacao
                         );
                         break;
 
                     case 6:
                         exibirClassificacao(
                             campeonato,
-                            true
+                            true,
+                            classificacao
                         );
                         break;
 
@@ -1418,21 +1609,28 @@ int main() {
 
                     case 7:
                         exibirCarros(
-                            campeonato.getMercedes()
+                            campeonato.getMercedes(),
+                            carros
                         );
                         break;
 
                     case 8:
                         melhorarCarro(
                             campeonato,
-                            moral
+                            moral,
+                            carros,
+                            feedback,
+                            input
                         );
                         break;
 
                     case 9:
                         realizarManutencao(
                             campeonato,
-                            moral
+                            moral,
+                            carros,
+                            feedback,
+                            input
                         );
                         break;
 
@@ -1445,21 +1643,26 @@ int main() {
                             campeonato,
                             moral,
                             contratados,
-                            proximoIdFuncionario
+                            proximoIdFuncionario,
+                            feedback,
+                            input
                         );
                         break;
 
                     case 11:
                         exibirFuncionarios(
                             campeonato.getMercedes(),
-                            contratados
+                            contratados,
+                            funcionarios,
+                            feedback
                         );
                         break;
 
                     case 12:
                         pagarSalarios(
                             campeonato,
-                            moral
+                            moral,
+                            feedback
                         );
                         break;
 
@@ -1469,7 +1672,8 @@ int main() {
 
                     case 13:
                         exibirFinanceiro(
-                            campeonato.getMercedes()
+                            campeonato.getMercedes(),
+                            financeiro
                         );
                         break;
 
@@ -1478,7 +1682,7 @@ int main() {
                     // ==================================
 
                     case 14:
-                        exibirHistoricoF1();
+                        exibirHistoricoF1(historico, feedback, input);
                         break;
 
                     // ==================================
@@ -1488,7 +1692,9 @@ int main() {
                     case 15:
                         planejarPneusMercedes(
                             campeonato,
-                            simulador
+                            simulador,
+                            feedback,
+                            input
                         );
                         break;
 
@@ -1505,8 +1711,8 @@ int main() {
                         evolucao.salvar(campeonato);
                         moral.salvar(campeonato);
 
-                        std::cout
-                            << "Gerenciamento, evolucao e moral salvos.\n";
+                        feedback
+                            << "Gerenciamento, evolucao e moral salvos." << std::endl;
                         break;
 
                     // ==================================
@@ -1517,15 +1723,17 @@ int main() {
                         const std::string confirmacao =
                             lerTexto(
                                 "Carregar substitui os dados atuais. "
-                                "Confirmar (S/N)? "
+                                "Confirmar (S/N)? ",
+                                feedback,
+                                input
                             );
 
                         if (
                             confirmacao != "S" &&
                             confirmacao != "s"
                         ) {
-                            std::cout
-                                << "Operacao cancelada.\n";
+                            feedback
+                                << "Operacao cancelada." << std::endl;
                             break;
                         }
 
@@ -1538,8 +1746,8 @@ int main() {
                             if (
                                 !evolucao.carregar(campeonato)
                             ) {
-                                std::cout
-                                    << "Save sem historico de evolucao.\n";
+                                feedback
+                                    << "Save sem historico de evolucao." << std::endl;
                             }
                         }
                         catch (
@@ -1548,17 +1756,17 @@ int main() {
                             evolucao =
                                 EvolucaoMercedes{};
 
-                            std::cout
+                            feedback
                                 << "Evolucao ignorada: "
-                                << erro.what() << '\n';
+                                << erro.what() << std::endl;
                         }
 
                         try {
                             if (
                                 !moral.carregar(campeonato)
                             ) {
-                                std::cout
-                                    << "Save antigo: moral inicializada.\n";
+                                feedback
+                                    << "Save antigo: moral inicializada." << std::endl;
                             }
                         }
                         catch (
@@ -1567,9 +1775,9 @@ int main() {
                             moral =
                                 MoralEquipe(campeonato);
 
-                            std::cout
+                            feedback
                                 << "Moral reiniciada: "
-                                << erro.what() << '\n';
+                                << erro.what() << std::endl;
                         }
 
                         restaurarIdsFuncionarios(
@@ -1578,8 +1786,8 @@ int main() {
                             proximoIdFuncionario
                         );
 
-                        std::cout
-                            << "Dados recuperados com sucesso.\n";
+                        feedback
+                            << "Dados recuperados com sucesso." << std::endl;
                         break;
                     }
 
@@ -1588,11 +1796,11 @@ int main() {
                     // ==================================
 
                     case 18:
-                        std::cout
-                            << '\n'
+                        relatorio
                             << RelatorioGerencial::gerar(
                                 campeonato
                             );
+                        relatorio << std::endl;
                         break;
 
                     // ==================================
@@ -1612,7 +1820,7 @@ int main() {
                             caminho
                         );
 
-                        std::cout
+                        feedback
                             << "Relatorio exportado para: "
                             << caminho << '\n';
                         break;
@@ -1623,8 +1831,10 @@ int main() {
                     // ==================================
 
                     case 20:
-                        std::cout
+                        carros
                             << evolucao.relatorio();
+                        
+                        carros << std::endl;
                         break;
 
                     // ==================================
@@ -1654,9 +1864,9 @@ int main() {
                             );
                         }
 
-                        std::cout
+                        feedback
                             << "Evolucao exportada: "
-                            << caminho << '\n';
+                            << caminho << std::endl;
                         break;
                     }
 
@@ -1665,11 +1875,12 @@ int main() {
                     // ==================================
 
                     case 22:
-                        std::cout
+                        inteligencia
                             << InteligenciaEstrategica::gerar(
                                 campeonato,
                                 simulador
                             );
+                        inteligencia << std::endl;
                         break;
 
                     // ==================================
@@ -1690,9 +1901,9 @@ int main() {
                             caminho
                         );
 
-                        std::cout
+                        feedback
                             << "Plano estrategico exportado: "
-                            << caminho << '\n';
+                            << caminho << std::endl;
                         break;
                     }
 
@@ -1708,8 +1919,8 @@ int main() {
                             );
 
                         if (sugestoes.empty()) {
-                            std::cout
-                                << "Nenhum investimento recomendado.\n";
+                            feedback
+                                << "Nenhum investimento recomendado." << std::endl;
                             break;
                         }
 
@@ -1727,7 +1938,7 @@ int main() {
                             const auto& sugestao =
                                 sugestoes[i];
 
-                            std::cout
+                            feedback
                                 << (i + 1) << ". "
                                 << sugestao.nomePiloto
                                 << " - "
@@ -1735,13 +1946,15 @@ int main() {
                                 << " (+"
                                 << sugestao.incremento
                                 << ") R$ "
-                                << sugestao.custo << '\n';
+                                << sugestao.custo << std::endl;
                         }
 
                         const int escolha = lerInteiro(
                             "Investimento (0 cancela): ",
                             0,
-                            static_cast<int>(limite)
+                            static_cast<int>(limite),
+                            feedback,
+                            input
                         );
 
                         if (escolha == 0) {
@@ -1769,11 +1982,13 @@ int main() {
                                 sugestao.idPiloto
                             );
                         }
+                        
+                        if(efetuado){
+                            feedback << "Investimento realizado e moral atualizada." << std::endl;
+                        }else{
+                            feedback << "Investimento nao realizado." << std::endl;
+                        }
 
-                        std::cout
-                            << (efetuado
-                                ? "Investimento realizado e moral atualizada.\n"
-                                : "Investimento nao realizado.\n");
                         break;
                     }
 
@@ -1784,9 +1999,11 @@ int main() {
                     case 25:
                         moral.sincronizar(campeonato);
 
-                        std::cout
+                        funcionarios
                             << moral.relatorio(campeonato);
+                        funcionarios << std::endl;
                         break;
+                        
 
                     // ==================================
                     // REUNIAO DE MOTIVACAO
@@ -1795,14 +2012,12 @@ int main() {
                     case 26:
                         moral.sincronizar(campeonato);
 
-                        std::cout
-                            << (
-                                moral.realizarReuniao(
-                                    campeonato
-                                )
-                                    ? "Reuniao realizada; moral elevada e despesa registrada.\n"
-                                    : "Reuniao indisponivel (ja realizada, sem saldo ou GP nao pendente).\n"
-                            );
+                        if(moral.realizarReuniao(campeonato)){
+                            feedback << "Reuniao realizada; moral elevada e despesa registrada." << std::endl;
+                        }else{
+                            feedback << "Reuniao indisponivel (ja realizada, sem saldo ou GP nao pendente)." << std::endl;
+                        }
+
                         break;
 
                     default:
@@ -1812,23 +2027,36 @@ int main() {
             catch (
                 const std::exception& erro
             ) {
-                std::cout
+                feedback
                     << "Operacao nao realizada: "
-                    << erro.what() << '\n';
+                    << erro.what() << std::endl;
             }
         }
 
-        std::cout
+        feedback
             << "Programa encerrado. "
-            << "Dados de gerenciamento podem ser salvos pelo menu.\n";
+            << "Dados de gerenciamento podem ser salvos pelo menu." << std::endl;
     }
     catch (const std::exception& erro) {
         std::cerr
             << "Falha ao iniciar/executar o jogo: "
-            << erro.what() << '\n';
+            << erro.what() << std::endl;
 
         return 1;
     }
+
+    //Fechamento de arquivos
+    if(!fecharArquivoEntrada(input, "src/input/input.txt")) return 1;
+    if(!fecharArquivoSaida(feedback, "src/output/feedback.txt")) return 1;
+    if(!fecharArquivoSaida(calendario, "src/output/calendario.txt")) return 1;
+    if(!fecharArquivoSaida(resultado, "src/output/resultado.txt")) return 1;
+    if(!fecharArquivoSaida(classificacao, "src/output/classificacao.txt")) return 1;
+    if(!fecharArquivoSaida(carros, "src/output/carros.txt")) return 1;
+    if(!fecharArquivoSaida(funcionarios, "src/output/funcionarios.txt")) return 1;
+    if(!fecharArquivoSaida(financeiro, "src/output/financeiro.txt")) return 1;
+    if(!fecharArquivoSaida(historico, "src/output/historico.txt")) return 1;
+    if(!fecharArquivoSaida(inteligencia, "src/output/inteligencia.txt")) return 1;
+    if(!fecharArquivoSaida(relatorio, "src/output/relatorio.txt")) return 1;
 
     return 0;
 }

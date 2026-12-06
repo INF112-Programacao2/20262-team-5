@@ -1,0 +1,111 @@
+===== PILOTOS =====
+ 1. Max Verstappen         Red Bull         |  230 pts | 5 vitorias
+ 2. Lando Norris           McLaren          |  200 pts | 3 vitorias
+ 3. George Russell         Mercedes         |  169 pts | 2 vitorias
+ 4. Oscar Piastri          McLaren          |  152 pts | 1 vitorias
+ 5. Lewis Hamilton         Ferrari          |  148 pts | 0 vitorias
+ 6. Charles Leclerc        Ferrari          |  137 pts | 1 vitorias
+ 7. Carlos Sainz           Williams         |   60 pts | 0 vitorias
+ 8. Fernando Alonso        Aston Martin     |   45 pts | 0 vitorias
+ 9. Kimi Antonelli         Mercedes         |   36 pts | 0 vitorias
+10. Isack Hadjar           Red Bull         |   31 pts | 0 vitorias
+11. Alex Albon             Williams         |    2 pts | 0 vitorias
+12. Esteban Ocon           Haas             |    1 pts | 0 vitorias
+13. Nico Hulkenberg        Audi             |    1 pts | 0 vitorias
+14. Arvid Lindblad         Racing Bulls     |    0 pts | 0 vitorias
+15. Franco Colapinto       Alpine           |    0 pts | 0 vitorias
+16. Gabriel Bortoleto      Audi             |    0 pts | 0 vitorias
+17. Lance Stroll           Aston Martin     |    0 pts | 0 vitorias
+18. Liam Lawson            Racing Bulls     |    0 pts | 0 vitorias
+19. Oliver Bearman         Haas             |    0 pts | 0 vitorias
+20. Pierre Gasly           Alpine           |    0 pts | 0 vitorias
+21. Sergio Perez           Cadillac         |    0 pts | 0 vitorias
+22. Valtteri Bottas        Cadillac         |    0 pts | 0 vitorias
+
+===== CONSTRUTORES =====
+ 1. McLaren            |  352 pts | 4 vitorias
+ 2. Ferrari            |  285 pts | 1 vitorias
+ 3. Red Bull           |  261 pts | 5 vitorias
+ 4. Mercedes           |  205 pts | 2 vitorias
+ 5. Williams           |   62 pts | 0 vitorias
+ 6. Aston Martin       |   45 pts | 0 vitorias
+ 7. Audi               |    1 pts | 0 vitorias
+ 8. Haas               |    1 pts | 0 vitorias
+ 9. Alpine             |    0 pts | 0 vitorias
+10. Cadillac           |    0 pts | 0 vitorias
+11. Racing Bulls       |    0 pts | 0 vitorias
+
+===== PILOTOS =====
+ 1. Max Verstappen         Red Bull         |  444 pts | 8 vitorias
+ 2. Lando Norris           McLaren          |  383 pts | 5 vitorias
+ 3. George Russell         Mercedes         |  320 pts | 4 vitorias
+ 4. Lewis Hamilton         Ferrari          |  317 pts | 2 vitorias
+ 5. Oscar Piastri          McLaren          |  288 pts | 2 vitorias
+ 6. Charles Leclerc        Ferrari          |  264 pts | 1 vitorias
+ 7. Kimi Antonelli         Mercedes         |  105 pts | 2 vitorias
+ 8. Carlos Sainz           Williams         |  102 pts | 0 vitorias
+ 9. Fernando Alonso        Aston Martin     |   91 pts | 0 vitorias
+10. Isack Hadjar           Red Bull         |   66 pts | 0 vitorias
+11. Nico Hulkenberg        Audi             |   21 pts | 0 vitorias
+12. Alex Albon             Williams         |   11 pts | 0 vitorias
+13. Esteban Ocon           Haas             |    7 pts | 0 vitorias
+14. Gabriel Bortoleto      Audi             |    3 pts | 0 vitorias
+15. Liam Lawson            Racing Bulls     |    2 pts | 0 vitorias
+16. Arvid Lindblad         Racing Bulls     |    0 pts | 0 vitorias
+17. Franco Colapinto       Alpine           |    0 pts | 0 vitorias
+18. Lance Stroll           Aston Martin     |    0 pts | 0 vitorias
+19. Oliver Bearman         Haas             |    0 pts | 0 vitorias
+20. Pierre Gasly           Alpine           |    0 pts | 0 vitorias
+21. Sergio Perez           Cadillac         |    0 pts | 0 vitorias
+22. Valtteri Bottas        Cadillac         |    0 pts | 0 vitorias
+
+===== CONSTRUTORES =====
+ 1. McLaren            |  671 pts | 7 vitorias
+ 2. Ferrari            |  581 pts | 3 vitorias
+ 3. Red Bull           |  510 pts | 8 vitorias
+ 4. Mercedes           |  425 pts | 6 vitorias
+ 5. Williams           |  113 pts | 0 vitorias
+ 6. Aston Martin       |   91 pts | 0 vitorias
+ 7. Audi               |   24 pts | 0 vitorias
+ 8. Haas               |    7 pts | 0 vitorias
+ 9. Racing Bulls       |    2 pts | 0 vitorias
+10. Alpine             |    0 pts | 0 vitorias
+11. Cadillac           |    0 pts | 0 vitorias
+
+===== PILOTOS =====
+ 1. Max Verstappen         Red Bull         |  444 pts | 8 vitorias
+ 2. Lando Norris           McLaren          |  383 pts | 5 vitorias
+ 3. George Russell         Mercedes         |  320 pts | 4 vitorias
+ 4. Lewis Hamilton         Ferrari          |  317 pts | 2 vitorias
+ 5. Oscar Piastri          McLaren          |  288 pts | 2 vitorias
+ 6. Charles Leclerc        Ferrari          |  264 pts | 1 vitorias
+ 7. Kimi Antonelli         Mercedes         |  105 pts | 2 vitorias
+ 8. Carlos Sainz           Williams         |  102 pts | 0 vitorias
+ 9. Fernando Alonso        Aston Martin     |   91 pts | 0 vitorias
+10. Isack Hadjar           Red Bull         |   66 pts | 0 vitorias
+11. Nico Hulkenberg        Audi             |   21 pts | 0 vitorias
+12. Alex Albon             Williams         |   11 pts | 0 vitorias
+13. Esteban Ocon           Haas             |    7 pts | 0 vitorias
+14. Gabriel Bortoleto      Audi             |    3 pts | 0 vitorias
+15. Liam Lawson            Racing Bulls     |    2 pts | 0 vitorias
+16. Arvid Lindblad         Racing Bulls     |    0 pts | 0 vitorias
+17. Franco Colapinto       Alpine           |    0 pts | 0 vitorias
+18. Lance Stroll           Aston Martin     |    0 pts | 0 vitorias
+19. Oliver Bearman         Haas             |    0 pts | 0 vitorias
+20. Pierre Gasly           Alpine           |    0 pts | 0 vitorias
+21. Sergio Perez           Cadillac         |    0 pts | 0 vitorias
+22. Valtteri Bottas        Cadillac         |    0 pts | 0 vitorias
+
+===== CONSTRUTORES =====
+ 1. McLaren            |  671 pts | 7 vitorias
+ 2. Ferrari            |  581 pts | 3 vitorias
+ 3. Red Bull           |  510 pts | 8 vitorias
+ 4. Mercedes           |  425 pts | 6 vitorias
+ 5. Williams           |  113 pts | 0 vitorias
+ 6. Aston Martin       |   91 pts | 0 vitorias
+ 7. Audi               |   24 pts | 0 vitorias
+ 8. Haas               |    7 pts | 0 vitorias
+ 9. Racing Bulls       |    2 pts | 0 vitorias
+10. Alpine             |    0 pts | 0 vitorias
+11. Cadillac           |    0 pts | 0 vitorias
+

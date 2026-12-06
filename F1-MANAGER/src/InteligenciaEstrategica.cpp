@@ -202,7 +202,7 @@ std::string InteligenciaEstrategica::gerar(
 ) {
     std::ostringstream out;
     out << std::fixed << std::setprecision(2);
-    out << "\n===== INTELIGENCIA ESTRATEGICA - MERCEDES =====\n";
+    out << "\n===== INTELIGENCIA ESTRATEGICA - MERCEDES =====" << std::endl;
 
     const EquipeControlavel& mercedes = campeonato.getMercedes();
     const double saldo = mercedes.getFinanceiro().getSaldo();
@@ -266,7 +266,8 @@ std::string InteligenciaEstrategica::gerar(
     out << "\nAs posicoes sao um ranking heuristico por indice, nao previsoes de chegada.\n"
         << "O ganho usa a formula atual do simulador, sem sorteios, pneus ou falhas.\n"
         << "A relevancia do circuito apenas ordena conselhos; nao muda os pesos do motor.\n"
-        << "Escolher o investimento nao compra automaticamente: use a opcao 24.\n";
+        << "Escolher o investimento nao compra automaticamente: use a opcao 24." << std::endl;
+        
     return out.str();
 }
 

@@ -1,6 +1,6 @@
 
-#ifndef CORRIDA_H
-#define CORRIDA_H
+#ifndef CORRIDA_HPP
+#define CORRIDA_HPP
 
 #include <string>
 #include <vector>

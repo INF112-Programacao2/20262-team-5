@@ -1,0 +1,24 @@
+===== MORAL DA MERCEDES =====
+George Russell: 82/100 (Motivado) | bonus teorico: 1.33
+Kimi Antonelli: 81/100 (Motivado) | bonus teorico: 1.30
+Funcionarios:
+  Frederico (ChefeEquipe): 82/100 (Motivado)
+  Luciano (Mecanico): 81/100 (Motivado)
+  Fabiano (Engenheiro): 80/100 (Motivado)
+  Davi (Estrategista): 79/100 (Motivado)
+Media dos funcionarios: 80.50/100
+Reuniao de equipe: R$ 125000.00 (uma vez por etapa, antes do GP).
+A moral ajusta o bonus estrategico dentro dos limites do simulador.
+
+===== MORAL DA MERCEDES =====
+George Russell: 100/100 (Motivado) | bonus teorico: 1.50
+Kimi Antonelli: 100/100 (Motivado) | bonus teorico: 1.50
+Funcionarios:
+  Frederico (ChefeEquipe): 100/100 (Motivado)
+  Luciano (Mecanico): 100/100 (Motivado)
+  Fabiano (Engenheiro): 100/100 (Motivado)
+  Davi (Estrategista): 99/100 (Motivado)
+Media dos funcionarios: 99.75/100
+Reuniao de equipe: R$ 125000.00 (uma vez por etapa, antes do GP).
+A moral ajusta o bonus estrategico dentro dos limites do simulador.
+

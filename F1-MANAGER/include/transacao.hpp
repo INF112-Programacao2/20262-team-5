@@ -1,5 +1,5 @@
-#ifndef TRANSACAO_H
-#define TRANSACAO_H
+#ifndef TRANSACAO_HPP
+#define TRANSACAO_HPP
 
 #include <string>
 
