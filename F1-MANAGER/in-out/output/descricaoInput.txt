@@ -1,0 +1,77 @@
+1. Abrir CAMPEONATO E CALENDARIO
+Exibir Resultado do ultimo GP
+
+2. Abrir FINANCEIRO E ORCAMENTO
+Consultar financeiro e transacoes
+
+3. Abrir PILOTOS, FUNCIONARIOS E MORAL
+Pagar funcionarios e salarios
+
+4. Abrir PILOTOS, FUNCIONARIOS E MORAL
+Consultar moral da equipe
+
+5. Abrir FINANCEIRO E ORCAMENTO
+Consultar financeiro e transacoes
+
+6. Abrir CAMPEONATO E CALENDARIO
+Avancar para a proxima etapa
+
+7. Abrir ESTRATEGIA E SIMULACAO
+Planejar pneus e pit stop
+Kimi Antonelli escolhido
+Pneu 1 escolhido: 4
+Pneu 2 escolhido: 1
+Volta escolhida: 10
+
+8. Abrir RELATORIOS E ESTATISTICAS
+Exportar plano estrategico
+
+9. Abrir ESTRATEGIA E SIMULACAO
+Planejar pneus e pit stop
+George Russell escolhido
+Pneu 1 escolhido: 1
+Pneu 2 escolhido: 2
+Volta escolhida: 8
+
+10. Abrir PILOTOS, FUNCIONARIOS E MORAL
+Consultar funcionarios e salarios
+
+11. Abrir CAMPEONATO E CALENDARIO
+Avancar para a proxima etapa
+
+12. Abrir CAMPEONATO E CALENDARIO
+Exibir Classificacao de Construtores
+
+13. Abrir RELATORIOS E ESTATISTICAS
+Exportar plano estrategico
+
+14. Abrir RELATORIOS E ESTATISTICAS
+Exportar evolucao da Mercedes
+
+15. Abrir FINANCEIRO E ORCAMENTO
+Consultar financeiro e transacoes
+
+16. Abrir ESTRATEGIA E SIMULACAO
+Planejar pneus e pit stop
+Kimi Antonelli escolhido
+Pneu 1 escolhido: 3
+Pneu 2 escolhido: 4
+Volta escolhida: 6
+
+17. Abrir CAMPEONATO E CALENDARIO
+Avancar para a proxima etapa
+
+18. Abrir ESTRATEGIA E SIMULACAO
+Planejar pneus e pit stop
+George Russell escolhido
+Pneu 1 escolhido: 4
+Pneu 2 escolhido: 3
+Volta escolhida: 16
+
+19. Abrir FINANCEIRO E ORCAMENTO
+Consultar financeiro e transacoes
+
+20. Abrir CAMPEONATO E CALENDARIO
+Avancar para a proxima etapa
+
+Fechar o programa

@@ -1,0 +1,53 @@
+===== FINANCEIRO MERCEDES =====
+Orcamento inicial: 1e+08
+Saldo atual: 1e+08
+Receitas: 0
+Despesas: 0
+
+
+===== HISTORICO DE TRANSACOES =====
+Sem transacoes registradas.
+
+===== FINANCEIRO MERCEDES =====
+Orcamento inicial: 1e+08
+Saldo atual: 9.9855e+07
+Receitas: 0
+Despesas: 145000
+
+
+===== HISTORICO DE TRANSACOES =====
+Valor: R$ -145000.00
+Data: 2026-03
+Descricao: Folha salarial - 2026-03
+
+
+===== FINANCEIRO MERCEDES =====
+Orcamento inicial: 100000000.00
+Saldo atual: 99855000.00
+Receitas: 0.00
+Despesas: 145000.00
+
+
+===== HISTORICO DE TRANSACOES =====
+Valor: R$ -145000.00
+Data: 2026-03
+Descricao: Folha salarial - 2026-03
+
+
+===== FINANCEIRO MERCEDES =====
+Orcamento inicial: 100000000.00
+Saldo atual: 99730000.00
+Receitas: 0.00
+Despesas: 270000.00
+
+
+===== HISTORICO DE TRANSACOES =====
+Valor: R$ -125000.00
+Data: 2026-03-08
+Descricao: Reuniao de motivacao da equipe
+
+Valor: R$ -145000.00
+Data: 2026-03
+Descricao: Folha salarial - 2026-03
+
+

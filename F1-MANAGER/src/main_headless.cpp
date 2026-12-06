@@ -1393,10 +1393,10 @@ int main() {
     Gerador gerar;
 
     std::ofstream criarInput;
-    if(!abrirArquivoSaida(criarInput, "src/input/input.txt")) return 1;
+    if(!abrirArquivoSaida(criarInput, "in-out/input/input.txt")) return 1;
 
     std::ofstream descricaoInput;
-    if(!abrirArquivoSaida(descricaoInput, "src/output/descricaoInput.txt")) return 1;
+    if(!abrirArquivoSaida(descricaoInput, "in-out/output/descricaoInput.txt")) return 1;
 
     int resposta;
     std::cout << "Digite:\n1. Simular um campeonato de 24 corridas\n2. Simular 20 acoes aleatorias.\n";
@@ -1409,8 +1409,8 @@ int main() {
     }
     
 
-    if(!fecharArquivoSaida(criarInput, "src/input/input.txt")) return 1;
-    if(!fecharArquivoSaida(descricaoInput, "src/descricaoInput/descricaoInput.txt")) return 1;
+    if(!fecharArquivoSaida(criarInput, "in-out/input/input.txt")) return 1;
+    if(!fecharArquivoSaida(descricaoInput, "in-out/descricaoInput/descricaoInput.txt")) return 1;
 
     //=======================================
     // FIM DA CONSTRUCAO DO INPUT
@@ -1418,37 +1418,37 @@ int main() {
 
     //Abertura de arquivos
     std::ifstream input;
-    if(!abrirArquivoEntrada(input, "src/input/input.txt")) return 1;
+    if(!abrirArquivoEntrada(input, "in-out/input/input.txt")) return 1;
 
     std::ofstream feedback;
-    if(!abrirArquivoSaida(feedback, "src/output/feedback.txt")) return 1;
+    if(!abrirArquivoSaida(feedback, "in-out/output/feedback.txt")) return 1;
 
     std::ofstream calendario;
-    if(!abrirArquivoSaida(calendario, "src/output/calendario.txt")) return 1;
+    if(!abrirArquivoSaida(calendario, "in-out/output/calendario.txt")) return 1;
 
     std::ofstream resultado;
-    if(!abrirArquivoSaida(resultado, "src/output/resultado.txt")) return 1;
+    if(!abrirArquivoSaida(resultado, "in-out/output/resultado.txt")) return 1;
 
     std::ofstream classificacao;
-    if(!abrirArquivoSaida(classificacao, "src/output/classificacao.txt")) return 1;
+    if(!abrirArquivoSaida(classificacao, "in-out/output/classificacao.txt")) return 1;
 
     std::ofstream carros;
-    if(!abrirArquivoSaida(carros, "src/output/carros.txt")) return 1;
+    if(!abrirArquivoSaida(carros, "in-out/output/carros.txt")) return 1;
 
     std::ofstream funcionarios;
-    if(!abrirArquivoSaida(funcionarios, "src/output/funcionarios.txt")) return 1;
+    if(!abrirArquivoSaida(funcionarios, "in-out/output/funcionarios.txt")) return 1;
 
     std::ofstream financeiro;
-    if(!abrirArquivoSaida(financeiro, "src/output/financeiro.txt")) return 1;
+    if(!abrirArquivoSaida(financeiro, "in-out/output/financeiro.txt")) return 1;
 
     std::ofstream historico;
-    if(!abrirArquivoSaida(historico, "src/output/historico.txt")) return 1;
+    if(!abrirArquivoSaida(historico, "in-out/output/historico.txt")) return 1;
 
     std::ofstream inteligencia;
-    if(!abrirArquivoSaida(inteligencia, "src/output/inteligencia.txt")) return 1;
+    if(!abrirArquivoSaida(inteligencia, "in-out/output/inteligencia.txt")) return 1;
 
     std::ofstream relatorio;
-    if(!abrirArquivoSaida(relatorio, "src/output/relatorio.txt")) return 1;
+    if(!abrirArquivoSaida(relatorio, "in-out/output/relatorio.txt")) return 1;
 
     try {
         Campeonato campeonato(2026);
@@ -2046,17 +2046,17 @@ int main() {
     }
 
     //Fechamento de arquivos
-    if(!fecharArquivoEntrada(input, "src/input/input.txt")) return 1;
-    if(!fecharArquivoSaida(feedback, "src/output/feedback.txt")) return 1;
-    if(!fecharArquivoSaida(calendario, "src/output/calendario.txt")) return 1;
-    if(!fecharArquivoSaida(resultado, "src/output/resultado.txt")) return 1;
-    if(!fecharArquivoSaida(classificacao, "src/output/classificacao.txt")) return 1;
-    if(!fecharArquivoSaida(carros, "src/output/carros.txt")) return 1;
-    if(!fecharArquivoSaida(funcionarios, "src/output/funcionarios.txt")) return 1;
-    if(!fecharArquivoSaida(financeiro, "src/output/financeiro.txt")) return 1;
-    if(!fecharArquivoSaida(historico, "src/output/historico.txt")) return 1;
-    if(!fecharArquivoSaida(inteligencia, "src/output/inteligencia.txt")) return 1;
-    if(!fecharArquivoSaida(relatorio, "src/output/relatorio.txt")) return 1;
+    if(!fecharArquivoEntrada(input, "in-out/input/input.txt")) return 1;
+    if(!fecharArquivoSaida(feedback, "in-out/output/feedback.txt")) return 1;
+    if(!fecharArquivoSaida(calendario, "in-out/output/calendario.txt")) return 1;
+    if(!fecharArquivoSaida(resultado, "in-out/output/resultado.txt")) return 1;
+    if(!fecharArquivoSaida(classificacao, "in-out/output/classificacao.txt")) return 1;
+    if(!fecharArquivoSaida(carros, "in-out/output/carros.txt")) return 1;
+    if(!fecharArquivoSaida(funcionarios, "in-out/output/funcionarios.txt")) return 1;
+    if(!fecharArquivoSaida(financeiro, "in-out/output/financeiro.txt")) return 1;
+    if(!fecharArquivoSaida(historico, "in-out/output/historico.txt")) return 1;
+    if(!fecharArquivoSaida(inteligencia, "in-out/output/inteligencia.txt")) return 1;
+    if(!fecharArquivoSaida(relatorio, "in-out/output/relatorio.txt")) return 1;
 
     return 0;
 }

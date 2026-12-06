@@ -94,9 +94,10 @@ void Gerador::gerarSequencia(std::ofstream& input, std::ofstream& descricaoInput
     int enumeracao = 1;
     bool voltar = false;
 
-    //CONTRATACAO DE 4 FUNCIONARIOS ANTES DE SIMULAR
     while(rodada < 26){
 
+        /*
+        CONTRATACAO DE 4 FUNCIONARIOS PARA A EQUIPE - COMO JA ESTAO CONTRATADOS, NAO PODE RODAR        
         if(rodada==0){
             for(int i=0; i<4; i++){
                 input << 3 << std::endl;
@@ -104,14 +105,14 @@ void Gerador::gerarSequencia(std::ofstream& input, std::ofstream& descricaoInput
                 descricaoInput << "Abrir PILOTOS, FUNCIONARIOS E MORAL\n";
                 input << 1 << std::endl;
                 descricaoInput << "Contratar funcionario selecionado\n";
-                n = gerarNumero(1, 4);
-                input << n << std::endl;
-                registrarFuncionario(input, descricaoInput, n);
+                input << (i+1) << std::endl;
+                registrarFuncionario(input, descricaoInput, (i+1));
                 input << 0 << std::endl;
                 descricaoInput << "Voltar" << std::endl;
                 enumeracao++;
             }
         }
+        */
 
         //ABERTURA DO CALENDARIO ANTES DE SIMULAR - E NA RODADA 12
         if(rodada==0 || rodada==12){
@@ -404,7 +405,7 @@ void Gerador::gerarSequenciaAleatoria(std::ofstream& input, std::ofstream& descr
             break;
             case 3:
                 descricaoInput << "Abrir PILOTOS, FUNCIONARIOS E MORAL\n";
-                n = gerarNumero(1, 5);
+                n = gerarNumero(2, 5); //como nao ha como contratar funcionarios extras, a funcao eh omitida (comeca do 2)
                 input << n << std::endl;
                 switch(n){
                     case 0:
