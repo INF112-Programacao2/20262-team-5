@@ -2,7 +2,7 @@
 #ifndef STAFF_INICIAL_HPP
 #define STAFF_INICIAL_HPP
 
-#include "equipe.hpp"
+#include "Equipe.hpp"
 
 // Os valores representam personagens ficticios da carreira.
 inline void cadastrarStaffInicial(Equipe& equipe) {
