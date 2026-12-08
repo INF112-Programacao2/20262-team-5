@@ -83,23 +83,47 @@ bool fecharArquivoEntrada(std::ifstream& input, std::string path){
 // LEITURA E VALIDACAO DE ENTRADAS
 // ==========================================
 
-std::string lerTexto(const std::string& mensagem, std::ofstream& feedback, std::ifstream& input) {
-    while (true) {
-        feedback << mensagem << std::endl;
 
-        std::string texto;
+class EntradaInvalida : public std::invalid_argument {
+public:
+    using std::invalid_argument::invalid_argument;
+};
 
+std::string lerTexto(
+    const std::string& mensagem,
+    std::ofstream& feedback,
+    std::ifstream& input
+) {
+    feedback << mensagem << std::endl;
+
+    std::string texto;
+
+    try {
         if (!std::getline(input, texto)) {
-            throw std::runtime_error("Entrada encerrada.");
+            throw EntradaInvalida(
+                "Arquivo de entrada encerrado inesperadamente."
+            );
         }
-
-        if (texto.find_first_not_of(" \t\r\n") !=
-            std::string::npos) {
-            return texto;
-        }
-
-        feedback << "O campo nao pode ficar vazio." << std::endl;
     }
+    catch (const std::ios_base::failure&) {
+        feedback << "ERRO: Falha na leitura do input." << std::endl;
+
+        throw EntradaInvalida(
+            "Falha na leitura ou fim inesperado do input."
+        );
+    }
+
+    if (texto.find_first_not_of(" \t\r\n") ==
+        std::string::npos) {
+
+        feedback << "ERRO: Campo vazio." << std::endl;
+
+        throw EntradaInvalida(
+            "O campo nao pode ficar vazio."
+        );
+    }
+
+    return texto;
 }
 
 int lerInteiro(
@@ -107,26 +131,33 @@ int lerInteiro(
     int minimo,
     int maximo,
     std::ofstream& feedback,
-     std::ifstream& input
+    std::ifstream& input
 ) {
-    while (true) {
-        const std::string entrada = lerTexto(mensagem, feedback, input);
-        std::istringstream fluxo(entrada);
+    const std::string entrada =
+        lerTexto(mensagem, feedback, input);
 
-        int valor = 0;
-        char extra = '\0';
+    std::istringstream fluxo(entrada);
 
-        if ((fluxo >> valor) &&
-            !(fluxo >> extra) &&
-            valor >= minimo &&
-            valor <= maximo) {
-            return valor;
-        }
+    int valor = 0;
+    char extra = '\0';
 
-        feedback
-            << "Digite um inteiro entre "
-            << minimo << " e " << maximo << "." << std::endl;
+    if ((fluxo >> valor) &&
+        !(fluxo >> extra) &&
+        valor >= minimo &&
+        valor <= maximo) {
+
+        return valor;
     }
+
+    const std::string erro =
+        "Entrada invalida: " + entrada +
+        ". Intervalo permitido: " +
+        std::to_string(minimo) + " a " +
+        std::to_string(maximo) + ".";
+
+    feedback << "ERRO: " << erro << std::endl;
+
+    throw EntradaInvalida(erro);
 }
 
 double lerValor(
@@ -136,25 +167,32 @@ double lerValor(
     std::ofstream& feedback,
     std::ifstream& input
 ) {
-    while (true) {
-        const std::string entrada = lerTexto(mensagem, feedback, input);
-        std::istringstream fluxo(entrada);
+    const std::string entrada =
+        lerTexto(mensagem, feedback, input);
 
-        double valor = 0.0;
-        char extra = '\0';
+    std::istringstream fluxo(entrada);
 
-        if ((fluxo >> valor) &&
-            !(fluxo >> extra) &&
-            std::isfinite(valor) &&
-            valor >= minimo &&
-            valor <= maximo) {
-            return valor;
-        }
+    double valor = 0.0;
+    char extra = '\0';
 
-        feedback
-            << "Valor invalido. Intervalo permitido: "
-            << minimo << " a " << maximo << "." << std::endl;
+    if ((fluxo >> valor) &&
+        !(fluxo >> extra) &&
+        std::isfinite(valor) &&
+        valor >= minimo &&
+        valor <= maximo) {
+
+        return valor;
     }
+
+    const std::string erro =
+        "Valor invalido: " + entrada +
+        ". Intervalo permitido: " +
+        std::to_string(minimo) + " a " +
+        std::to_string(maximo) + ".";
+
+    feedback << "ERRO: " << erro << std::endl;
+
+    throw EntradaInvalida(erro);
 }
 
 // ==========================================
@@ -2038,6 +2076,9 @@ int executarHeadless(const ConfiguracaoHeadless& config) {
                     default:
                         break;
                 }
+            }
+            catch (const EntradaInvalida&) {
+                throw;
             }
             catch (
                 const std::exception& erro
