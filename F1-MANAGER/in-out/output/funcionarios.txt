@@ -3,7 +3,8 @@ Kelvyn Caetano (Engenheiro) | ID F1 | salario 35000 | impacto 2
 Pedro Henrique (Mecanico) | ID F2 | salario 25000 | impacto 4.4
 Pedro Silva (Estrategista) | ID F3 | salario 30000 | impacto 3.5
 Gabriel Drummond (Engenheiro) | ID F4 | salario 35000 | impacto 2
-Total de funcionarios: 4
-Folha salarial total (pilotos + funcionarios): 145000
+Carlos Silva (Mecanico) | ID F5 | salario 15000 | impacto 3.8
+Total de funcionarios: 5
+Folha salarial total (pilotos + funcionarios): 160000
 Bonus estrategico: 1.05
 

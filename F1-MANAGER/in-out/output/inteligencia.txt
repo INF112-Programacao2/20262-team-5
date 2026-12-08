@@ -1,106 +1,32 @@
 
 ===== INTELIGENCIA ESTRATEGICA - MERCEDES =====
-Saldo: R$ 99600000.00 | Reserva recomendada: R$ 10000000.00
-Orcamento livre para investimentos: R$ 89600000.00
+Saldo: R$ 100000000.00 | Reserva recomendada: R$ 10000000.00
+Orcamento livre para investimentos: R$ 90000000.00
 
 --- PROXIMOS GPs E PROJECOES ---
-GP 1 - Albert Park | 2026-03-08 | Sol
-  George Russell: ranking teorico P6/22 (indice 92.73)
-  Kimi Antonelli: ranking teorico P8/22 (indice 90.52)
-  Rival de maior indice: Max Verstappen - Red Bull (95.32)
-  Pneus sugeridos: Macio -> Medio, parada por volta de 40% da prova (opcao 15).
-GP 2 - Shanghai | 2026-03-22 | Nublado
-  George Russell: ranking teorico P6/22 (indice 92.73)
-  Kimi Antonelli: ranking teorico P8/22 (indice 90.52)
-  Rival de maior indice: Max Verstappen - Red Bull (95.32)
-  Pneus sugeridos: Macio -> Medio, parada por volta de 40% da prova (opcao 15).
 GP 3 - Suzuka | 2026-04-05 | Sol
-  George Russell: ranking teorico P6/22 (indice 92.73)
-  Kimi Antonelli: ranking teorico P8/22 (indice 90.52)
-  Rival de maior indice: Max Verstappen - Red Bull (95.32)
-  Pneus sugeridos: Macio -> Medio, parada por volta de 40% da prova (opcao 15).
-
---- RECOMENDACOES PARA O PROXIMO GP ---
-1. George Russell - freio +2.00 | R$ 250000.00 | Ganho minimo estimado de indice: +0.30 | prioridade: 0.11
-2. Kimi Antonelli - freio +2.00 | R$ 250000.00 | Ganho minimo estimado de indice: +0.30 | prioridade: 0.11
-3. George Russell - motor +2.00 | R$ 500000.00 | Ganho minimo estimado de indice: +0.42 | prioridade: 0.10
-4. Kimi Antonelli - motor +2.00 | R$ 500000.00 | Ganho minimo estimado de indice: +0.42 | prioridade: 0.10
-5. George Russell - suspensao +2.00 | R$ 300000.00 | Ganho minimo estimado de indice: +0.24 | prioridade: 0.08
-6. Kimi Antonelli - suspensao +2.00 | R$ 300000.00 | Ganho minimo estimado de indice: +0.24 | prioridade: 0.08
-7. George Russell - chassi +2.00 | R$ 400000.00 | Ganho minimo estimado de indice: +0.24 | prioridade: 0.06
-8. Kimi Antonelli - chassi +2.00 | R$ 400000.00 | Ganho minimo estimado de indice: +0.24 | prioridade: 0.06
-
-As posicoes sao um ranking heuristico por indice, nao previsoes de chegada.
-O ganho usa a formula atual do simulador, sem sorteios, pneus ou falhas.
-A relevancia do circuito apenas ordena conselhos; nao muda os pesos do motor.
-Escolher o investimento nao compra automaticamente: use a opcao 24.
-
-
-===== INTELIGENCIA ESTRATEGICA - MERCEDES =====
-Saldo: R$ 99455000.00 | Reserva recomendada: R$ 10000000.00
-Orcamento livre para investimentos: R$ 89455000.00
-
---- PROXIMOS GPs E PROJECOES ---
-GP 1 - Albert Park | 2026-03-08 | Sol
-  George Russell: ranking teorico P6/22 (indice 92.73)
-  Kimi Antonelli: ranking teorico P8/22 (indice 90.52)
-  Rival de maior indice: Max Verstappen - Red Bull (95.32)
-  Pneus sugeridos: Macio -> Medio, parada por volta de 40% da prova (opcao 15).
-GP 2 - Shanghai | 2026-03-22 | Nublado
-  George Russell: ranking teorico P6/22 (indice 92.73)
-  Kimi Antonelli: ranking teorico P8/22 (indice 90.52)
-  Rival de maior indice: Max Verstappen - Red Bull (95.32)
-  Pneus sugeridos: Macio -> Medio, parada por volta de 40% da prova (opcao 15).
-GP 3 - Suzuka | 2026-04-05 | Sol
-  George Russell: ranking teorico P6/22 (indice 92.73)
-  Kimi Antonelli: ranking teorico P8/22 (indice 90.52)
-  Rival de maior indice: Max Verstappen - Red Bull (95.32)
-  Pneus sugeridos: Macio -> Medio, parada por volta de 40% da prova (opcao 15).
-
---- RECOMENDACOES PARA O PROXIMO GP ---
-1. George Russell - freio +2.00 | R$ 250000.00 | Ganho minimo estimado de indice: +0.30 | prioridade: 0.11
-2. Kimi Antonelli - freio +2.00 | R$ 250000.00 | Ganho minimo estimado de indice: +0.30 | prioridade: 0.11
-3. George Russell - motor +2.00 | R$ 500000.00 | Ganho minimo estimado de indice: +0.42 | prioridade: 0.10
-4. Kimi Antonelli - motor +2.00 | R$ 500000.00 | Ganho minimo estimado de indice: +0.42 | prioridade: 0.10
-5. George Russell - suspensao +2.00 | R$ 300000.00 | Ganho minimo estimado de indice: +0.24 | prioridade: 0.08
-6. Kimi Antonelli - suspensao +2.00 | R$ 300000.00 | Ganho minimo estimado de indice: +0.24 | prioridade: 0.08
-7. George Russell - chassi +2.00 | R$ 400000.00 | Ganho minimo estimado de indice: +0.24 | prioridade: 0.06
-8. Kimi Antonelli - chassi +2.00 | R$ 400000.00 | Ganho minimo estimado de indice: +0.24 | prioridade: 0.06
-
-As posicoes sao um ranking heuristico por indice, nao previsoes de chegada.
-O ganho usa a formula atual do simulador, sem sorteios, pneus ou falhas.
-A relevancia do circuito apenas ordena conselhos; nao muda os pesos do motor.
-Escolher o investimento nao compra automaticamente: use a opcao 24.
-
-
-===== INTELIGENCIA ESTRATEGICA - MERCEDES =====
-Saldo: R$ 99455000.00 | Reserva recomendada: R$ 10000000.00
-Orcamento livre para investimentos: R$ 89455000.00
-
---- PROXIMOS GPs E PROJECOES ---
-GP 2 - Shanghai | 2026-03-22 | Nublado
-  George Russell: ranking teorico P6/22 (indice 91.51)
-  Kimi Antonelli: ranking teorico P8/22 (indice 89.30)
-  Rival de maior indice: Max Verstappen - Red Bull (94.71)
-  Pneus sugeridos: Macio -> Medio, parada por volta de 40% da prova (opcao 15).
-GP 3 - Suzuka | 2026-04-05 | Sol
-  George Russell: ranking teorico P6/22 (indice 91.51)
-  Kimi Antonelli: ranking teorico P8/22 (indice 89.30)
-  Rival de maior indice: Max Verstappen - Red Bull (94.71)
+  George Russell: ranking teorico P6/22 (indice 89.94)
+  Kimi Antonelli: ranking teorico P8/22 (indice 87.98)
+  Rival de maior indice: Max Verstappen - Red Bull (92.76)
   Pneus sugeridos: Macio -> Medio, parada por volta de 40% da prova (opcao 15).
 GP 4 - Sakhir | 2026-04-19 | Sol
-  George Russell: ranking teorico P6/22 (indice 91.51)
-  Kimi Antonelli: ranking teorico P8/22 (indice 89.30)
-  Rival de maior indice: Max Verstappen - Red Bull (94.71)
+  George Russell: ranking teorico P6/22 (indice 89.94)
+  Kimi Antonelli: ranking teorico P8/22 (indice 87.98)
+  Rival de maior indice: Max Verstappen - Red Bull (92.76)
   Pneus sugeridos: Macio -> Medio, parada por volta de 40% da prova (opcao 15).
+GP 5 - Jeddah | 2026-05-03 | Sol
+  George Russell: ranking teorico P6/22 (indice 89.94)
+  Kimi Antonelli: ranking teorico P8/22 (indice 87.98)
+  Rival de maior indice: Max Verstappen - Red Bull (92.76)
+  Pneus sugeridos: Medio -> Duro, parada perto da metade (opcao 15).
 
 --- RECOMENDACOES PARA O PROXIMO GP ---
-1. George Russell - manutencao +10.00 | R$ 100000.00 | Ganho minimo estimado de indice: +1.22 | prioridade: 1.22
-2. Kimi Antonelli - manutencao +10.00 | R$ 100000.00 | Ganho minimo estimado de indice: +1.22 | prioridade: 1.22
-3. George Russell - manutencao +25.00 | R$ 250000.00 | Ganho minimo estimado de indice: +1.22 | prioridade: 0.49
-4. Kimi Antonelli - manutencao +25.00 | R$ 250000.00 | Ganho minimo estimado de indice: +1.22 | prioridade: 0.49
-5. George Russell - manutencao +50.00 | R$ 500000.00 | Ganho minimo estimado de indice: +1.22 | prioridade: 0.24
-6. Kimi Antonelli - manutencao +50.00 | R$ 500000.00 | Ganho minimo estimado de indice: +1.22 | prioridade: 0.24
+1. Kimi Antonelli - manutencao +10.00 | R$ 100000.00 | Ganho minimo estimado de indice: +1.65 | prioridade: 1.65
+2. George Russell - manutencao +10.00 | R$ 100000.00 | Ganho minimo estimado de indice: +1.65 | prioridade: 1.65
+3. George Russell - manutencao +25.00 | R$ 250000.00 | Ganho minimo estimado de indice: +2.54 | prioridade: 1.01
+4. Kimi Antonelli - manutencao +25.00 | R$ 250000.00 | Ganho minimo estimado de indice: +2.54 | prioridade: 1.01
+5. George Russell - manutencao +50.00 | R$ 500000.00 | Ganho minimo estimado de indice: +2.54 | prioridade: 0.51
+6. Kimi Antonelli - manutencao +50.00 | R$ 500000.00 | Ganho minimo estimado de indice: +2.54 | prioridade: 0.51
 7. George Russell - freio +2.00 | R$ 250000.00 | Ganho minimo estimado de indice: +0.29 | prioridade: 0.11
 8. Kimi Antonelli - freio +2.00 | R$ 250000.00 | Ganho minimo estimado de indice: +0.29 | prioridade: 0.11
 

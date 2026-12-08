@@ -1,17 +1,10 @@
 ===== FINANCEIRO MERCEDES =====
 Orcamento inicial: 1e+08
-Saldo atual: 9.9455e+07
+Saldo atual: 1e+08
 Receitas: 0
-Despesas: 545000
+Despesas: 0
 
 
 ===== HISTORICO DE TRANSACOES =====
-Valor: R$ -145000.00
-Data: 2026-03
-Descricao: Folha salarial - 2026-03
-
-Valor: R$ -400000.00
-Data: 2026-03-08
-Descricao: Melhoria de chassi - 63
-
+Sem transacoes registradas.
 
