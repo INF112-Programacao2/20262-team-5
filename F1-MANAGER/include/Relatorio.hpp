@@ -11,8 +11,6 @@
 class Relatorio {
     public:
         void exibirRelatorioFinanceiro(Financeiro financeiro, std::ofstream& output);
-        void exibirRelatorioEquipe(/*Equipe equipe*/);
-        void exibirRelatorioDesempenho(/*Desempenho desempenho??*/);
         void exibirRelatorioCorrida(Corrida corrida);
 };
 
