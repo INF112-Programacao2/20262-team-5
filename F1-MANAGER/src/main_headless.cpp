@@ -1,4 +1,3 @@
-
 #include "Campeonato.hpp"
 #include "Funcionario.hpp"
 #include "HistoricoF1.hpp"
@@ -44,10 +43,13 @@ bool abrirArquivoSaida(std::ofstream& output, std::string path){
 
 bool abrirArquivoEntrada(std::ifstream& input, std::string path){
     
-    input.exceptions(std::ios_base::failbit | std::ios_base::badbit);
+    input.exceptions(std::ios_base::badbit);
 
     try{
         input.open(path);
+        if (!input.is_open() || input.fail()) {
+            throw std::ios_base::failure("Nao foi possivel abrir o input.");
+        }
     }catch(std::ios_base::failure &e){
         std::cerr << "Falha em abrir o arquivo em " << path << " | Erro: " << e.what() << std::endl;
         return false;
@@ -100,6 +102,7 @@ std::string lerTexto(
 
     try {
         if (!std::getline(input, texto)) {
+            feedback << "ERRO: Fim inesperado do input." << std::endl;
             throw EntradaInvalida(
                 "Arquivo de entrada encerrado inesperadamente."
             );
@@ -918,7 +921,7 @@ void exibirHistoricoF1(std::ofstream& output, std::ofstream&feedback, std::ifstr
         feedback
             << "Historico indisponivel: " << erro.what() << '\n'
             << "Execute make importar-historico para preparar os dados." << std::endl;
-        return;
+        throw;
     }
 
     output
@@ -1029,10 +1032,9 @@ void planejarPneusMercedes(
         (static_cast<int>(inicial) > 3 ||
          static_cast<int>(depois) > 3 ||
          inicial == depois)) {
-        feedback
-            << "Em pista seca, escolha dois compostos "
-            << "secos diferentes." << std::endl;
-        return;
+        throw EntradaInvalida(
+            "Em pista seca, escolha dois compostos secos diferentes."
+        );
     }
 
     const int minimo =
@@ -1781,10 +1783,12 @@ int executarHeadless(const ConfiguracaoHeadless& config) {
                                 input
                             );
 
-                        if (
-                            confirmacao != "S" &&
-                            confirmacao != "s"
-                        ) {
+                        if (confirmacao != "S" && confirmacao != "s" &&
+                            confirmacao != "N" && confirmacao != "n") {
+                            throw EntradaInvalida("Confirmacao invalida. Use S ou N.");
+                        }
+
+                        if (confirmacao == "N" || confirmacao == "n") {
                             feedback
                                 << "Operacao cancelada." << std::endl;
                             break;
@@ -1915,6 +1919,11 @@ int executarHeadless(const ConfiguracaoHeadless& config) {
                             throw std::runtime_error(
                                 "Falha ao exportar evolucao."
                             );
+                        }
+
+                        arquivo.close();
+                        if (!arquivo) {
+                            throw std::ios_base::failure("Falha ao fechar relatorio de evolucao.");
                         }
 
                         feedback
@@ -2074,19 +2083,42 @@ int executarHeadless(const ConfiguracaoHeadless& config) {
                         break;
 
                     default:
-                        break;
+                        throw std::logic_error("Comando interno desconhecido.");
                 }
             }
             catch (const EntradaInvalida&) {
                 throw;
             }
-            catch (
-                const std::exception& erro
-            ) {
+            catch (const std::ios_base::failure&) {
+                throw;
+            }
+            catch (const std::exception& erro) {
                 feedback
                     << "Operacao nao realizada: "
                     << erro.what() << std::endl;
+
+                if (config.modo != ModoHeadless::Aleatorio) {
+                    throw;
+                }
             }
+        }
+
+        // O arquivo fornecido deve terminar apos a opcao de saida.
+        if (config.modo == ModoHeadless::Arquivo) {
+            std::string restante;
+            while (std::getline(input, restante)) {
+                if (restante.find_first_not_of(" \\t\\r\\n") !=
+                    std::string::npos) {
+                    throw EntradaInvalida(
+                        "Comando apos a opcao de saida: " + restante
+                    );
+                }
+            }
+
+            if (!input.eof()) {
+                throw std::runtime_error("Falha ao verificar o fim do input.");
+            }
+            input.clear();
         }
 
         if (config.modo == ModoHeadless::Temporada) {
@@ -2106,6 +2138,14 @@ int executarHeadless(const ConfiguracaoHeadless& config) {
         std::cerr
             << "Falha ao iniciar/executar o jogo: "
             << erro.what() << std::endl;
+
+        try {
+            feedback << "ERRO FATAL: " << erro.what() << std::endl;
+        }
+        catch (const std::ios_base::failure& falha) {
+            std::cerr << "Falha ao registrar o erro: "
+                      << falha.what() << std::endl;
+        }
 
         return 1;
     }
