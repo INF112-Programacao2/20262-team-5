@@ -14,14 +14,6 @@ void Relatorio::exibirRelatorioFinanceiro(Financeiro financeiro, std::ofstream& 
     std::cout << "\n";
 }
 
-void Relatorio::exibirRelatorioEquipe(/*Equipe equipe*/){
-    //esperar pela implementacao
-}
-
-void Relatorio::exibirRelatorioDesempenho(/*Desempenho desempenho??*/){
-    //esperar pela implementacao
-}
-
 void Relatorio::exibirRelatorioCorrida(Corrida corrida){
     std::string clima;
     if(corrida.getClima()==1){
