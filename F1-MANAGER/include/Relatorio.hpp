@@ -4,8 +4,6 @@
 #include <fstream>
 
 #include "Financeiro.hpp"
-//#include "Equipe.hpp"
-//#include "Desempenho.hpp"
 #include "Corrida.hpp"
 
 class Relatorio {
